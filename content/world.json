@@ -1,0 +1,58 @@
+{
+  "map": { "width": 48, "height": 28, "river": { "x": 26, "wiggle": 1.5 } },
+
+  "goods": {
+    "salt":  { "name": "salt",  "price": 6,  "icon": "salt",  "color": "#ffffff" },
+    "grain": { "name": "grain", "price": 5,  "icon": "grain", "color": "#c8e070" },
+    "tools": { "name": "tools", "price": 14, "icon": "tools", "color": "#b8b8c8" },
+    "cloth": { "name": "cloth", "price": 12, "icon": "cloth", "color": "#e0a070" },
+    "iron":  { "name": "iron",  "price": 10, "icon": "iron",  "color": "#8fa0b8" },
+    "wine":  { "name": "wine",  "price": 16, "icon": "wine",  "color": "#c060a0" },
+    "spice": { "name": "spice", "price": 24, "icon": "spice", "color": "#f0b040" }
+  },
+
+  "towns": {
+    "varn":   { "name": "Varn",   "pos": [6, 20],  "look": ["houseWhite1", "houseWhite2", "houseWhite3"],
+                "makes": ["salt"],  "needs": ["grain", "tools"] },
+    "oskel":  { "name": "Oskel",  "pos": [16, 9],  "look": ["houseBrown1", "tent", "houseBrown2"],
+                "makes": ["grain"], "needs": ["salt", "tools", "cloth"] },
+    "hollin": { "name": "Hollin", "pos": [6, 4],   "look": ["houseBrown2", "houseWhite1", "tent"],
+                "makes": ["cloth"], "needs": ["grain", "iron"] },
+    "durn":   { "name": "Durn",   "pos": [20, 24], "look": ["mine", "houseWhite3", "houseWhite2"],
+                "makes": ["iron"],  "needs": ["grain", "salt", "wine"] },
+    "brask":  { "name": "Brask",  "pos": [36, 18], "look": ["houseRed1", "castle", "houseRed2", "houseRed3"],
+                "makes": ["tools"], "needs": ["grain", "salt", "cloth", "wine", "spice", "iron"] },
+    "sallow": { "name": "Sallow", "pos": [31, 5],  "look": ["houseWhite2", "houseBrown1", "houseWhite1"],
+                "makes": ["spice"], "needs": ["grain", "cloth"] },
+    "merrow": { "name": "Merrow", "pos": [42, 7],  "look": ["houseRed2", "houseBrown2", "houseRed3"],
+                "makes": ["wine"],  "needs": ["salt", "tools"] }
+  },
+
+  "roads": {
+    "varn-oskel":    { "name": "the farm road",   "kind": "road",  "minutes": 3,  "danger": 0,    "path": [[6, 20], [10, 15], [16, 9]] },
+    "oskel-hollin":  { "name": "the mill lane",   "kind": "road",  "minutes": 4,  "danger": 0,    "path": [[16, 9], [11, 6], [6, 4]] },
+    "varn-hollin":   { "name": "the west track",  "kind": "road",  "minutes": 7,  "danger": 0.05, "path": [[6, 20], [3, 15], [3, 8], [6, 4]] },
+    "varn-durn":     { "name": "the high pass",   "kind": "pass",  "minutes": 8,  "danger": 0.05, "path": [[6, 20], [11, 25], [20, 24]] },
+    "durn-brask":    { "name": "the ore road",    "kind": "road",  "minutes": 10, "danger": 0.1,  "path": [[20, 24], [28, 24], [36, 18]] },
+    "oskel-brask":   { "name": "the forest road", "kind": "road",  "minutes": 15, "danger": 0.2,  "path": [[16, 9], [22, 11], [29, 14], [36, 18]] },
+    "oskel-brask-2": { "name": "the king's road", "kind": "road",  "minutes": 24, "danger": 0,    "path": [[16, 9], [18, 16], [24, 20], [31, 21], [36, 18]] },
+    "oskel-sallow":  { "name": "the ferry",       "kind": "ferry", "minutes": 6,  "danger": 0,    "toll": 4, "path": [[16, 9], [23, 6], [31, 5]] },
+    "sallow-merrow": { "name": "the vine road",   "kind": "road",  "minutes": 5,  "danger": 0,    "path": [[31, 5], [37, 4], [42, 7]] },
+    "merrow-brask":  { "name": "the south road",  "kind": "road",  "minutes": 8,  "danger": 0.05, "path": [[42, 7], [42, 12], [36, 18]] }
+  },
+
+  "seasons": { "names": ["spring", "summer", "autumn", "winter"], "minutes": 120, "passSlowdownInWinter": 2 },
+
+  "economy": {
+    "startCoins": 200,
+    "startTown": "varn",
+    "cartPrice": 250,
+    "upgradePrice": 150,
+    "upgradeCapacity": 10,
+    "makerPrice": 0.55,
+    "needPrice": 1.35,
+    "makeRate": 0.6,
+    "needRate": 0.35,
+    "targetStock": 50
+  }
+}

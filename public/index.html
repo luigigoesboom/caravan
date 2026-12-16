@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caravan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="map"></canvas>
+
+  <!-- Panels float over the map. Drag the map to pan, scroll to zoom. -->
+  <section class="hud town">
+    <div class="panel" id="town-panel" hidden></div>
+  </section>
+
+  <section class="hud left">
+    <details class="panel" open>
+      <summary>Log</summary>
+      <ol id="log"></ol>
+    </details>
+  </section>
+
+  <section class="hud right">
+    <div class="panel header">
+      <span>Coins <strong id="coins">0</strong></span>
+      <span id="season" class="muted"></span>
+    </div>
+    <div class="panel">
+      <h2>Carts</h2>
+      <div id="carts"></div>
+    </div>
+    <div class="panel" id="cart-panel"></div>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

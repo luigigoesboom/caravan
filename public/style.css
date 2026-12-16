@@ -1,0 +1,65 @@
+:root {
+  --bg: #1b1d1f; --panel: #232629; --line: #34383c; --text: #d6d3cc; --muted: #8c8a84;
+  --accent: #d9b45a; --bad: #d76b5a; --good: #8fbf6a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 ui-monospace, Consolas, monospace; }
+.icon { width: 16px; height: 16px; vertical-align: -3px; image-rendering: pixelated; }
+
+/* The map fills the window; panels float above it. */
+#map { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; touch-action: none; }
+#map.dragging { cursor: grabbing; }
+.hud { position: fixed; top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 24px); overflow-y: auto;
+  pointer-events: none; }   /* gaps between panels let drags through to the map */
+.hud > * { pointer-events: auto; }
+.hud.left { left: 12px; bottom: 12px; top: auto; width: min(520px, calc(100vw - 420px)); }
+.hud.right { right: 12px; width: 380px; }
+.hud.town { left: 12px; width: 340px; max-height: calc(100vh - 260px); }
+#town-panel[hidden] { display: none; }
+#town-panel .title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+#town-panel .title strong { font-size: 16px; color: var(--accent); }
+#town-panel .close { padding: 0 6px; }
+.goods-line { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.hint { margin: 8px 0 0; font-size: 11px; }
+/* Text that opens a panel: looks like text, underlines on hover. */
+button.link { background: none; border: none; padding: 0; color: inherit; text-align: left; white-space: nowrap; }
+button.link:hover { text-decoration: underline; border: none; }
+button.link.made { color: var(--good); }
+button.link.wanted { color: var(--accent); }
+.panel { background: rgba(35, 38, 41, 0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  backdrop-filter: blur(3px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+summary { cursor: pointer; font-size: 12px; color: var(--muted); text-transform: lowercase; }
+details[open] summary { margin-bottom: 6px; }
+#error:empty { display: none; }
+#error { background: rgba(35, 38, 41, 0.9); padding: 4px 10px; border-radius: 4px; }
+.header { display: flex; justify-content: space-between; align-items: baseline; }
+.header strong { color: var(--accent); font-size: 18px; }
+h2 { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); text-transform: lowercase; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 2px 4px; text-align: right; font-weight: 400; }
+td:first-child, th:first-child { text-align: left; }
+th { color: var(--muted); }
+button { font: inherit; color: var(--text); background: #2d3135; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.selected { border-color: var(--accent); color: var(--accent); }
+.cart-row { display: block; width: 100%; text-align: left; margin-bottom: 4px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+h2.sub { margin-top: 10px; }
+.roads { display: flex; flex-direction: column; gap: 4px; }
+.roads button { text-align: left; }
+td.actions { white-space: nowrap; }
+td.actions button { margin-left: 2px; }
+.muted { color: var(--muted); }
+.made { color: var(--good); }
+.wanted { color: var(--accent); }
+.legend { margin: 0 0 4px; font-size: 11px; }
+td.made, td.wanted { white-space: nowrap; }
+#log li.news { color: var(--accent); }
+#log { list-style: none; margin: 0; padding: 0; max-height: 140px; overflow-y: auto; }
+#log li { padding: 1px 0; }
+#log time { color: var(--muted); margin-right: 8px; }
+#error { color: var(--bad); min-height: 1.5em; margin: 0; }
+@media (max-width: 900px) { .hud.left { display: none; } .hud.town { width: calc(100vw - 24px); max-height: 40vh; } .hud.right { width: calc(100vw - 24px); max-height: 55vh; top: auto; bottom: 12px; } }
+button.link.town-link { color: #ece4cf; text-decoration: underline dotted; }

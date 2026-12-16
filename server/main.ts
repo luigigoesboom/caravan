@@ -1,0 +1,130 @@
+// HTTP server: serves public/, exposes the JSON API, ticks and saves the world.
+// Run with: node server/main.ts   (Node 22.18+, no npm packages needed)
+
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { readFile } from "node:fs/promises";
+import { mkdirSync } from "node:fs";
+import { join, normalize, extname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import {
+  newWorld, migrate, tick, act, getCompany, sight, season, ActionError, CART_PRICE, UPGRADE_PRICE,
+  type World, type Action, type Sighting,
+} from "./world.ts";
+import { content } from "./content.ts";
+
+const PORT = Number(process.env.PORT ?? 8080);
+const SPEED = Number(process.env.SPEED ?? 1);   // SPEED=10 makes trips 10x faster while testing
+const TICK_MS = 5000;
+const ROOT = join(import.meta.dirname, "..");
+const PUBLIC = join(ROOT, "public");
+const PLAYER = "local";                          // single player until accounts exist
+const MAX_BODY = 4096;
+
+// --- Persistence: the whole world as one JSON row. Fine for a handful of players.
+mkdirSync(join(ROOT, "data"), { recursive: true });
+const db = new DatabaseSync(join(ROOT, "data", "world.db"));
+db.exec("CREATE TABLE IF NOT EXISTS world (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)");
+
+function load(): World {
+  const row = db.prepare("SELECT json FROM world WHERE id = 1").get() as { json: string } | undefined;
+  return row ? migrate(JSON.parse(row.json), Date.now()) : newWorld(Date.now());
+}
+
+function save(w: World): void {
+  db.prepare("INSERT INTO world (id, json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json")
+    .run(JSON.stringify(w));
+}
+
+const world = load();
+getCompany(world, PLAYER, Date.now());
+save(world);
+
+setInterval(() => { tick(world, Date.now(), SPEED); save(world); }, TICK_MS);
+
+// --- HTTP
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".png": "image/png",
+};
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(body));
+}
+
+function readBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let data = "";
+    req.on("data", chunk => {
+      data += chunk;
+      if (data.length > MAX_BODY) { reject(new Error("too large")); req.destroy(); }
+    });
+    req.on("end", () => resolve(data));
+    req.on("error", reject);
+  });
+}
+
+// Only what this player may see: live prices where they have a cart,
+// everything else comes from their (possibly stale) `known` sightings.
+// Events, other merchants' purses and cargo stay on the server.
+function state(now: number) {
+  const c = getCompany(world, PLAYER, now);
+  const here: Record<string, Sighting> = {};
+  for (const cart of c.carts) if (cart.town) here[cart.town] = sight(world.towns[cart.town], now);
+  return {
+    now, speed: SPEED, season: season(world, now, SPEED), here, company: c,
+    traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
+  };
+}
+
+// The fixed map and rules the browser needs to draw and explain things.
+const publicContent = {
+  map: content.map, goods: content.goods, towns: content.towns, roads: content.roads, seasons: content.seasons,
+  prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },
+};
+
+async function serveStatic(path: string, res: ServerResponse): Promise<void> {
+  const rel = normalize(path === "/" ? "/index.html" : path).replace(/^([/\\])+/, "");
+  const file = join(PUBLIC, rel);
+  if (!file.startsWith(PUBLIC) || !TYPES[extname(file)]) { res.writeHead(404).end(); return; }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { "Content-Type": TYPES[extname(file)] }).end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  const now = Date.now();
+  try {
+    if (url.pathname === "/api/content" && req.method === "GET") return sendJson(res, 200, publicContent);
+    if (url.pathname === "/api/state" && req.method === "GET") {
+      tick(world, now, SPEED);
+      return sendJson(res, 200, state(now));
+    }
+    if (url.pathname === "/api/act" && req.method === "POST") {
+      let action: Action;
+      try { action = JSON.parse(await readBody(req)); }
+      catch { return sendJson(res, 400, { error: "Bad request." }); }
+      if (!action || typeof action !== "object") return sendJson(res, 400, { error: "Bad request." });
+      tick(world, now, SPEED);
+      try {
+        act(world, getCompany(world, PLAYER, now), action, now, SPEED);
+      } catch (e) {
+        if (e instanceof ActionError) return sendJson(res, 400, { error: e.message });
+        throw e;
+      }
+      save(world);
+      return sendJson(res, 200, state(now));
+    }
+    if (req.method === "GET") return serveStatic(url.pathname, res);
+    res.writeHead(405).end();
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) sendJson(res, 500, { error: "Server error." });
+  }
+}).listen(PORT, () => console.log(`Caravan running on http://localhost:${PORT} (speed x${SPEED})`));
