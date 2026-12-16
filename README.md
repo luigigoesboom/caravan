@@ -5,6 +5,94 @@ cheap, haul them by cart, sell where they are wanted. Prices move when you trade
 and recover over time; prices in other towns are only known as of the last time
 you heard.
 
+## Guild commissions
+
+Follow eight optional orders around the map, starting with five salt from
+Varn to Oskel. Click either town in the order to inspect it or plan travel.
+The gold diamond marks the destination. Buy at the named source while the
+order is active to seal goods, then sell at the destination for normal market
+prices. The guild pays a one-time bonus when the full quantity arrives and
+sells. Multiple carts and trips count together. Cargo bought before the order
+started remains ordinary stock. Free trading continues after the final order.
+
+Drag to pan, use the wheel or zoom buttons, and choose Fit map to reset.
+The travel journal records trades, guild rewards and news.
+
+The map stays visible during trade and travel. Choose 1, 5 or Max to set the
+batch limit. Market buttons show units and total coins at current stock levels.
+The server rejects stale batch prices. Trade margin subtracts the average
+purchase cost of sold goods, excluding tolls and guild bonuses. Cargo from
+older saves without cost data shows no margin until sold through.
+
+## Trading tools
+
+- **Ledger** ranks loads from the selected cart's town using live local quotes
+  and the last observations elsewhere. Older estimates drift toward typical
+  local supply over time. The Prices tab keeps the actual observations.
+  Rank by coins per game minute or total trip profit. Buying and selling move stock one
+  unit at a time. Estimates include fastest-route tolls, but exclude losses,
+  guild bonuses, storage rent and future market changes. The risk percentage
+  combines ordinary road hazards. Rivals' destinations are visible, their
+  cargo is private. Buy, send and sell are separate decisions.
+- **Prices** keeps up to 32 observations per town. Carts sample prices while
+  parked every five game minutes, on visits and when trading. Rapid changes
+  are grouped. Charts space observations evenly and leave unseen markets
+  frozen at the last quote. A warehouse alone gives no new price information.
+- **Storage** costs 12 coins for 80 spaces for one season's length (120 game
+  minutes). A cart in town can deposit unsealed goods or collect them.
+  Expired leases allow free withdrawals and never renew automatically.
+  Stored goods retain their purchase cost. Only the quantity still needed for
+  a guild order is sealed.
+
+Autumn increases grain and wine output. Winter draws down grain reserves
+and raises cloth demand. Local buying rushes create shortages that attract
+nearby merchants. Large deliveries can saturate a market until consumption
+and stock recovery bring prices back toward normal. Spice and wine react
+more strongly than salt and tools.
+
+## Company and drivers
+
+Open **Company** to see cash, inventory at acquisition cost, fleet value,
+seven days of earnings, today's accounts (UTC), cart results and the best
+goods and journeys. Book value includes the starter cart at replacement cost.
+Profit counts sales less the cost of goods sold, lost cargo, tolls, wages
+and rent, plus guild bonuses. Cart results include the rent paid by that cart.
+Journey margins group sales by the last dispatched origin and destination.
+Tracking starts with the first recorded activity. Unpriced legacy inventory
+and the proceeds from selling it are excluded from value and profit respectively.
+
+Park an empty cart and choose **Company → Set up driver**. Pick one road,
+an outbound load and a return load (or Empty). Limits apply to every unit,
+including the last one after the price moves. **Hire and start** puts that
+cart on repeat immediately. Each departure costs 2 coins plus 1 per three
+game minutes rounded up, plus any toll. Winter pass delays affect wages.
+The driver follows your limits even if you set a loss-making route.
+
+A failed limit, insufficient coins, short supply or a bandit strike pauses
+the route until **Retry now** or **Release driver**. Paused drivers are free.
+Releasing during travel leaves the current trip and cargo intact. Drivers
+use normal market stock and guild rules and continue during offline catch-up.
+After a minute away the browser can show arrivals, profit and paused drivers
+since the last visible session, using local storage for this world.
+
+## Economy playtests
+
+Run `node scripts/balance.ts 21 farm mill longhaul circuit ledger scout patient`
+for independent four-season playthroughs. The script starts fresh worlds in
+memory with matching seeds and uses normal player actions. It advances time
+in one-minute steps, includes guild payments and deducts upgrades from cash.
+Median earnings cover completed trips. The other columns are averages.
+
+Fixed routes repeatedly buy the local specialty, even when the last shipment
+flooded the destination. The ledger trader chooses estimated profit per minute.
+The scout visits all seven towns first, then uses the ledger. The patient
+trader ranks total profit and waits at least 15 minutes between departures.
+For adaptive strategies the batch size is the cart capacity goal.
+Set `BATCHES=10,20`, `PAUSE=15` or `SEED=9001` in the environment to vary
+load sizes, minimum time between departures or starting seed.
+
+The coin can be rebuilt with `blender -b --factory-startup --python assets/coin.py`.
+
 ## Run
 
 Needs Node 22.18 or newer. No npm packages.
@@ -21,6 +109,10 @@ PORT=8137 SPEED=10 node server/main.ts
 ```
 
 The world is saved in `data/world.db` (SQLite). Delete that file to start over.
+
+Run `node --test test/guild.test.ts test/commerce.test.ts test/company.test.ts` for in-memory
+checks of trading, market history, storage, deliveries and save recovery.
+These checks leave the SQLite save alone.
 
 ## Layout
 

@@ -11,6 +11,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 ui-m
 /* The map fills the window; panels float above it. */
 #map { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; touch-action: none; }
 #map.dragging { cursor: grabbing; }
+#map[hidden] { display: none; }
 .hud { position: fixed; top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 24px); overflow-y: auto;
   pointer-events: none; }   /* gaps between panels let drags through to the map */
 .hud > * { pointer-events: auto; }
@@ -49,8 +50,8 @@ button.selected { border-color: var(--accent); color: var(--accent); }
 h2.sub { margin-top: 10px; }
 .roads { display: flex; flex-direction: column; gap: 4px; }
 .roads button { text-align: left; }
-td.actions { white-space: nowrap; }
-td.actions button { margin-left: 2px; }
+
+
 .muted { color: var(--muted); }
 .made { color: var(--good); }
 .wanted { color: var(--accent); }
@@ -63,3 +64,94 @@ td.made, td.wanted { white-space: nowrap; }
 #error { color: var(--bad); min-height: 1.5em; margin: 0; }
 @media (max-width: 900px) { .hud.left { display: none; } .hud.town { width: calc(100vw - 24px); max-height: 40vh; } .hud.right { width: calc(100vw - 24px); max-height: 55vh; top: auto; bottom: 12px; } }
 button.link.town-link { color: #ece4cf; text-decoration: underline dotted; }
+
+:root {
+  --panel: #192f2c; --line: #40564c; --text: #f0ead7; --muted: #afc1af;
+  --accent: #ffce75; --good: #99dbac;
+}
+.panel, #error { background: var(--panel); border-color: var(--line); padding: 10px 12px; }
+.header b, #guild strong { font: bold 19px Georgia, serif; color: #fff0cb; }
+.header b { font-size: 24px; }
+#season { text-transform: capitalize; }
+#guild { border-left: 3px solid var(--accent); background: #28382f; }
+#guild h2 { display: flex; justify-content: space-between; }
+#guild div { margin-top: 4px; }
+progress { accent-color: var(--accent); width: 60%; height: 9px; }
+h2, summary { text-transform: uppercase; letter-spacing: 1.4px; font-size: 11px; font-weight: bold; }
+button { background: #25423b; }
+button.selected, button.road { background: #394537; color: var(--accent); }
+tr + tr { border-top: 1px solid #304740; }
+
+
+@media (max-width: 430px) {
+  td, th { padding: 2px 1px; }
+  td.actions button { padding: 3px; }
+  .panel { padding: 8px; }
+}
+.map-tools { position: fixed; right: 404px; bottom: 12px; display: flex; gap: 4px; }
+.map-tools button { min-width: 36px; height: 38px; }
+.hud.left { width: min(520px, calc(100vw - 600px)); }
+@media (max-width: 900px) {
+  .map-tools { right: 12px; bottom: calc(55vh + 14px); }
+
+  .hud.town { max-height: calc(45vh - 68px); }
+
+
+  .map-tools button { height: 28px; }
+  .hud.left { display: flex; bottom: calc(55vh + 14px); width: calc(100vw - 172px); }
+  .hud.left .panel { padding: 5px 8px; }
+  .hud.town { z-index: 1; }
+}
+
+
+.batch { display: flex; align-items: center; gap: 5px; margin: 8px 0; }
+.batch button { min-width: 42px; }
+.market td { padding: 3px 1px; }
+.market button.buy, .market button.sell { width: 100%; padding: 3px 1px; min-width: 70px; }
+.market .buy { color: var(--good); }
+.market .sell { color: var(--accent); }
+button:disabled { background: transparent; color: var(--muted) !important; border-color: transparent; cursor: default; }
+#guild .next, #guild .road { width: 100%; padding: 6px; margin-top: 4px; }
+#guild .next { background: var(--accent); color: #202a25; font-weight: bold; }
+#guild .next:hover { background: #ffe4a3; }
+#receipt { font-size: 12px; color: var(--good); background: #162d29; padding: 5px 10px; }
+.market td:not(:first-child), .market th:not(:first-child) { text-align: center; }
+.market td:nth-child(2) { min-width: 36px; }
+#desk { display: flex; gap: 4px; background: var(--bg); padding: 3px; position: sticky; top: 0; z-index: 1; }
+#desk button { flex: 1; padding: 6px 2px; }
+#away { color: var(--accent); background: var(--panel); text-align: left; padding: 8px; }
+#book .money { font-size: 19px; color: var(--accent); }
+.primary { width: 100%; padding: 6px; background: var(--accent); color: var(--bg); font-weight: bold; }
+.primary:disabled { border-color: var(--line); }
+.driver { padding: 4px 0; }
+.driver button { padding: 4px 8px; }
+.driver p { margin: 6px 0; }
+#book .driver select { width: 100%; min-width: 0; }
+.rules { display: grid; grid-template-columns: 1.5fr .75fr 1fr 1fr; gap: 5px; }
+.rules input { width: 100%; min-width: 0; padding: 6px 1px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+.rules label { color: var(--muted); font-size: 12px; }
+.rules label > * { display: block; margin-top: 3px; }
+#book .negative { color: #ff9983; }
+.earnings { height: 74px; display: flex; gap: 5px; border-bottom: 1px solid var(--line); margin: 10px 0; }
+.earnings div { flex: 1; position: relative; text-align: center; font-size: 11px; }
+.earnings i { position: absolute; width: 75%; left: 12%; }
+@media (max-width: 390px) { #desk button { font-size: 11px; } }
+#desk [aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+#book select { flex: 1; font: inherit; background: var(--bg); padding: 6px; color: var(--text); }
+#book .deal { padding: 10px 0; margin-top: 6px; border-top: 1px solid var(--line); }
+#book .spread { display: flex; justify-content: space-between; align-items: baseline; }
+#book .chart { width: 100%; background: #10201f; }
+#book .muted { font-size: 12px; }
+#book .row button { padding: 4px 8px; }
+#receipt:empty { display: none; }
+.feedback {
+  position: fixed; top: 10px; left: calc((100vw - 404px) / 2);
+  transform: translateX(-50%); width: min(460px, 90vw);
+  pointer-events: none; text-align: center; z-index: 2;
+}
+.feedback > :not(:empty) { border: 1px solid var(--line); border-radius: 4px; }
+@media (max-width: 900px) { .feedback { left: 50%; } }
+@media (max-width: 380px) {
+  .market { font-size: 12px; }
+  .market button.buy, .market button.sell { min-width: 58px; }
+}

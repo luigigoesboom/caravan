@@ -17,10 +17,8 @@ const TILES = {
   salt: [43, 16], grain: [33, 20], tools: [43, 5], cloth: [37, 1], iron: [41, 2], wine: [34, 13], spice: [44, 16],
 };
 
-const BACKGROUND = "#2e2430";
-const ROAD = { road: "#5c4448", pass: "#6a6470", ferry: "#5c4448" };
-const WATER = "#3d7dca", WATER_LIGHT = "#5a9ee0";
-const MOUNTAIN = "#a89cb4";
+const ROAD = { road: "#d1a96c", pass: "#bcb5a0", ferry: "#d1a96c" };
+const MOUNTAIN = "#9caea6";
 
 let sheet = null;
 const tinted = new Map();
@@ -72,32 +70,65 @@ export function riverX(map, y) {
 }
 
 // Everything that never moves. `routes` maps road id -> list of tiles.
-export function drawBase(ctx, content, routes, scale) {
+export function drawBase(ctx, content, routes, scale, season = "spring") {
   const { map, towns, roads } = content;
   const s = TILE * scale;
   const rnd = seeded(7);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = BACKGROUND;
-  ctx.fillRect(0, 0, map.width * s, map.height * s);
-
-  for (let y = 0; y < map.height; y++) {
-    const rx = riverX(map, y);
-    ctx.fillStyle = WATER;
-    ctx.fillRect(rx * s, y * s, s, s);
-    ctx.fillStyle = WATER_LIGHT;
-    ctx.fillRect((rx * TILE + 6) * scale, y * s, 4 * scale, s);
+  const [deep, low, high, leaf, light] = {
+    spring: ["#183731","#23483c","#33573e","#518754","#8fbc65"],
+    summer: ["#213a31","#345039","#515e37","#709346","#c5bd56"],
+    autumn: ["#372f2e","#513b30","#694c34","#bd663b","#eba644"],
+    winter: ["#233842","#38535d","#536d72","#88acac","#c6dfdf"]
+  }[season];
+  // Sample broad, overlapping bands at quarter-tile resolution.
+  const terrain = (x,y) => Math.sin(x*.45+y*.22) + Math.cos(y*.68-x*.18) + .55*Math.sin(x*.95+y);
+  for (let y = 0; y < map.height; y += .25) {
+    for (let x = 0; x < map.width; x += .25) {
+      const h = terrain(x,y) + rnd()*.24;
+      ctx.fillStyle = h < -.55 ? deep : h < .85 ? low : high;
+      ctx.fillRect(x*s,y*s,s/4,s/4);
+    }
+  }
+  for (let row = 0; row < map.height*TILE; row++) {
+    const y = row/TILE;
+    const center = Math.round((map.river.x+.5+Math.sin((y-.5)/3)*map.river.wiggle)*TILE);
+    const width = 8 + Math.round(2*Math.sin(y*1.7));
+    for (const [extra, color] of [[5,deep],[3,"#508e81"],[1,"#286575"],[-2,"#1d4b60"]]) {
+      ctx.fillStyle = color;
+      ctx.fillRect((center-width-extra)*scale,row*scale,2*(width+extra)*scale,scale);
+    }
+    if (rnd()<.19) {
+      ctx.fillStyle = "#77bec0";
+      ctx.fillRect((center-5+Math.floor(rnd()*8))*scale,row*scale,4*scale,scale);
+    }
   }
 
   const taken = new Set();
   const mark = (x, y) => taken.add(`${x},${y}`);
   for (const [id, tiles] of Object.entries(routes)) {
     const kind = roads[id].kind;
-    for (const [x, y] of tiles) {
+    let bridged = false;
+    for (const [i, [x, y]] of tiles.entries()) {
       mark(x, y);
       const onWater = x === riverX(map, y);
       if (kind === "ferry" && onWater) continue;
+      const [a,b] = tiles[i-1] ?? [x,y];
+      if (kind === "ferry" && a === riverX(map,b)) continue;
+      if (onWater && !bridged) {
+        bridged = true;
+        ctx.fillStyle = "#543f32";
+        ctx.fillRect((x-.45)*s,(y+.15)*s,1.9*s,.7*s);
+        ctx.fillStyle = "#b47f50";
+        for (let j=-6;j<23;j+=3) ctx.fillRect(x*s+j*scale,y*s+4*scale,2*scale,8*scale);
+      }
+      for (let j=0;j<=8;j++) {
+        const u = (a+.5+(x-a)*j/8)*s, v = (b+.5+(y-b)*j/8)*s;
+        ctx.fillStyle = "#755b40";
+        ctx.fillRect(u-2*scale,v-2*scale,4*scale,4*scale);
+      }
       ctx.fillStyle = ROAD[kind];
-      ctx.fillRect((x * TILE + 1) * scale, (y * TILE + 1) * scale, 14 * scale, 14 * scale);
+      ctx.fillRect((x*TILE+7)*scale,(y*TILE+7)*scale,2*scale,2*scale);
     }
     if (kind === "ferry") {
       const [x, y] = tiles.find(([x, y]) => x === riverX(map, y)) ?? tiles[Math.floor(tiles.length / 2)];
@@ -118,12 +149,23 @@ export function drawBase(ctx, content, routes, scale) {
     for (let x = 0; x < map.width; x++) {
       if (taken.has(`${x},${y}`) || Math.abs(x - riverX(map, y)) < 1) continue;
       const r = rnd();
-      if (r < 0.06) drawTile(ctx, `tree${1 + Math.floor(rnd() * 5)}`, x * s, y * s, s);
-      else if (r < 0.14) drawTile(ctx, `grass${1 + Math.floor(rnd() * 3)}`, x * s, y * s, s);
+      if (y > 22 && x < 23 && r < .4) {
+        drawTile(ctx,"mountain",x*s,y*s,s,MOUNTAIN);
+      } else if (terrain(x,y)<-.35 && r<.65) {
+        const tree = `tree${1 + Math.floor(rnd()*5)}`;
+        drawTile(ctx,tree,x*s,y*s+2*scale,s,"#122a29");
+        drawTile(ctx,tree,x*s,y*s,s,r<.18 ? light : leaf);
+      } else if (r < .21) {
+        drawTile(ctx,`grass${1 + Math.floor(rnd()*3)}`,x*s,y*s,s,leaf);
+      }
     }
 
   for (const t of Object.values(towns)) {
     const [x, y] = t.pos;
-    t.look.forEach((name, i) => drawTile(ctx, name, (x - 1 + i) * s, (y - 1) * s, s, name === "mine" ? MOUNTAIN : null));
+    t.look.forEach((name, i) => {
+      const u = (x-1+i)*s, v = (y-1)*s;
+      drawTile(ctx,name,u,v+2*scale,s,"#122a29");
+      drawTile(ctx,name,u,v,s,name === "mine" ? MOUNTAIN : null);
+    });
   }
 }

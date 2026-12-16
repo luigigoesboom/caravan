@@ -8,6 +8,11 @@
 </head>
 <body>
   <canvas id="map"></canvas>
+  <nav class="map-tools" aria-label="Map controls">
+    <button id="out" aria-label="Zoom out">−</button>
+    <button id="fit">Fit map</button>
+    <button id="in" aria-label="Zoom in">+</button>
+  </nav>
 
   <!-- Panels float over the map. Drag the map to pan, scroll to zoom. -->
   <section class="hud town">
@@ -15,23 +20,37 @@
   </section>
 
   <section class="hud left">
-    <details class="panel" open>
-      <summary>Log</summary>
+    <details class="panel">
+      <summary>Travel journal</summary>
       <ol id="log"></ol>
     </details>
   </section>
 
+  <div class="feedback">
+    <p id="error" role="alert"></p>
+    <div id="receipt" role="status"></div>
+  </div>
   <section class="hud right">
     <div class="panel header">
-      <span>Coins <strong id="coins">0</strong></span>
+      <b>Caravan</b>
       <span id="season" class="muted"></span>
+      <span><img src="coin.png" class="icon" alt=""> <strong id="coins">0</strong> coins</span>
     </div>
+    <nav id="desk" aria-label="Trading">
+      <button data-view="market">Market</button>
+      <button data-view="ledger">Ledger</button>
+      <button data-view="history">Prices</button>
+      <button data-view="storage">Storage</button>
+      <button data-view="company">Company</button>
+    </nav>
+    <button id="away" hidden></button>
+    <div class="panel" id="guild"></div>
     <div class="panel">
       <h2>Carts</h2>
       <div id="carts"></div>
     </div>
     <div class="panel" id="cart-panel"></div>
-    <p id="error" role="alert"></p>
+    <div class="panel" id="book" hidden></div>
   </section>
 
   <script type="module" src="game.js"></script>

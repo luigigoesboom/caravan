@@ -7,13 +7,15 @@ import { mkdirSync } from "node:fs";
 import { join, normalize, extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
-  newWorld, migrate, tick, act, getCompany, sight, season, ActionError, CART_PRICE, UPGRADE_PRICE,
+  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, ActionError, CART_PRICE, UPGRADE_PRICE,
   type World, type Action, type Sighting,
 } from "./world.ts";
 import { content } from "./content.ts";
+import { assets } from "./accounts.ts";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const SPEED = Number(process.env.SPEED ?? 1);   // SPEED=10 makes trips 10x faster while testing
+if (!Number.isFinite(SPEED) || SPEED <= 0) throw new Error("SPEED must be a positive finite number.");
 const TICK_MS = 5000;
 const ROOT = join(import.meta.dirname, "..");
 const PUBLIC = join(ROOT, "public");
@@ -74,6 +76,9 @@ function state(now: number) {
   const here: Record<string, Sighting> = {};
   for (const cart of c.carts) if (cart.town) here[cart.town] = sight(world.towns[cart.town], now);
   return {
+    offers: marketOffers(world, c, SPEED),
+    assets: assets(c), epoch: world.epoch,
+    wages: Object.fromEntries(Object.keys(content.roads).map(r=>[r,driverWage(world,r,now,SPEED)])),
     now, speed: SPEED, season: season(world, now, SPEED), here, company: c,
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
   };
@@ -81,6 +86,9 @@ function state(now: number) {
 
 // The fixed map and rules the browser needs to draw and explain things.
 const publicContent = {
+  targetStock: content.economy.targetStock,
+  warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
+  orders: content.orders,
   map: content.map, goods: content.goods, towns: content.towns, roads: content.roads, seasons: content.seasons,
   prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },
 };

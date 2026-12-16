@@ -19,12 +19,16 @@ export interface RoadDef {
 }
 
 export interface Content {
+  orders: { title: string; from: string; to: string; good: string; qty: number; bonus: number }[];
   map: { width: number; height: number; river: { x: number; wiggle: number } };
   goods: Record<string, GoodDef>;
   towns: Record<string, TownDef>;
   roads: Record<string, RoadDef>;
   seasons: { names: string[]; minutes: number; passSlowdownInWinter: number };
   economy: {
+    warehouseRent: number; warehouseCapacity: number;
+    tradeGoodsMakerPrice: number; tradeGoodsNeedPrice: number;
+    turnover: Record<string, number>;
     startCoins: number; startTown: string; cartPrice: number; upgradePrice: number; upgradeCapacity: number;
     makerPrice: number; needPrice: number; makeRate: number; needRate: number; targetStock: number;
   };
@@ -38,6 +42,17 @@ export function roadEnds(id: string): [string, string] {
 
 function check(c: Content): Content {
   const fail = (msg: string) => { throw new Error(`content/world.json: ${msg}`); };
+  for (const n of [c.economy.tradeGoodsMakerPrice, c.economy.tradeGoodsNeedPrice])
+    if (!Number.isFinite(n) || n <= 0) fail("invalid trade good price multiplier");
+  for (const [good, rate] of Object.entries(c.economy.turnover))
+    if (!c.goods[good] || !Number.isFinite(rate) || rate <= 0) fail(`invalid turnover for ${good}`);
+  for (const n of [c.economy.warehouseRent, c.economy.warehouseCapacity])
+    if (!Number.isSafeInteger(n) || n < 1) fail("invalid warehouse terms");
+  for (const o of c.orders) {
+    if (!c.towns[o.from]?.makes.includes(o.good) || !c.towns[o.to]?.needs.includes(o.good)
+      || !Number.isSafeInteger(o.qty) || o.qty < 1 || !Number.isSafeInteger(o.bonus) || o.bonus < 1)
+      fail(`invalid guild order: ${o.title}`);
+  }
   for (const [id, t] of Object.entries(c.towns))
     for (const g of [...t.makes, ...t.needs]) if (!c.goods[g]) fail(`town ${id} uses unknown good ${g}`);
   for (const id of Object.keys(c.roads)) {

@@ -43,7 +43,20 @@
 
   "seasons": { "names": ["spring", "summer", "autumn", "winter"], "minutes": 120, "passSlowdownInWinter": 2 },
 
+  "orders": [
+    { "title": "The pickling season", "from": "varn", "to": "oskel", "good": "salt", "qty": 5, "bonus": 20 },
+    { "title": "Bread for the weavers", "from": "oskel", "to": "hollin", "good": "grain", "qty": 8, "bonus": 30 },
+    { "title": "Sails for the river fleet", "from": "hollin", "to": "sallow", "good": "cloth", "qty": 6, "bonus": 55 },
+    { "title": "The coronation feast", "from": "sallow", "to": "brask", "good": "spice", "qty": 5, "bonus": 65 },
+    { "title": "Pruning the vines", "from": "brask", "to": "merrow", "good": "tools", "qty": 8, "bonus": 55 },
+    { "title": "A toast underground", "from": "merrow", "to": "durn", "good": "wine", "qty": 10, "bonus": 90 },
+    { "title": "The great bell", "from": "durn", "to": "brask", "good": "iron", "qty": 15, "bonus": 120 },
+    { "title": "Rebuilding the salt pans", "from": "brask", "to": "varn", "good": "tools", "qty": 12, "bonus": 160 }
+  ],
+
   "economy": {
+    "warehouseRent": 12,
+    "warehouseCapacity": 80,
     "startCoins": 200,
     "startTown": "varn",
     "cartPrice": 250,
@@ -51,6 +64,9 @@
     "upgradeCapacity": 10,
     "makerPrice": 0.55,
     "needPrice": 1.35,
+    "tradeGoodsMakerPrice": 0.65,
+    "tradeGoodsNeedPrice": 1.23,
+    "turnover": { "salt": 1.53, "grain": 1.65, "wine": 0.94, "spice": 0.76 },
     "makeRate": 0.6,
     "needRate": 0.35,
     "targetStock": 50
