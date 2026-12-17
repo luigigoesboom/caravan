@@ -90,6 +90,8 @@ tr + tr { border-top: 1px solid #304740; }
 }
 .map-tools { position: fixed; right: 404px; bottom: 12px; display: flex; gap: 4px; }
 .map-tools button { min-width: 36px; height: 38px; }
+.map-tools button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.credit { position: fixed; left: 380px; bottom: 14px; font-size: 10px; color: rgba(255, 243, 212, 0.55); pointer-events: none; text-shadow: 0 1px 2px #000; }
 .hud.left { width: min(520px, calc(100vw - 600px)); }
 @media (max-width: 900px) {
   .map-tools { right: 12px; bottom: calc(55vh + 14px); }

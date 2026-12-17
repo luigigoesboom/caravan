@@ -1,7 +1,7 @@
 # Caravan
 
 A small browser trading game to play in a work tab, on the real world map. Buy
-goods where they are cheap, ship them between 22 real ports, sell where they are
+goods where they are cheap, ship them between 160 real ports, sell where they are
 wanted. Prices move when you trade
 and recover over time; prices in other towns are only known as of the last time
 you heard.
@@ -119,6 +119,29 @@ SQLite save alone:
 CARAVAN_CONTENT=test/fixture node --test test/*.test.ts
 ```
 
+## Ports and real trade data
+
+160 real ports in 83 countries, listed with a size tier (hub, large, medium, small)
+in `content/ports.json`. Tiers are estimates from published port throughput rankings;
+bigger ports stock more and move more goods, so one load moves their prices less.
+
+What each port makes and wants comes from real 2022 trade figures (UN Comtrade):
+each country's exports and imports of the twelve goods, split over its ports by size,
+become a signal per good from -1 (big importer) to +1 (big exporter) that sets the
+port's price level and production. Ports share their country's profile. Six countries
+that did not report for 2022 (Russia, Algeria, Bangladesh, Venezuela, Libya, Sudan)
+use rough estimates, marked as such in `content/ports.json`.
+
+```bash
+node scripts/fetch-trade.ts <cache dir> <ne_110m_admin_0_countries.geojson>   # only to refresh content/trade-2022.json
+node scripts/build-ports.ts [ne_110m_admin_0_countries.geojson]                # ports.json + trade -> world.json
+node scripts/build-map.ts <ne_50m_land.geojson> [preview.png]                  # lanes between all ports, ~75 s
+```
+
+The map shows NASA Blue Marble satellite imagery (public domain, loaded by the browser
+from NASA GIBS, so it needs internet access); the button next to the zoom buttons
+switches to the pixel map, which also shows wherever tiles are still loading.
+
 ## The world map
 
 The map is a land/sea grid of the real world at 0.25 degrees per cell (1440 x 560,
@@ -160,7 +183,9 @@ text, for checking a strait. Saves from the old seven-town map start a fresh wor
 
 ## Credits
 
-Coastlines: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+Satellite imagery: NASA Blue Marble Next Generation via [NASA GIBS](https://www.earthdata.nasa.gov/gibs), public domain.
+Trade figures: [UN Comtrade Database](https://comtradeplus.un.org), 2022.
 Tiles: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
 
 ## Rules for working on it

@@ -3,6 +3,7 @@
 
 import { loadTiles, drawTile, iconCanvas, hasTile } from "./sprites.js";
 import { decodeLand, drawWorld } from "./worldmap.js";
+import { drawSatellite } from "./satellite.js";
 import { buildCompany, checkReturn } from "./company.js";
 
 const PX = 1;                     // base map pixels per grid cell (0.25 degrees)
@@ -31,11 +32,24 @@ function buildRoutes() {
 const roadEnds = id => id.split("-").slice(0, 2);
 const otherEnd = (road, town) => roadEnds(road).find(t => t !== town) ?? town;
 
+// Lane shapes live on the server; fetch each once, the first time a ship needs it.
+const laneShapes = new Map();
+function laneShape(id) {
+  if (!laneShapes.has(id)) {
+    laneShapes.set(id, null);
+    fetch(`/api/lane?id=${encodeURIComponent(id)}`).then(r => r.ok ? r.json() : null)
+      .then(path => { if (path) laneShapes.set(id, path); else laneShapes.delete(id); }, () => laneShapes.delete(id));
+  }
+  return laneShapes.get(id);
+}
+
+// Returns null until the lane’s shape has arrived.
 function routeOf(trip) {
   const key = `${trip.road}:${trip.from}`;
   let r = routeCache.get(key);
   if (!r) {
-    const path = C.roads[trip.road].path;
+    const path = laneShape(trip.road);
+    if (!path) return null;
     let pts = roadEnds(trip.road)[0] === trip.from ? path : path.slice().reverse();
     // A lane drawn from the other end may sit one world-width away; line it up with this port.
     const [sx] = C.towns[trip.from].pos, W = C.map.width;
@@ -569,23 +583,15 @@ function goodLink(g, className = "") {
 }
 
 // Cheapest route by `cost(road)`, as a list of road ids (null if unreachable).
+// Every pair of ports has a direct lane (and sometimes a safer second one), so the
+// best route is the better of those lanes. Returns a list of lane ids, or null.
+function lanesBetween(a, b) {
+  return [`${a}-${b}`, `${b}-${a}`, `${a}-${b}-2`, `${b}-${a}-2`].filter(id => C.roads[id]);
+}
 function bestRoute(from, to, cost) {
-  const dist = { [from]: 0 }, via = {}, done = new Set();
-  while (true) {
-    let t = null;
-    for (const k in dist) if (!done.has(k) && (t === null || dist[k] < dist[t])) t = k;
-    if (t === null) return null;
-    if (t === to) break;
-    done.add(t);
-    for (const r of Object.keys(C.roads)) {
-      if (!roadEnds(r).includes(t)) continue;
-      const n = otherEnd(r, t), d = dist[t] + cost(r);
-      if (dist[n] === undefined || d < dist[n]) { dist[n] = d; via[n] = r; }
-    }
-  }
-  const roads = [];
-  for (let t = to; t !== from; t = otherEnd(via[t], t)) roads.unshift(via[t]);
-  return roads;
+  const lanes = lanesBetween(from, to);
+  if (!lanes.length) return null;
+  return [lanes.reduce((x, y) => (cost(y) < cost(x) ? y : x))];
 }
 
 function routeSummary(from, roads) {
@@ -709,6 +715,7 @@ let base = null;                       // the world, PX base pixels per grid cel
 let LAND = null;                       // decoded land grid
 const cam = { x: 0, y: 0, z: 1 };      // view's top-left in base pixels; z = screen px per base px
 let dpr = 1;
+let satellite = localStorage.getItem("caravan.map") !== "pixel";   // which map style the player picked
 const SHIP = 22;                       // ship icon size on screen
 const portSpots = [];                  // where ports and their labels were drawn, for clicking
 
@@ -716,7 +723,9 @@ const portSpots = [];                  // where ports and their labels were draw
 function shipPosition(ship, t) {
   if (ship.town) return C.towns[ship.town].pos;
   const { departAt, arriveAt } = ship.trip;
-  const { pts, cum } = routeOf(ship.trip);
+  const route = routeOf(ship.trip);
+  if (!route) return null;
+  const { pts, cum } = route;
   const d = Math.min(1, Math.max(0, (t - departAt) / (arriveAt - departAt))) * cum[cum.length - 1];
   let i = 1;
   while (i < cum.length - 1 && cum[i] < d) i++;
@@ -797,6 +806,18 @@ function draw() {
   ctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, -cam.x * dpr * cam.z, -cam.y * dpr * cam.z);
   ctx.imageSmoothingEnabled = cam.z < 1;
   for (const ox of offsets) ctx.drawImage(base, ox, 0);
+  // Satellite imagery over the pixel map, which shows through wherever tiles are still loading.
+  if (satellite) {
+    const view = { y0: cam.y / PX, y1: (cam.y + innerHeight / cam.z) / PX };
+    for (const ox of offsets) {
+      ctx.save();
+      ctx.translate(ox, 0);
+      ctx.scale(PX, PX);
+      drawSatellite(ctx, C.map, { ...view, x0: (cam.x - ox) / PX, x1: (cam.x - ox + innerWidth / cam.z) / PX }, cam.z * dpr * PX);
+      ctx.restore();
+    }
+    ctx.imageSmoothingEnabled = cam.z < 1;
+  }
 
   // The selected ship's lane ahead, including the rest of its route.
   const sel = st?.company.carts.find(k => k.id === selected);
@@ -806,7 +827,7 @@ function draw() {
     ctx.setLineDash([6 / cam.z, 4 / cam.z]);
     let at = sel.trip.from;
     for (const r of [sel.trip.road, ...(sel.plan ?? [])]) {
-      const { pts } = routeOf({ road: r, from: at });
+      const { pts } = routeOf({ road: r, from: at }) ?? { pts: [] };
       for (const ox of offsets) {
         ctx.beginPath();
         pts.forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, ox + x * PX, y * PX));
@@ -840,7 +861,7 @@ function draw() {
   if (st) {
     const t = now(), inPort = {};
     const place = (ship) => {
-      if (!ship.town) return shipPosition(ship, t);
+      if (!ship.town) return shipPosition(ship, t);   // null while its lane is loading
       const i = (inPort[ship.town] = (inPort[ship.town] ?? -1) + 1);
       return C.towns[ship.town].pos;   // offset on screen below, by index i
     };
@@ -851,6 +872,7 @@ function draw() {
     };
     for (const cart of st.company.carts) {
       const pos = place(cart), [dx, dy] = ringOffset(cart);
+      if (!pos) continue;   // its lane shape is still loading
       const top = GOODS.filter(g => cart.cargo[g]).sort((a, b) => cart.cargo[b] - cart.cargo[a])[0];
       const tint = cart.id === selected ? SELECTED_COLOR : top ? C.goods[top].color : EMPTY_COLOR;
       for (const [x, y] of screenPoints(pos)) {
@@ -860,6 +882,7 @@ function draw() {
     }
     for (const trader of st.traders) {
       const pos = place(trader), [dx, dy] = ringOffset(trader);
+      if (!pos) continue;   // its lane shape is still loading
       for (const [x, y] of screenPoints(pos)) {
         if (trader.id === openTrader) {
           ctx.strokeStyle = SELECTED_COLOR;
@@ -961,6 +984,10 @@ if (loaded) {
   // Start on the home port, zoomed in enough to see the neighbours.
   centreOn(C.towns[C.start ?? Object.keys(C.towns)[0]]?.pos ?? [base.width / 2, base.height / 2], zoomLimits()[0] * 3);
   document.getElementById("fit").onclick = fitWorld;
+  const style = document.getElementById("style");
+  const showStyle = () => { style.textContent = satellite ? "Satellite" : "Pixel map"; style.setAttribute("aria-pressed", String(satellite)); };
+  style.onclick = () => { satellite = !satellite; localStorage.setItem("caravan.map", satellite ? "satellite" : "pixel"); showStyle(); };
+  showStyle();
   for (const [id, factor] of [["in", 1.4], ["out", 1/1.4]]) {
     document.getElementById(id).onclick = () => {
       const old = cam.z;
@@ -979,6 +1006,6 @@ if (loaded) {
   await refresh();
   // Once the state is in, look at the selected ship instead.
   const ship = st?.company.carts.find(k => k.id === selected);
-  if (ship) centreOn(shipPosition(ship, now()));
+  if (ship) centreOn(shipPosition(ship, now()) ?? C.towns[ship.town ?? ship.trip.from].pos);
   requestAnimationFrame(draw);
 }

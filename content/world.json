@@ -1,58 +1,5206 @@
 {
   "goods": {
-    "grain":       { "name": "grain",       "price": 5,  "icon": "grain", "color": "#c8e070" },
-    "coal":        { "name": "coal",        "price": 6,  "icon": "coal",  "color": "#7a7480" },
-    "ore":         { "name": "ore",         "price": 7,  "icon": "iron",  "color": "#c07850" },
-    "timber":      { "name": "timber",      "price": 8,  "icon": "timber","color": "#a0703c" },
-    "oil":         { "name": "oil",         "price": 12, "icon": "oil",   "color": "#5a5068" },
-    "textiles":    { "name": "textiles",    "price": 12, "icon": "cloth", "color": "#e0a070" },
-    "steel":       { "name": "steel",       "price": 14, "icon": "tools", "color": "#b8b8c8" },
-    "coffee":      { "name": "coffee",      "price": 16, "icon": "coffee","color": "#8a5a3a" },
-    "wine":        { "name": "wine",        "price": 18, "icon": "wine",  "color": "#c060a0" },
-    "spice":       { "name": "spice",       "price": 22, "icon": "spice", "color": "#f0b040" },
-    "cars":        { "name": "cars",        "price": 30, "icon": "car",   "color": "#e05a4a" },
-    "electronics": { "name": "electronics", "price": 34, "icon": "chip",  "color": "#60c0e0" }
+    "grain": {
+      "name": "grain",
+      "price": 5,
+      "icon": "grain",
+      "color": "#c8e070"
+    },
+    "coal": {
+      "name": "coal",
+      "price": 6,
+      "icon": "coal",
+      "color": "#7a7480"
+    },
+    "ore": {
+      "name": "ore",
+      "price": 7,
+      "icon": "iron",
+      "color": "#c07850"
+    },
+    "timber": {
+      "name": "timber",
+      "price": 8,
+      "icon": "timber",
+      "color": "#a0703c"
+    },
+    "oil": {
+      "name": "oil",
+      "price": 12,
+      "icon": "oil",
+      "color": "#5a5068"
+    },
+    "textiles": {
+      "name": "textiles",
+      "price": 12,
+      "icon": "cloth",
+      "color": "#e0a070"
+    },
+    "steel": {
+      "name": "steel",
+      "price": 14,
+      "icon": "tools",
+      "color": "#b8b8c8"
+    },
+    "coffee": {
+      "name": "coffee",
+      "price": 16,
+      "icon": "coffee",
+      "color": "#8a5a3a"
+    },
+    "wine": {
+      "name": "wine",
+      "price": 18,
+      "icon": "wine",
+      "color": "#c060a0"
+    },
+    "spice": {
+      "name": "spice",
+      "price": 22,
+      "icon": "spice",
+      "color": "#f0b040"
+    },
+    "cars": {
+      "name": "cars",
+      "price": 30,
+      "icon": "car",
+      "color": "#e05a4a"
+    },
+    "electronics": {
+      "name": "electronics",
+      "price": 34,
+      "icon": "chip",
+      "color": "#60c0e0"
+    }
   },
-
   "_towns": "Ports. lat/lon are the real location; scripts/build-map.ts snaps each to the nearest open sea cell and finds the lanes between them.",
   "towns": {
-    "rotterdam":   { "name": "Rotterdam",    "country": "Netherlands",  "lat": 51.95, "lon": 4.05,    "makes": ["steel"],                  "needs": ["oil", "ore", "coal", "coffee"] },
-    "hamburg":     { "name": "Hamburg",      "country": "Germany",      "lat": 53.85, "lon": 8.70,    "makes": ["cars"],                   "needs": ["coffee", "electronics", "oil", "ore"] },
-    "marseille":   { "name": "Marseille",    "country": "France",       "lat": 43.30, "lon": 5.33,    "makes": ["wine"],                   "needs": ["oil", "grain", "electronics"] },
-    "istanbul":    { "name": "Istanbul",     "country": "Turkey",       "lat": 41.00, "lon": 28.97,   "makes": ["textiles"],               "needs": ["grain", "oil", "steel"] },
-    "odesa":       { "name": "Odesa",        "country": "Ukraine",      "lat": 46.45, "lon": 30.80,   "makes": ["grain", "steel"],         "needs": ["cars", "electronics", "oil"] },
-    "rastanura":   { "name": "Ras Tanura",   "country": "Saudi Arabia", "lat": 26.65, "lon": 50.20,   "makes": ["oil"],                    "needs": ["grain", "cars", "steel", "electronics"] },
-    "lagos":       { "name": "Lagos",        "country": "Nigeria",      "lat": 6.40,  "lon": 3.40,    "makes": ["oil"],                    "needs": ["grain", "cars", "textiles", "electronics"] },
-    "durban":      { "name": "Durban",       "country": "South Africa", "lat": -29.87,"lon": 31.05,   "makes": ["coal"],                   "needs": ["cars", "oil", "electronics"] },
-    "mumbai":      { "name": "Mumbai",       "country": "India",        "lat": 18.95, "lon": 72.80,   "makes": ["textiles", "spice"],      "needs": ["oil", "coal", "electronics"] },
-    "singapore":   { "name": "Singapore",    "country": "Singapore",    "lat": 1.25,  "lon": 103.82,  "makes": ["electronics"],            "needs": ["oil", "grain"] },
-    "jakarta":     { "name": "Jakarta",      "country": "Indonesia",    "lat": -6.10, "lon": 106.88,  "makes": ["spice", "coffee"],        "needs": ["grain", "cars", "textiles"] },
-    "shanghai":    { "name": "Shanghai",     "country": "China",        "lat": 31.25, "lon": 121.95,  "makes": ["electronics", "textiles", "steel"], "needs": ["ore", "oil", "coal", "grain"] },
-    "busan":       { "name": "Busan",        "country": "South Korea",  "lat": 35.08, "lon": 129.05,  "makes": ["cars", "steel"],          "needs": ["ore", "coal", "oil"] },
-    "yokohama":    { "name": "Yokohama",     "country": "Japan",        "lat": 35.45, "lon": 139.67,  "makes": ["cars", "electronics"],    "needs": ["oil", "coal", "grain", "ore", "timber"] },
-    "porthedland": { "name": "Port Hedland", "country": "Australia",    "lat": -20.30,"lon": 118.58,  "makes": ["ore"],                    "needs": ["cars", "oil"] },
-    "newcastle":   { "name": "Newcastle",    "country": "Australia",    "lat": -32.93,"lon": 151.80,  "makes": ["coal"],                   "needs": ["cars", "electronics", "textiles"] },
-    "santos":      { "name": "Santos",       "country": "Brazil",       "lat": -23.98,"lon": -46.30,  "makes": ["coffee", "grain"],        "needs": ["oil", "cars", "electronics"] },
-    "valparaiso":  { "name": "Valparaíso",   "country": "Chile",        "lat": -33.03,"lon": -71.63,  "makes": ["wine", "ore"],            "needs": ["oil", "cars"] },
-    "houston":     { "name": "Houston",      "country": "United States","lat": 29.35, "lon": -94.75,  "makes": ["oil", "grain"],           "needs": ["electronics", "textiles", "cars", "coffee"] },
-    "newyork":     { "name": "New York",     "country": "United States","lat": 40.65, "lon": -74.05,  "makes": [],                         "needs": ["coffee", "electronics", "textiles", "wine", "spice"] },
-    "losangeles":  { "name": "Los Angeles",  "country": "United States","lat": 33.72, "lon": -118.26, "makes": ["grain"],                  "needs": ["electronics", "textiles", "cars", "oil"] },
-    "vancouver":   { "name": "Vancouver",    "country": "Canada",       "lat": 49.29, "lon": -123.12, "makes": ["timber", "grain", "coal"],"needs": ["cars", "electronics"] }
+    "shanghai": {
+      "name": "Shanghai",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 30.62,
+      "lon": 122.07,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "singapore": {
+      "name": "Singapore",
+      "country": "Singapore",
+      "iso": "SGP",
+      "tier": "hub",
+      "lat": 1.26,
+      "lon": 103.84,
+      "makes": [
+        "electronics"
+      ],
+      "needs": [
+        "oil",
+        "wine"
+      ],
+      "trade": {
+        "grain": -0.09,
+        "coal": -0.03,
+        "ore": -0.01,
+        "timber": -0.15,
+        "oil": -0.91,
+        "textiles": -0.12,
+        "steel": -0.12,
+        "coffee": -0.08,
+        "wine": -0.4,
+        "spice": -0.27,
+        "cars": -0.06,
+        "electronics": 0.41
+      }
+    },
+    "ningbo": {
+      "name": "Ningbo-Zhoushan",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 29.93,
+      "lon": 121.88,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "shenzhen": {
+      "name": "Shenzhen",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 22.49,
+      "lon": 113.88,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "guangzhou": {
+      "name": "Guangzhou",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 22.65,
+      "lon": 113.68,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "qingdao": {
+      "name": "Qingdao",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 36.02,
+      "lon": 120.25,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "busan": {
+      "name": "Busan",
+      "country": "South Korea",
+      "iso": "KOR",
+      "tier": "hub",
+      "lat": 35.08,
+      "lon": 129.05,
+      "makes": [
+        "cars",
+        "electronics",
+        "steel"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "ore",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -1,
+        "ore": -0.99,
+        "timber": -0.71,
+        "oil": -1,
+        "textiles": -0.67,
+        "steel": 0.6,
+        "coffee": -0.82,
+        "wine": -0.53,
+        "spice": -0.21,
+        "cars": 0.96,
+        "electronics": 0.71
+      }
+    },
+    "tianjin": {
+      "name": "Tianjin",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "hub",
+      "lat": 38.97,
+      "lon": 117.8,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "hongkong": {
+      "name": "Hong Kong",
+      "country": "Hong Kong",
+      "iso": "HKG",
+      "tier": "hub",
+      "lat": 22.3,
+      "lon": 114.15,
+      "makes": [],
+      "needs": [
+        "wine",
+        "coal"
+      ],
+      "trade": {
+        "grain": -0.09,
+        "coal": -0.41,
+        "ore": 0,
+        "timber": -0.09,
+        "oil": 0,
+        "textiles": -0.06,
+        "steel": -0.14,
+        "coffee": -0.08,
+        "wine": -0.8,
+        "spice": -0.12,
+        "cars": -0.11,
+        "electronics": -0.08
+      }
+    },
+    "rotterdam": {
+      "name": "Rotterdam",
+      "country": "Netherlands",
+      "iso": "NLD",
+      "tier": "hub",
+      "lat": 51.95,
+      "lon": 4.05,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "oil",
+        "wine",
+        "grain",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.86,
+        "coal": -0.26,
+        "ore": -0.34,
+        "timber": -0.8,
+        "oil": -0.98,
+        "textiles": -0.41,
+        "steel": 0.23,
+        "coffee": -0.64,
+        "wine": -0.92,
+        "spice": 0.13,
+        "cars": -0.42,
+        "electronics": -0.2
+      }
+    },
+    "jebelali": {
+      "name": "Jebel Ali",
+      "country": "United Arab Emirates",
+      "iso": "ARE",
+      "tier": "hub",
+      "lat": 25.01,
+      "lon": 55.06,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "cars",
+        "grain",
+        "wine",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.44,
+        "coal": -0.07,
+        "ore": -0.28,
+        "timber": -0.29,
+        "oil": 1,
+        "textiles": -0.24,
+        "steel": -0.21,
+        "coffee": -0.18,
+        "wine": -0.4,
+        "spice": -0.37,
+        "cars": -0.57,
+        "electronics": -0.17
+      }
+    },
+    "portklang": {
+      "name": "Port Klang",
+      "country": "Malaysia",
+      "iso": "MYS",
+      "tier": "hub",
+      "lat": 2.99,
+      "lon": 101.36,
+      "makes": [
+        "electronics",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "spice",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.48,
+        "coal": -0.83,
+        "ore": -0.21,
+        "timber": 0.33,
+        "oil": -0.11,
+        "textiles": -0.06,
+        "steel": 0.04,
+        "coffee": -0.27,
+        "wine": -0.11,
+        "spice": -0.59,
+        "cars": -0.05,
+        "electronics": 0.42
+      }
+    },
+    "antwerp": {
+      "name": "Antwerp-Bruges",
+      "country": "Belgium",
+      "iso": "BEL",
+      "tier": "hub",
+      "lat": 51.3,
+      "lon": 4.3,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "wine",
+        "oil",
+        "grain",
+        "coffee"
+      ],
+      "trade": {
+        "grain": -0.69,
+        "coal": -0.31,
+        "ore": -0.4,
+        "timber": -0.13,
+        "oil": -0.78,
+        "textiles": -0.28,
+        "steel": 0.58,
+        "coffee": -0.5,
+        "wine": -0.84,
+        "spice": -0.29,
+        "cars": -0.11,
+        "electronics": -0.21
+      }
+    },
+    "losangeles": {
+      "name": "Los Angeles",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "hub",
+      "lat": 33.73,
+      "lon": -118.26,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "kaohsiung": {
+      "name": "Kaohsiung",
+      "country": "Taiwan",
+      "iso": "TWN",
+      "tier": "hub",
+      "lat": 22.6,
+      "lon": 120.27,
+      "makes": [
+        "electronics"
+      ],
+      "needs": [
+        "coal",
+        "oil",
+        "grain",
+        "ore"
+      ],
+      "trade": {
+        "grain": -0.69,
+        "coal": -1,
+        "ore": -0.49,
+        "timber": -0.42,
+        "oil": -0.88,
+        "textiles": -0.18,
+        "steel": 0.14,
+        "coffee": -0.34,
+        "wine": -0.39,
+        "spice": -0.19,
+        "cars": -0.4,
+        "electronics": 0.96
+      }
+    },
+    "xiamen": {
+      "name": "Xiamen",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "large",
+      "lat": 24.45,
+      "lon": 118.07,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "dalian": {
+      "name": "Dalian",
+      "country": "China",
+      "iso": "CHN",
+      "tier": "large",
+      "lat": 38.93,
+      "lon": 121.65,
+      "makes": [
+        "textiles",
+        "electronics",
+        "spice",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "oil",
+        "coal",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.82,
+        "ore": -1,
+        "timber": -0.19,
+        "oil": -0.98,
+        "textiles": 0.99,
+        "steel": 0.49,
+        "coffee": -0.1,
+        "wine": -0.29,
+        "spice": 0.53,
+        "cars": -0.08,
+        "electronics": 0.63
+      }
+    },
+    "tanjungpelepas": {
+      "name": "Tanjung Pelepas",
+      "country": "Malaysia",
+      "iso": "MYS",
+      "tier": "large",
+      "lat": 1.36,
+      "lon": 103.55,
+      "makes": [
+        "electronics",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "spice",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.48,
+        "coal": -0.83,
+        "ore": -0.21,
+        "timber": 0.33,
+        "oil": -0.11,
+        "textiles": -0.06,
+        "steel": 0.04,
+        "coffee": -0.27,
+        "wine": -0.11,
+        "spice": -0.59,
+        "cars": -0.05,
+        "electronics": 0.42
+      }
+    },
+    "hamburg": {
+      "name": "Hamburg",
+      "country": "Germany",
+      "iso": "DEU",
+      "tier": "large",
+      "lat": 53.85,
+      "lon": 8.7,
+      "makes": [
+        "cars",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "oil",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.24,
+        "coal": -1,
+        "ore": -0.98,
+        "timber": 0.48,
+        "oil": -0.99,
+        "textiles": -0.98,
+        "steel": -0.22,
+        "coffee": -0.97,
+        "wine": -0.99,
+        "spice": -0.87,
+        "cars": 1,
+        "electronics": -0.4
+      }
+    },
+    "longbeach": {
+      "name": "Long Beach",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "large",
+      "lat": 33.75,
+      "lon": -118.21,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "laemchabang": {
+      "name": "Laem Chabang",
+      "country": "Thailand",
+      "iso": "THA",
+      "tier": "large",
+      "lat": 13.08,
+      "lon": 100.88,
+      "makes": [
+        "grain",
+        "timber",
+        "cars"
+      ],
+      "needs": [
+        "oil",
+        "steel",
+        "spice",
+        "coal"
+      ],
+      "trade": {
+        "grain": 0.97,
+        "coal": -0.9,
+        "ore": -0.15,
+        "timber": 0.93,
+        "oil": -1,
+        "textiles": 0.14,
+        "steel": -0.99,
+        "coffee": -0.43,
+        "wine": -0.14,
+        "spice": -0.97,
+        "cars": 0.9,
+        "electronics": -0.37
+      }
+    },
+    "newyork": {
+      "name": "New York",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "large",
+      "lat": 40.65,
+      "lon": -74.05,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "colombo": {
+      "name": "Colombo",
+      "country": "Sri Lanka",
+      "iso": "LKA",
+      "tier": "large",
+      "lat": 6.95,
+      "lon": 79.84,
+      "makes": [
+        "spice",
+        "textiles"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.39,
+        "coal": -0.18,
+        "ore": 0.01,
+        "timber": -0.02,
+        "oil": -0.03,
+        "textiles": 0.79,
+        "steel": -0.08,
+        "coffee": 0,
+        "wine": -0.02,
+        "spice": 0.98,
+        "cars": 0,
+        "electronics": -0.02
+      }
+    },
+    "caimep": {
+      "name": "Cai Mep",
+      "country": "Vietnam",
+      "iso": "VNM",
+      "tier": "large",
+      "lat": 10.55,
+      "lon": 107.03,
+      "makes": [
+        "textiles",
+        "coffee",
+        "spice",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "ore"
+      ],
+      "trade": {
+        "grain": -0.82,
+        "coal": -0.98,
+        "ore": -0.5,
+        "timber": 0.92,
+        "oil": -0.29,
+        "textiles": 1,
+        "steel": -0.73,
+        "coffee": 1,
+        "wine": -0.07,
+        "spice": 1,
+        "cars": -0.26,
+        "electronics": 0.37
+      }
+    },
+    "jakarta": {
+      "name": "Jakarta",
+      "country": "Indonesia",
+      "iso": "IDN",
+      "tier": "large",
+      "lat": -6.1,
+      "lon": 106.88,
+      "makes": [
+        "coal",
+        "ore",
+        "steel",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "oil"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": 1,
+        "ore": 0.94,
+        "timber": 0.89,
+        "oil": -0.41,
+        "textiles": 0.67,
+        "steel": 0.92,
+        "coffee": 0.9,
+        "wine": -0.02,
+        "spice": 0.78,
+        "cars": 0.32,
+        "electronics": -0.2
+      }
+    },
+    "nhavasheva": {
+      "name": "Nhava Sheva",
+      "country": "India",
+      "iso": "IND",
+      "tier": "large",
+      "lat": 18.95,
+      "lon": 72.95,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "tangermed": {
+      "name": "Tanger Med",
+      "country": "Morocco",
+      "iso": "MAR",
+      "tier": "large",
+      "lat": 35.89,
+      "lon": -5.5,
+      "makes": [
+        "textiles",
+        "cars"
+      ],
+      "needs": [
+        "grain",
+        "coal",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.94,
+        "coal": -0.65,
+        "ore": 0.08,
+        "timber": -0.28,
+        "oil": 0,
+        "textiles": 0.34,
+        "steel": -0.27,
+        "coffee": -0.27,
+        "wine": -0.06,
+        "spice": -0.52,
+        "cars": 0.31,
+        "electronics": 0
+      }
+    },
+    "piraeus": {
+      "name": "Piraeus",
+      "country": "Greece",
+      "iso": "GRC",
+      "tier": "large",
+      "lat": 37.94,
+      "lon": 23.63,
+      "makes": [
+        "wine"
+      ],
+      "needs": [
+        "oil",
+        "coffee",
+        "cars",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.27,
+        "coal": -0.01,
+        "ore": 0.04,
+        "timber": -0.32,
+        "oil": -0.88,
+        "textiles": -0.19,
+        "steel": -0.28,
+        "coffee": -0.7,
+        "wine": 0.09,
+        "spice": -0.15,
+        "cars": -0.33,
+        "electronics": -0.12
+      }
+    },
+    "valencia": {
+      "name": "Valencia",
+      "country": "Spain",
+      "iso": "ESP",
+      "tier": "large",
+      "lat": 39.44,
+      "lon": -0.32,
+      "makes": [
+        "wine",
+        "cars",
+        "spice"
+      ],
+      "needs": [
+        "oil",
+        "grain",
+        "coffee",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -0.46,
+        "ore": -0.4,
+        "timber": 0.04,
+        "oil": -0.91,
+        "textiles": -0.47,
+        "steel": -0.25,
+        "coffee": -0.75,
+        "wine": 1,
+        "spice": 0.46,
+        "cars": 0.7,
+        "electronics": -0.23
+      }
+    },
+    "algeciras": {
+      "name": "Algeciras",
+      "country": "Spain",
+      "iso": "ESP",
+      "tier": "large",
+      "lat": 36.13,
+      "lon": -5.43,
+      "makes": [
+        "wine",
+        "cars",
+        "spice"
+      ],
+      "needs": [
+        "oil",
+        "grain",
+        "coffee",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -0.46,
+        "ore": -0.4,
+        "timber": 0.04,
+        "oil": -0.91,
+        "textiles": -0.47,
+        "steel": -0.25,
+        "coffee": -0.75,
+        "wine": 1,
+        "spice": 0.46,
+        "cars": 0.7,
+        "electronics": -0.23
+      }
+    },
+    "bremerhaven": {
+      "name": "Bremerhaven",
+      "country": "Germany",
+      "iso": "DEU",
+      "tier": "large",
+      "lat": 53.56,
+      "lon": 8.55,
+      "makes": [
+        "cars",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "oil",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.24,
+        "coal": -1,
+        "ore": -0.98,
+        "timber": 0.48,
+        "oil": -0.99,
+        "textiles": -0.98,
+        "steel": -0.22,
+        "coffee": -0.97,
+        "wine": -0.99,
+        "spice": -0.87,
+        "cars": 1,
+        "electronics": -0.4
+      }
+    },
+    "felixstowe": {
+      "name": "Felixstowe",
+      "country": "United Kingdom",
+      "iso": "GBR",
+      "tier": "large",
+      "lat": 51.95,
+      "lon": 1.32,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "wine",
+        "timber",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.58,
+        "coal": -0.56,
+        "ore": -0.57,
+        "timber": -1,
+        "oil": -0.69,
+        "textiles": -0.99,
+        "steel": 0.21,
+        "coffee": -0.96,
+        "wine": -1,
+        "spice": -0.97,
+        "cars": -0.91,
+        "electronics": -0.76
+      }
+    },
+    "lehavre": {
+      "name": "Le Havre",
+      "country": "France",
+      "iso": "FRA",
+      "tier": "large",
+      "lat": 49.48,
+      "lon": 0.11,
+      "makes": [
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "coffee",
+        "oil",
+        "textiles",
+        "cars"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.78,
+        "ore": -0.47,
+        "timber": -0.87,
+        "oil": -0.97,
+        "textiles": -0.96,
+        "steel": 0.29,
+        "coffee": -1,
+        "wine": 1,
+        "spice": -0.75,
+        "cars": -0.94,
+        "electronics": -0.42
+      }
+    },
+    "santos": {
+      "name": "Santos",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "large",
+      "lat": -23.98,
+      "lon": -46.3,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "savannah": {
+      "name": "Savannah",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "large",
+      "lat": 32.08,
+      "lon": -81.09,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "houston": {
+      "name": "Houston",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "large",
+      "lat": 29.35,
+      "lon": -94.75,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "vancouver": {
+      "name": "Vancouver",
+      "country": "Canada",
+      "iso": "CAN",
+      "tier": "large",
+      "lat": 49.29,
+      "lon": -123.11,
+      "makes": [
+        "timber",
+        "oil",
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "wine",
+        "coffee",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": 0.98,
+        "ore": 0.85,
+        "timber": 1,
+        "oil": 1,
+        "textiles": -0.79,
+        "steel": 0.01,
+        "coffee": -0.85,
+        "wine": -0.99,
+        "spice": -0.76,
+        "cars": -0.26,
+        "electronics": -0.52
+      }
+    },
+    "yokohama": {
+      "name": "Yokohama",
+      "country": "Japan",
+      "iso": "JPN",
+      "tier": "large",
+      "lat": 35.45,
+      "lon": 139.67,
+      "makes": [
+        "cars",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "coal",
+        "oil",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -1,
+        "ore": -1,
+        "timber": -0.99,
+        "oil": -0.99,
+        "textiles": -0.91,
+        "steel": 0.92,
+        "coffee": -0.87,
+        "wine": -0.92,
+        "spice": -0.76,
+        "cars": 1,
+        "electronics": -0.06
+      }
+    },
+    "nagoya": {
+      "name": "Nagoya",
+      "country": "Japan",
+      "iso": "JPN",
+      "tier": "large",
+      "lat": 35.05,
+      "lon": 136.85,
+      "makes": [
+        "cars",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "coal",
+        "oil",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -1,
+        "ore": -1,
+        "timber": -0.99,
+        "oil": -0.99,
+        "textiles": -0.91,
+        "steel": 0.92,
+        "coffee": -0.87,
+        "wine": -0.92,
+        "spice": -0.76,
+        "cars": 1,
+        "electronics": -0.06
+      }
+    },
+    "kobe": {
+      "name": "Kobe",
+      "country": "Japan",
+      "iso": "JPN",
+      "tier": "large",
+      "lat": 34.68,
+      "lon": 135.2,
+      "makes": [
+        "cars",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "coal",
+        "oil",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -1,
+        "ore": -1,
+        "timber": -0.99,
+        "oil": -0.99,
+        "textiles": -0.91,
+        "steel": 0.92,
+        "coffee": -0.87,
+        "wine": -0.92,
+        "spice": -0.76,
+        "cars": 1,
+        "electronics": -0.06
+      }
+    },
+    "manila": {
+      "name": "Manila",
+      "country": "Philippines",
+      "iso": "PHL",
+      "tier": "large",
+      "lat": 14.6,
+      "lon": 120.95,
+      "makes": [
+        "electronics"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": -0.98,
+        "ore": 0.04,
+        "timber": -0.2,
+        "oil": -0.24,
+        "textiles": 0,
+        "steel": -0.72,
+        "coffee": -0.28,
+        "wine": -0.14,
+        "spice": -0.34,
+        "cars": -0.41,
+        "electronics": 0.29
+      }
+    },
+    "jeddah": {
+      "name": "Jeddah",
+      "country": "Saudi Arabia",
+      "iso": "SAU",
+      "tier": "large",
+      "lat": 21.48,
+      "lon": 39.17,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "spice",
+        "grain",
+        "cars",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.97,
+        "coal": -0.02,
+        "ore": 0.13,
+        "timber": -0.53,
+        "oil": 1,
+        "textiles": -0.43,
+        "steel": -0.59,
+        "coffee": -0.54,
+        "wine": 0,
+        "spice": -0.99,
+        "cars": -0.79,
+        "electronics": -0.21
+      }
+    },
+    "portsaid": {
+      "name": "Port Said",
+      "country": "Egypt",
+      "iso": "EGY",
+      "tier": "large",
+      "lat": 31.26,
+      "lon": 32.3,
+      "makes": [
+        "textiles"
+      ],
+      "needs": [
+        "grain",
+        "timber",
+        "spice",
+        "steel"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.15,
+        "ore": -0.38,
+        "timber": -0.65,
+        "oil": -0.08,
+        "textiles": 0.29,
+        "steel": -0.51,
+        "coffee": -0.37,
+        "wine": 0,
+        "spice": -0.56,
+        "cars": -0.21,
+        "electronics": -0.07
+      }
+    },
+    "rastanura": {
+      "name": "Ras Tanura",
+      "country": "Saudi Arabia",
+      "iso": "SAU",
+      "tier": "large",
+      "lat": 26.65,
+      "lon": 50.17,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "spice",
+        "grain",
+        "cars",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.97,
+        "coal": -0.02,
+        "ore": 0.13,
+        "timber": -0.53,
+        "oil": 1,
+        "textiles": -0.43,
+        "steel": -0.59,
+        "coffee": -0.54,
+        "wine": 0,
+        "spice": -0.99,
+        "cars": -0.79,
+        "electronics": -0.21
+      }
+    },
+    "durban": {
+      "name": "Durban",
+      "country": "South Africa",
+      "iso": "ZAF",
+      "tier": "large",
+      "lat": -29.87,
+      "lon": 31.03,
+      "makes": [
+        "coal",
+        "ore",
+        "wine",
+        "steel"
+      ],
+      "needs": [
+        "textiles"
+      ],
+      "trade": {
+        "grain": 0.13,
+        "coal": 1,
+        "ore": 1,
+        "timber": 0.07,
+        "oil": -0.19,
+        "textiles": -0.19,
+        "steel": 0.49,
+        "coffee": -0.11,
+        "wine": 0.75,
+        "spice": -0.03,
+        "cars": 0.1,
+        "electronics": -0.14
+      }
+    },
+    "porthedland": {
+      "name": "Port Hedland",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "large",
+      "lat": -20.31,
+      "lon": 118.58,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "melbourne": {
+      "name": "Melbourne",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "large",
+      "lat": -37.83,
+      "lon": 144.92,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "newcastle": {
+      "name": "Newcastle",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "large",
+      "lat": -32.92,
+      "lon": 151.79,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "gdansk": {
+      "name": "Gdańsk",
+      "country": "Poland",
+      "iso": "POL",
+      "tier": "large",
+      "lat": 54.4,
+      "lon": 18.67,
+      "makes": [
+        "timber",
+        "grain"
+      ],
+      "needs": [
+        "coal",
+        "steel",
+        "oil",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.9,
+        "coal": -0.98,
+        "ore": -0.5,
+        "timber": 1,
+        "oil": -0.9,
+        "textiles": -0.61,
+        "steel": -0.95,
+        "coffee": -0.84,
+        "wine": -0.79,
+        "spice": -0.66,
+        "cars": -0.7,
+        "electronics": -0.05
+      }
+    },
+    "istanbul": {
+      "name": "Istanbul",
+      "country": "Turkey",
+      "iso": "TUR",
+      "tier": "large",
+      "lat": 40.97,
+      "lon": 28.68,
+      "makes": [
+        "textiles",
+        "spice",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "coffee"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": -0.99,
+        "ore": 0.13,
+        "timber": 0.44,
+        "oil": 0,
+        "textiles": 0.97,
+        "steel": -0.97,
+        "coffee": -0.55,
+        "wine": -0.06,
+        "spice": 0.6,
+        "cars": 0.14,
+        "electronics": -0.17
+      }
+    },
+    "novorossiysk": {
+      "name": "Novorossiysk",
+      "country": "Russia",
+      "iso": "RUS",
+      "tier": "large",
+      "lat": 44.72,
+      "lon": 37.8,
+      "makes": [
+        "grain",
+        "coal",
+        "timber",
+        "oil"
+      ],
+      "needs": [
+        "cars",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": 1,
+        "ore": 0,
+        "timber": 1,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0.99,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": -0.65,
+        "electronics": -0.46
+      }
+    },
+    "callao": {
+      "name": "Callao",
+      "country": "Peru",
+      "iso": "PER",
+      "tier": "large",
+      "lat": -12.05,
+      "lon": -77.15,
+      "makes": [
+        "ore",
+        "coffee",
+        "spice"
+      ],
+      "needs": [
+        "grain",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": 0.05,
+        "ore": 1,
+        "timber": -0.2,
+        "oil": -0.18,
+        "textiles": -0.03,
+        "steel": -0.55,
+        "coffee": 1,
+        "wine": -0.16,
+        "spice": 0.93,
+        "cars": -0.27,
+        "electronics": -0.15
+      }
+    },
+    "mundra": {
+      "name": "Mundra",
+      "country": "India",
+      "iso": "IND",
+      "tier": "large",
+      "lat": 22.75,
+      "lon": 69.7,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "seattle": {
+      "name": "Seattle",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 47.6,
+      "lon": -122.35,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "oakland": {
+      "name": "Oakland",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 37.8,
+      "lon": -122.32,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "norfolk": {
+      "name": "Norfolk",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 36.92,
+      "lon": -76.33,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "charleston": {
+      "name": "Charleston",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 32.78,
+      "lon": -79.92,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "neworleans": {
+      "name": "New Orleans",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 29.1,
+      "lon": -89.4,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "baltimore": {
+      "name": "Baltimore",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "medium",
+      "lat": 39.26,
+      "lon": -76.58,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "halifax": {
+      "name": "Halifax",
+      "country": "Canada",
+      "iso": "CAN",
+      "tier": "medium",
+      "lat": 44.65,
+      "lon": -63.57,
+      "makes": [
+        "timber",
+        "oil",
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "wine",
+        "coffee",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": 0.98,
+        "ore": 0.85,
+        "timber": 1,
+        "oil": 1,
+        "textiles": -0.79,
+        "steel": 0.01,
+        "coffee": -0.85,
+        "wine": -0.99,
+        "spice": -0.76,
+        "cars": -0.26,
+        "electronics": -0.52
+      }
+    },
+    "princerupert": {
+      "name": "Prince Rupert",
+      "country": "Canada",
+      "iso": "CAN",
+      "tier": "medium",
+      "lat": 54.3,
+      "lon": -130.35,
+      "makes": [
+        "timber",
+        "oil",
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "wine",
+        "coffee",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": 0.98,
+        "ore": 0.85,
+        "timber": 1,
+        "oil": 1,
+        "textiles": -0.79,
+        "steel": 0.01,
+        "coffee": -0.85,
+        "wine": -0.99,
+        "spice": -0.76,
+        "cars": -0.26,
+        "electronics": -0.52
+      }
+    },
+    "manzanillo": {
+      "name": "Manzanillo",
+      "country": "Mexico",
+      "iso": "MEX",
+      "tier": "medium",
+      "lat": 19.06,
+      "lon": -104.31,
+      "makes": [
+        "cars",
+        "oil",
+        "ore",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "steel",
+        "spice",
+        "timber"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.05,
+        "ore": 0.96,
+        "timber": -0.8,
+        "oil": 0.98,
+        "textiles": -0.2,
+        "steel": -0.99,
+        "coffee": 0.85,
+        "wine": -0.74,
+        "spice": -0.89,
+        "cars": 1,
+        "electronics": -0.49
+      }
+    },
+    "veracruz": {
+      "name": "Veracruz",
+      "country": "Mexico",
+      "iso": "MEX",
+      "tier": "medium",
+      "lat": 19.2,
+      "lon": -96.13,
+      "makes": [
+        "cars",
+        "oil",
+        "ore",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "steel",
+        "spice",
+        "timber"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.05,
+        "ore": 0.96,
+        "timber": -0.8,
+        "oil": 0.98,
+        "textiles": -0.2,
+        "steel": -0.99,
+        "coffee": 0.85,
+        "wine": -0.74,
+        "spice": -0.89,
+        "cars": 1,
+        "electronics": -0.49
+      }
+    },
+    "colon": {
+      "name": "Colón",
+      "country": "Panama",
+      "iso": "PAN",
+      "tier": "medium",
+      "lat": 9.36,
+      "lon": -79.9,
+      "makes": [
+        "ore"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.21,
+        "coal": -0.05,
+        "ore": 0.8,
+        "timber": -0.01,
+        "oil": 0,
+        "textiles": -0.1,
+        "steel": -0.06,
+        "coffee": 0.01,
+        "wine": -0.09,
+        "spice": -0.06,
+        "cars": -0.12,
+        "electronics": -0.03
+      }
+    },
+    "balboa": {
+      "name": "Balboa",
+      "country": "Panama",
+      "iso": "PAN",
+      "tier": "medium",
+      "lat": 8.95,
+      "lon": -79.57,
+      "makes": [
+        "ore"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.21,
+        "coal": -0.05,
+        "ore": 0.8,
+        "timber": -0.01,
+        "oil": 0,
+        "textiles": -0.1,
+        "steel": -0.06,
+        "coffee": 0.01,
+        "wine": -0.09,
+        "spice": -0.06,
+        "cars": -0.12,
+        "electronics": -0.03
+      }
+    },
+    "cartagena": {
+      "name": "Cartagena",
+      "country": "Colombia",
+      "iso": "COL",
+      "tier": "medium",
+      "lat": 10.4,
+      "lon": -75.53,
+      "makes": [
+        "coal",
+        "coffee",
+        "oil"
+      ],
+      "needs": [
+        "grain",
+        "cars",
+        "steel",
+        "wine"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": 1,
+        "ore": 0.14,
+        "timber": -0.43,
+        "oil": 0.99,
+        "textiles": -0.34,
+        "steel": -0.59,
+        "coffee": 1,
+        "wine": -0.58,
+        "spice": -0.27,
+        "cars": -0.65,
+        "electronics": -0.45
+      }
+    },
+    "kingston": {
+      "name": "Kingston",
+      "country": "Jamaica",
+      "iso": "JAM",
+      "tier": "medium",
+      "lat": 17.97,
+      "lon": -76.79,
+      "makes": [
+        "coffee"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.36,
+        "coal": -0.01,
+        "ore": 0.06,
+        "timber": -0.16,
+        "oil": -0.13,
+        "textiles": -0.02,
+        "steel": -0.08,
+        "coffee": 0.11,
+        "wine": -0.09,
+        "spice": -0.02,
+        "cars": -0.09,
+        "electronics": -0.02
+      }
+    },
+    "buenosaires": {
+      "name": "Buenos Aires",
+      "country": "Argentina",
+      "iso": "ARG",
+      "tier": "medium",
+      "lat": -34.58,
+      "lon": -58.37,
+      "makes": [
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "coffee",
+        "steel",
+        "coal",
+        "ore"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.34,
+        "ore": -0.3,
+        "timber": 0.09,
+        "oil": 0.27,
+        "textiles": -0.05,
+        "steel": -0.34,
+        "coffee": -0.42,
+        "wine": 0.99,
+        "spice": -0.21,
+        "cars": -0.09,
+        "electronics": -0.27
+      }
+    },
+    "bahiablanca": {
+      "name": "Bahía Blanca",
+      "country": "Argentina",
+      "iso": "ARG",
+      "tier": "medium",
+      "lat": -38.79,
+      "lon": -62.27,
+      "makes": [
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "coffee",
+        "steel",
+        "coal",
+        "ore"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.34,
+        "ore": -0.3,
+        "timber": 0.09,
+        "oil": 0.27,
+        "textiles": -0.05,
+        "steel": -0.34,
+        "coffee": -0.42,
+        "wine": 0.99,
+        "spice": -0.21,
+        "cars": -0.09,
+        "electronics": -0.27
+      }
+    },
+    "montevideo": {
+      "name": "Montevideo",
+      "country": "Uruguay",
+      "iso": "URY",
+      "tier": "medium",
+      "lat": -34.9,
+      "lon": -56.21,
+      "makes": [
+        "timber",
+        "grain"
+      ],
+      "needs": [
+        "oil"
+      ],
+      "trade": {
+        "grain": 0.77,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0.89,
+        "oil": -0.29,
+        "textiles": -0.13,
+        "steel": -0.09,
+        "coffee": -0.03,
+        "wine": 0.01,
+        "spice": -0.06,
+        "cars": -0.15,
+        "electronics": -0.05
+      }
+    },
+    "paranagua": {
+      "name": "Paranaguá",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "medium",
+      "lat": -25.5,
+      "lon": -48.52,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "riodejaneiro": {
+      "name": "Rio de Janeiro",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "medium",
+      "lat": -22.89,
+      "lon": -43.18,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "tubarao": {
+      "name": "Tubarão",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "medium",
+      "lat": -20.29,
+      "lon": -40.24,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "itaqui": {
+      "name": "Itaqui",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "medium",
+      "lat": -2.57,
+      "lon": -44.37,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "valparaiso": {
+      "name": "Valparaíso",
+      "country": "Chile",
+      "iso": "CHL",
+      "tier": "medium",
+      "lat": -33.03,
+      "lon": -71.63,
+      "makes": [
+        "ore",
+        "wine",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "textiles",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.66,
+        "coal": -0.76,
+        "ore": 1,
+        "timber": 0.92,
+        "oil": -0.35,
+        "textiles": -0.56,
+        "steel": -0.23,
+        "coffee": -0.19,
+        "wine": 1,
+        "spice": -0.12,
+        "cars": -0.55,
+        "electronics": -0.23
+      }
+    },
+    "antofagasta": {
+      "name": "Antofagasta",
+      "country": "Chile",
+      "iso": "CHL",
+      "tier": "medium",
+      "lat": -23.65,
+      "lon": -70.4,
+      "makes": [
+        "ore",
+        "wine",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "textiles",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.66,
+        "coal": -0.76,
+        "ore": 1,
+        "timber": 0.92,
+        "oil": -0.35,
+        "textiles": -0.56,
+        "steel": -0.23,
+        "coffee": -0.19,
+        "wine": 1,
+        "spice": -0.12,
+        "cars": -0.55,
+        "electronics": -0.23
+      }
+    },
+    "guayaquil": {
+      "name": "Guayaquil",
+      "country": "Ecuador",
+      "iso": "ECU",
+      "tier": "medium",
+      "lat": -2.28,
+      "lon": -79.91,
+      "makes": [
+        "oil",
+        "ore",
+        "timber"
+      ],
+      "needs": [
+        "grain",
+        "steel",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.77,
+        "coal": -0.02,
+        "ore": 0.92,
+        "timber": 0.66,
+        "oil": 0.96,
+        "textiles": -0.16,
+        "steel": -0.43,
+        "coffee": 0.11,
+        "wine": -0.23,
+        "spice": -0.22,
+        "cars": -0.36,
+        "electronics": -0.13
+      }
+    },
+    "lagos": {
+      "name": "Lagos",
+      "country": "Nigeria",
+      "iso": "NGA",
+      "tier": "medium",
+      "lat": 6.44,
+      "lon": 3.39,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain",
+        "cars"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.04,
+        "ore": 0.08,
+        "timber": -0.23,
+        "oil": 1,
+        "textiles": -0.07,
+        "steel": -0.24,
+        "coffee": -0.01,
+        "wine": -0.08,
+        "spice": 0.18,
+        "cars": -0.4,
+        "electronics": -0.23
+      }
+    },
+    "abidjan": {
+      "name": "Abidjan",
+      "country": "Côte d'Ivoire",
+      "iso": "CIV",
+      "tier": "medium",
+      "lat": 5.29,
+      "lon": -4.01,
+      "makes": [
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "wine"
+      ],
+      "trade": {
+        "grain": -0.92,
+        "coal": 0,
+        "ore": 0.12,
+        "timber": 0.15,
+        "oil": -0.27,
+        "textiles": 0.14,
+        "steel": -0.21,
+        "coffee": 0.45,
+        "wine": -0.31,
+        "spice": 0,
+        "cars": -0.12,
+        "electronics": -0.05
+      }
+    },
+    "tema": {
+      "name": "Tema",
+      "country": "Ghana",
+      "iso": "GHA",
+      "tier": "medium",
+      "lat": 5.63,
+      "lon": 0.01,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.55,
+        "coal": -0.02,
+        "ore": 0.03,
+        "timber": 0.12,
+        "oil": 0.73,
+        "textiles": -0.01,
+        "steel": -0.16,
+        "coffee": -0.01,
+        "wine": -0.07,
+        "spice": -0.1,
+        "cars": -0.23,
+        "electronics": -0.04
+      }
+    },
+    "dakar": {
+      "name": "Dakar",
+      "country": "Senegal",
+      "iso": "SEN",
+      "tier": "medium",
+      "lat": 14.68,
+      "lon": -17.43,
+      "makes": [
+        "ore"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.9,
+        "coal": -0.2,
+        "ore": 0.24,
+        "timber": -0.14,
+        "oil": -0.08,
+        "textiles": -0.01,
+        "steel": -0.11,
+        "coffee": -0.02,
+        "wine": -0.03,
+        "spice": -0.08,
+        "cars": -0.05,
+        "electronics": -0.03
+      }
+    },
+    "luanda": {
+      "name": "Luanda",
+      "country": "Angola",
+      "iso": "AGO",
+      "tier": "medium",
+      "lat": -8.8,
+      "lon": 13.24,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain",
+        "wine"
+      ],
+      "trade": {
+        "grain": -0.82,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0.03,
+        "oil": 1,
+        "textiles": -0.06,
+        "steel": -0.1,
+        "coffee": -0.02,
+        "wine": -0.34,
+        "spice": -0.04,
+        "cars": -0.15,
+        "electronics": -0.06
+      }
+    },
+    "capetown": {
+      "name": "Cape Town",
+      "country": "South Africa",
+      "iso": "ZAF",
+      "tier": "medium",
+      "lat": -33.91,
+      "lon": 18.43,
+      "makes": [
+        "coal",
+        "ore",
+        "wine",
+        "steel"
+      ],
+      "needs": [
+        "textiles"
+      ],
+      "trade": {
+        "grain": 0.13,
+        "coal": 1,
+        "ore": 1,
+        "timber": 0.07,
+        "oil": -0.19,
+        "textiles": -0.19,
+        "steel": 0.49,
+        "coffee": -0.11,
+        "wine": 0.75,
+        "spice": -0.03,
+        "cars": 0.1,
+        "electronics": -0.14
+      }
+    },
+    "richardsbay": {
+      "name": "Richards Bay",
+      "country": "South Africa",
+      "iso": "ZAF",
+      "tier": "medium",
+      "lat": -28.8,
+      "lon": 32.08,
+      "makes": [
+        "coal",
+        "ore",
+        "wine",
+        "steel"
+      ],
+      "needs": [
+        "textiles"
+      ],
+      "trade": {
+        "grain": 0.13,
+        "coal": 1,
+        "ore": 1,
+        "timber": 0.07,
+        "oil": -0.19,
+        "textiles": -0.19,
+        "steel": 0.49,
+        "coffee": -0.11,
+        "wine": 0.75,
+        "spice": -0.03,
+        "cars": 0.1,
+        "electronics": -0.14
+      }
+    },
+    "mombasa": {
+      "name": "Mombasa",
+      "country": "Kenya",
+      "iso": "KEN",
+      "tier": "medium",
+      "lat": -4.06,
+      "lon": 39.67,
+      "makes": [
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.93,
+        "coal": -0.15,
+        "ore": 0.23,
+        "timber": -0.16,
+        "oil": 0,
+        "textiles": 0.06,
+        "steel": -0.43,
+        "coffee": 0.94,
+        "wine": -0.13,
+        "spice": 0.27,
+        "cars": -0.13,
+        "electronics": -0.07
+      }
+    },
+    "daressalaam": {
+      "name": "Dar es Salaam",
+      "country": "Tanzania",
+      "iso": "TZA",
+      "tier": "medium",
+      "lat": -6.83,
+      "lon": 39.29,
+      "makes": [
+        "coffee",
+        "spice"
+      ],
+      "needs": [
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.2,
+        "coal": 0.18,
+        "ore": 0.17,
+        "timber": 0.1,
+        "oil": 0,
+        "textiles": 0.01,
+        "steel": -0.33,
+        "coffee": 0.75,
+        "wine": -0.07,
+        "spice": 0.74,
+        "cars": -0.08,
+        "electronics": -0.06
+      }
+    },
+    "djibouti": {
+      "name": "Djibouti",
+      "country": "Djibouti",
+      "iso": "DJI",
+      "tier": "medium",
+      "lat": 11.6,
+      "lon": 43.13,
+      "makes": [],
+      "needs": [],
+      "trade": {
+        "grain": 0.01,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": 0,
+        "textiles": 0,
+        "steel": 0.01,
+        "coffee": 0,
+        "wine": -0.01,
+        "spice": 0,
+        "cars": -0.01,
+        "electronics": -0.01
+      }
+    },
+    "alexandria": {
+      "name": "Alexandria",
+      "country": "Egypt",
+      "iso": "EGY",
+      "tier": "medium",
+      "lat": 31.18,
+      "lon": 29.87,
+      "makes": [
+        "textiles"
+      ],
+      "needs": [
+        "grain",
+        "timber",
+        "spice",
+        "steel"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.15,
+        "ore": -0.38,
+        "timber": -0.65,
+        "oil": -0.08,
+        "textiles": 0.29,
+        "steel": -0.51,
+        "coffee": -0.37,
+        "wine": 0,
+        "spice": -0.56,
+        "cars": -0.21,
+        "electronics": -0.07
+      }
+    },
+    "casablanca": {
+      "name": "Casablanca",
+      "country": "Morocco",
+      "iso": "MAR",
+      "tier": "medium",
+      "lat": 33.61,
+      "lon": -7.61,
+      "makes": [
+        "textiles",
+        "cars"
+      ],
+      "needs": [
+        "grain",
+        "coal",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.94,
+        "coal": -0.65,
+        "ore": 0.08,
+        "timber": -0.28,
+        "oil": 0,
+        "textiles": 0.34,
+        "steel": -0.27,
+        "coffee": -0.27,
+        "wine": -0.06,
+        "spice": -0.52,
+        "cars": 0.31,
+        "electronics": 0
+      }
+    },
+    "algiers": {
+      "name": "Algiers",
+      "country": "Algeria",
+      "iso": "DZA",
+      "tier": "medium",
+      "lat": 36.77,
+      "lon": 3.07,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": 0,
+        "electronics": 0
+      }
+    },
+    "genoa": {
+      "name": "Genoa",
+      "country": "Italy",
+      "iso": "ITA",
+      "tier": "medium",
+      "lat": 44.41,
+      "lon": 8.92,
+      "makes": [
+        "wine",
+        "textiles"
+      ],
+      "needs": [
+        "oil",
+        "timber",
+        "grain",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.97,
+        "coal": -0.91,
+        "ore": -0.33,
+        "timber": -0.98,
+        "oil": -0.99,
+        "textiles": 0.77,
+        "steel": -0.93,
+        "coffee": -0.4,
+        "wine": 1,
+        "spice": -0.31,
+        "cars": -0.74,
+        "electronics": -0.33
+      }
+    },
+    "trieste": {
+      "name": "Trieste",
+      "country": "Italy",
+      "iso": "ITA",
+      "tier": "medium",
+      "lat": 45.65,
+      "lon": 13.76,
+      "makes": [
+        "wine",
+        "textiles"
+      ],
+      "needs": [
+        "oil",
+        "timber",
+        "grain",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.97,
+        "coal": -0.91,
+        "ore": -0.33,
+        "timber": -0.98,
+        "oil": -0.99,
+        "textiles": 0.77,
+        "steel": -0.93,
+        "coffee": -0.4,
+        "wine": 1,
+        "spice": -0.31,
+        "cars": -0.74,
+        "electronics": -0.33
+      }
+    },
+    "gioiatauro": {
+      "name": "Gioia Tauro",
+      "country": "Italy",
+      "iso": "ITA",
+      "tier": "medium",
+      "lat": 38.44,
+      "lon": 15.9,
+      "makes": [
+        "wine",
+        "textiles"
+      ],
+      "needs": [
+        "oil",
+        "timber",
+        "grain",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.97,
+        "coal": -0.91,
+        "ore": -0.33,
+        "timber": -0.98,
+        "oil": -0.99,
+        "textiles": 0.77,
+        "steel": -0.93,
+        "coffee": -0.4,
+        "wine": 1,
+        "spice": -0.31,
+        "cars": -0.74,
+        "electronics": -0.33
+      }
+    },
+    "marseille": {
+      "name": "Marseille",
+      "country": "France",
+      "iso": "FRA",
+      "tier": "medium",
+      "lat": 43.33,
+      "lon": 5.33,
+      "makes": [
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "coffee",
+        "oil",
+        "textiles",
+        "cars"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.78,
+        "ore": -0.47,
+        "timber": -0.87,
+        "oil": -0.97,
+        "textiles": -0.96,
+        "steel": 0.29,
+        "coffee": -1,
+        "wine": 1,
+        "spice": -0.75,
+        "cars": -0.94,
+        "electronics": -0.42
+      }
+    },
+    "barcelona": {
+      "name": "Barcelona",
+      "country": "Spain",
+      "iso": "ESP",
+      "tier": "medium",
+      "lat": 41.35,
+      "lon": 2.17,
+      "makes": [
+        "wine",
+        "cars",
+        "spice"
+      ],
+      "needs": [
+        "oil",
+        "grain",
+        "coffee",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -0.46,
+        "ore": -0.4,
+        "timber": 0.04,
+        "oil": -0.91,
+        "textiles": -0.47,
+        "steel": -0.25,
+        "coffee": -0.75,
+        "wine": 1,
+        "spice": 0.46,
+        "cars": 0.7,
+        "electronics": -0.23
+      }
+    },
+    "sines": {
+      "name": "Sines",
+      "country": "Portugal",
+      "iso": "PRT",
+      "tier": "medium",
+      "lat": 37.95,
+      "lon": -8.87,
+      "makes": [
+        "wine",
+        "ore"
+      ],
+      "needs": [
+        "grain",
+        "coffee",
+        "oil",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.95,
+        "coal": 0,
+        "ore": 0.5,
+        "timber": -0.46,
+        "oil": -0.88,
+        "textiles": 0.1,
+        "steel": -0.76,
+        "coffee": -0.89,
+        "wine": 1,
+        "spice": -0.59,
+        "cars": -0.21,
+        "electronics": -0.27
+      }
+    },
+    "gothenburg": {
+      "name": "Gothenburg",
+      "country": "Sweden",
+      "iso": "SWE",
+      "tier": "medium",
+      "lat": 57.69,
+      "lon": 11.9,
+      "makes": [
+        "timber",
+        "ore",
+        "steel",
+        "cars"
+      ],
+      "needs": [
+        "wine",
+        "coffee",
+        "oil",
+        "spice"
+      ],
+      "trade": {
+        "grain": 0.26,
+        "coal": -0.69,
+        "ore": 0.99,
+        "timber": 1,
+        "oil": -0.99,
+        "textiles": -0.83,
+        "steel": 0.79,
+        "coffee": -0.99,
+        "wine": -1,
+        "spice": -0.88,
+        "cars": 0.6,
+        "electronics": -0.44
+      }
+    },
+    "stpetersburg": {
+      "name": "St Petersburg",
+      "country": "Russia",
+      "iso": "RUS",
+      "tier": "medium",
+      "lat": 59.88,
+      "lon": 30.2,
+      "makes": [
+        "grain",
+        "coal",
+        "timber",
+        "oil"
+      ],
+      "needs": [
+        "cars",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": 1,
+        "ore": 0,
+        "timber": 1,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0.99,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": -0.65,
+        "electronics": -0.46
+      }
+    },
+    "constanta": {
+      "name": "Constanța",
+      "country": "Romania",
+      "iso": "ROU",
+      "tier": "medium",
+      "lat": 44.17,
+      "lon": 28.66,
+      "makes": [
+        "grain",
+        "timber",
+        "cars"
+      ],
+      "needs": [
+        "coffee",
+        "oil",
+        "steel",
+        "wine"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.2,
+        "ore": -0.2,
+        "timber": 0.95,
+        "oil": -0.78,
+        "textiles": -0.27,
+        "steel": -0.64,
+        "coffee": -0.94,
+        "wine": -0.48,
+        "spice": -0.38,
+        "cars": 0.68,
+        "electronics": -0.2
+      }
+    },
+    "odesa": {
+      "name": "Odesa",
+      "country": "Ukraine",
+      "iso": "UKR",
+      "tier": "medium",
+      "lat": 46.49,
+      "lon": 30.74,
+      "makes": [
+        "grain",
+        "ore",
+        "timber",
+        "steel"
+      ],
+      "needs": [
+        "coffee",
+        "coal",
+        "cars",
+        "wine"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": -0.79,
+        "ore": 0.98,
+        "timber": 0.98,
+        "oil": -0.06,
+        "textiles": -0.34,
+        "steel": 0.92,
+        "coffee": -0.79,
+        "wine": -0.58,
+        "spice": -0.38,
+        "cars": -0.71,
+        "electronics": -0.16
+      }
+    },
+    "haifa": {
+      "name": "Haifa",
+      "country": "Israel",
+      "iso": "ISR",
+      "tier": "medium",
+      "lat": 32.82,
+      "lon": 35,
+      "makes": [],
+      "needs": [
+        "coal",
+        "cars",
+        "grain",
+        "oil"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -0.98,
+        "ore": -0.01,
+        "timber": -0.88,
+        "oil": -0.94,
+        "textiles": -0.81,
+        "steel": -0.84,
+        "coffee": -0.76,
+        "wine": -0.08,
+        "spice": -0.57,
+        "cars": -0.97,
+        "electronics": -0.05
+      }
+    },
+    "mersin": {
+      "name": "Mersin",
+      "country": "Turkey",
+      "iso": "TUR",
+      "tier": "medium",
+      "lat": 36.79,
+      "lon": 34.63,
+      "makes": [
+        "textiles",
+        "spice",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "coffee"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": -0.99,
+        "ore": 0.13,
+        "timber": 0.44,
+        "oil": 0,
+        "textiles": 0.97,
+        "steel": -0.97,
+        "coffee": -0.55,
+        "wine": -0.06,
+        "spice": 0.6,
+        "cars": 0.14,
+        "electronics": -0.17
+      }
+    },
+    "bandarabbas": {
+      "name": "Bandar Abbas",
+      "country": "Iran",
+      "iso": "IRN",
+      "tier": "medium",
+      "lat": 27.14,
+      "lon": 56.21,
+      "makes": [
+        "oil",
+        "spice",
+        "steel",
+        "ore"
+      ],
+      "needs": [
+        "grain",
+        "timber",
+        "electronics",
+        "coffee"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.36,
+        "ore": 0.53,
+        "timber": -0.48,
+        "oil": 1,
+        "textiles": -0.14,
+        "steel": 0.97,
+        "coffee": -0.39,
+        "wine": 0,
+        "spice": 0.99,
+        "cars": 0,
+        "electronics": -0.43
+      }
+    },
+    "ummqasr": {
+      "name": "Umm Qasr",
+      "country": "Iraq",
+      "iso": "IRQ",
+      "tier": "medium",
+      "lat": 30.03,
+      "lon": 47.95,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain",
+        "timber",
+        "cars",
+        "steel"
+      ],
+      "trade": {
+        "grain": -0.57,
+        "coal": 0,
+        "ore": 0,
+        "timber": -0.44,
+        "oil": 1,
+        "textiles": -0.02,
+        "steel": -0.4,
+        "coffee": 0,
+        "wine": 0,
+        "spice": -0.16,
+        "cars": -0.41,
+        "electronics": -0.06
+      }
+    },
+    "kuwait": {
+      "name": "Kuwait",
+      "country": "Kuwait",
+      "iso": "KWT",
+      "tier": "medium",
+      "lat": 29.35,
+      "lon": 47.93,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "spice",
+        "grain",
+        "cars",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.77,
+        "coal": -0.02,
+        "ore": 0,
+        "timber": -0.36,
+        "oil": 1,
+        "textiles": -0.58,
+        "steel": -0.35,
+        "coffee": -0.38,
+        "wine": 0,
+        "spice": -0.84,
+        "cars": -0.75,
+        "electronics": -0.21
+      }
+    },
+    "raslaffan": {
+      "name": "Ras Laffan",
+      "country": "Qatar",
+      "iso": "QAT",
+      "tier": "medium",
+      "lat": 25.91,
+      "lon": 51.58,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "spice",
+        "timber",
+        "grain",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.36,
+        "coal": -0.01,
+        "ore": -0.21,
+        "timber": -0.38,
+        "oil": 1,
+        "textiles": -0.34,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.08,
+        "spice": -0.79,
+        "cars": -0.31,
+        "electronics": -0.18
+      }
+    },
+    "salalah": {
+      "name": "Salalah",
+      "country": "Oman",
+      "iso": "OMN",
+      "tier": "medium",
+      "lat": 16.94,
+      "lon": 54,
+      "makes": [
+        "oil",
+        "ore"
+      ],
+      "needs": [
+        "spice",
+        "grain",
+        "cars",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.73,
+        "coal": -0.07,
+        "ore": 0.46,
+        "timber": -0.31,
+        "oil": 1,
+        "textiles": -0.12,
+        "steel": 0.13,
+        "coffee": -0.16,
+        "wine": -0.02,
+        "spice": -0.83,
+        "cars": -0.44,
+        "electronics": -0.11
+      }
+    },
+    "karachi": {
+      "name": "Karachi",
+      "country": "Pakistan",
+      "iso": "PAK",
+      "tier": "medium",
+      "lat": 24.84,
+      "lon": 66.98,
+      "makes": [
+        "textiles",
+        "grain"
+      ],
+      "needs": [
+        "coal",
+        "steel",
+        "spice",
+        "oil"
+      ],
+      "trade": {
+        "grain": 0.97,
+        "coal": -0.98,
+        "ore": 0.1,
+        "timber": -0.17,
+        "oil": -0.76,
+        "textiles": 1,
+        "steel": -0.94,
+        "coffee": -0.01,
+        "wine": 0,
+        "spice": -0.88,
+        "cars": -0.49,
+        "electronics": -0.25
+      }
+    },
+    "chennai": {
+      "name": "Chennai",
+      "country": "India",
+      "iso": "IND",
+      "tier": "medium",
+      "lat": 13.1,
+      "lon": 80.3,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "visakhapatnam": {
+      "name": "Visakhapatnam",
+      "country": "India",
+      "iso": "IND",
+      "tier": "medium",
+      "lat": 17.69,
+      "lon": 83.29,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "haldia": {
+      "name": "Haldia",
+      "country": "India",
+      "iso": "IND",
+      "tier": "medium",
+      "lat": 22.03,
+      "lon": 88.1,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "chittagong": {
+      "name": "Chittagong",
+      "country": "Bangladesh",
+      "iso": "BGD",
+      "tier": "medium",
+      "lat": 22.31,
+      "lon": 91.8,
+      "makes": [
+        "textiles"
+      ],
+      "needs": [
+        "grain",
+        "oil"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": -0.34,
+        "textiles": 1,
+        "steel": 0,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": 0,
+        "electronics": 0
+      }
+    },
+    "haiphong": {
+      "name": "Haiphong",
+      "country": "Vietnam",
+      "iso": "VNM",
+      "tier": "medium",
+      "lat": 20.86,
+      "lon": 106.68,
+      "makes": [
+        "textiles",
+        "coffee",
+        "spice",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "ore"
+      ],
+      "trade": {
+        "grain": -0.82,
+        "coal": -0.98,
+        "ore": -0.5,
+        "timber": 0.92,
+        "oil": -0.29,
+        "textiles": 1,
+        "steel": -0.73,
+        "coffee": 1,
+        "wine": -0.07,
+        "spice": 1,
+        "cars": -0.26,
+        "electronics": 0.37
+      }
+    },
+    "surabaya": {
+      "name": "Surabaya",
+      "country": "Indonesia",
+      "iso": "IDN",
+      "tier": "medium",
+      "lat": -7.2,
+      "lon": 112.73,
+      "makes": [
+        "coal",
+        "ore",
+        "steel",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "oil"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": 1,
+        "ore": 0.94,
+        "timber": 0.89,
+        "oil": -0.41,
+        "textiles": 0.67,
+        "steel": 0.92,
+        "coffee": 0.9,
+        "wine": -0.02,
+        "spice": 0.78,
+        "cars": 0.32,
+        "electronics": -0.2
+      }
+    },
+    "balikpapan": {
+      "name": "Balikpapan",
+      "country": "Indonesia",
+      "iso": "IDN",
+      "tier": "medium",
+      "lat": -1.27,
+      "lon": 116.81,
+      "makes": [
+        "coal",
+        "ore",
+        "steel",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "oil"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": 1,
+        "ore": 0.94,
+        "timber": 0.89,
+        "oil": -0.41,
+        "textiles": 0.67,
+        "steel": 0.92,
+        "coffee": 0.9,
+        "wine": -0.02,
+        "spice": 0.78,
+        "cars": 0.32,
+        "electronics": -0.2
+      }
+    },
+    "incheon": {
+      "name": "Incheon",
+      "country": "South Korea",
+      "iso": "KOR",
+      "tier": "medium",
+      "lat": 37.45,
+      "lon": 126.6,
+      "makes": [
+        "cars",
+        "electronics",
+        "steel"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "ore",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -1,
+        "ore": -0.99,
+        "timber": -0.71,
+        "oil": -1,
+        "textiles": -0.67,
+        "steel": 0.6,
+        "coffee": -0.82,
+        "wine": -0.53,
+        "spice": -0.21,
+        "cars": 0.96,
+        "electronics": 0.71
+      }
+    },
+    "ulsan": {
+      "name": "Ulsan",
+      "country": "South Korea",
+      "iso": "KOR",
+      "tier": "medium",
+      "lat": 35.5,
+      "lon": 129.38,
+      "makes": [
+        "cars",
+        "electronics",
+        "steel"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "ore",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -1,
+        "ore": -0.99,
+        "timber": -0.71,
+        "oil": -1,
+        "textiles": -0.67,
+        "steel": 0.6,
+        "coffee": -0.82,
+        "wine": -0.53,
+        "spice": -0.21,
+        "cars": 0.96,
+        "electronics": 0.71
+      }
+    },
+    "kitakyushu": {
+      "name": "Kitakyushu",
+      "country": "Japan",
+      "iso": "JPN",
+      "tier": "medium",
+      "lat": 33.95,
+      "lon": 130.95,
+      "makes": [
+        "cars",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "coal",
+        "oil",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -1,
+        "ore": -1,
+        "timber": -0.99,
+        "oil": -0.99,
+        "textiles": -0.91,
+        "steel": 0.92,
+        "coffee": -0.87,
+        "wine": -0.92,
+        "spice": -0.76,
+        "cars": 1,
+        "electronics": -0.06
+      }
+    },
+    "vladivostok": {
+      "name": "Vladivostok",
+      "country": "Russia",
+      "iso": "RUS",
+      "tier": "medium",
+      "lat": 43.1,
+      "lon": 131.88,
+      "makes": [
+        "grain",
+        "coal",
+        "timber",
+        "oil"
+      ],
+      "needs": [
+        "cars",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 1,
+        "coal": 1,
+        "ore": 0,
+        "timber": 1,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0.99,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": -0.65,
+        "electronics": -0.46
+      }
+    },
+    "brisbane": {
+      "name": "Brisbane",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "medium",
+      "lat": -27.38,
+      "lon": 153.17,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "fremantle": {
+      "name": "Fremantle",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "medium",
+      "lat": -32.05,
+      "lon": 115.74,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "dampier": {
+      "name": "Dampier",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "medium",
+      "lat": -20.66,
+      "lon": 116.71,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "gladstone": {
+      "name": "Gladstone",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "medium",
+      "lat": -23.83,
+      "lon": 151.25,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    },
+    "tauranga": {
+      "name": "Tauranga",
+      "country": "New Zealand",
+      "iso": "NZL",
+      "tier": "medium",
+      "lat": -37.64,
+      "lon": 176.18,
+      "makes": [
+        "wine",
+        "timber"
+      ],
+      "needs": [
+        "cars",
+        "coffee",
+        "textiles",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.32,
+        "coal": 0.02,
+        "ore": 0,
+        "timber": 0.99,
+        "oil": 0.01,
+        "textiles": -0.35,
+        "steel": -0.05,
+        "coffee": -0.38,
+        "wine": 1,
+        "spice": -0.3,
+        "cars": -0.7,
+        "electronics": -0.17
+      }
+    },
+    "auckland": {
+      "name": "Auckland",
+      "country": "New Zealand",
+      "iso": "NZL",
+      "tier": "small",
+      "lat": -36.84,
+      "lon": 174.77,
+      "makes": [
+        "wine",
+        "timber"
+      ],
+      "needs": [
+        "cars",
+        "coffee",
+        "textiles",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.32,
+        "coal": 0.02,
+        "ore": 0,
+        "timber": 0.99,
+        "oil": 0.01,
+        "textiles": -0.35,
+        "steel": -0.05,
+        "coffee": -0.38,
+        "wine": 1,
+        "spice": -0.3,
+        "cars": -0.7,
+        "electronics": -0.17
+      }
+    },
+    "honolulu": {
+      "name": "Honolulu",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "small",
+      "lat": 21.31,
+      "lon": -157.87,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "anchorage": {
+      "name": "Anchorage",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "small",
+      "lat": 61.24,
+      "lon": -149.89,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "boston": {
+      "name": "Boston",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "small",
+      "lat": 42.35,
+      "lon": -71.04,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "miami": {
+      "name": "Miami",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "small",
+      "lat": 25.77,
+      "lon": -80.17,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "corpuschristi": {
+      "name": "Corpus Christi",
+      "country": "United States",
+      "iso": "USA",
+      "tier": "small",
+      "lat": 27.81,
+      "lon": -97.39,
+      "makes": [
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "coffee",
+        "textiles",
+        "wine",
+        "timber"
+      ],
+      "trade": {
+        "grain": 0.96,
+        "coal": 0.71,
+        "ore": 0.18,
+        "timber": -0.94,
+        "oil": -0.64,
+        "textiles": -0.96,
+        "steel": -0.48,
+        "coffee": -0.98,
+        "wine": -0.95,
+        "spice": -0.92,
+        "cars": -0.93,
+        "electronics": -0.72
+      }
+    },
+    "stjohns": {
+      "name": "St. John's",
+      "country": "Canada",
+      "iso": "CAN",
+      "tier": "small",
+      "lat": 47.57,
+      "lon": -52.7,
+      "makes": [
+        "timber",
+        "oil",
+        "grain",
+        "coal"
+      ],
+      "needs": [
+        "wine",
+        "coffee",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": 0.98,
+        "ore": 0.85,
+        "timber": 1,
+        "oil": 1,
+        "textiles": -0.79,
+        "steel": 0.01,
+        "coffee": -0.85,
+        "wine": -0.99,
+        "spice": -0.76,
+        "cars": -0.26,
+        "electronics": -0.52
+      }
+    },
+    "lazarocardenas": {
+      "name": "Lázaro Cárdenas",
+      "country": "Mexico",
+      "iso": "MEX",
+      "tier": "small",
+      "lat": 17.94,
+      "lon": -102.18,
+      "makes": [
+        "cars",
+        "oil",
+        "ore",
+        "coffee"
+      ],
+      "needs": [
+        "grain",
+        "steel",
+        "spice",
+        "timber"
+      ],
+      "trade": {
+        "grain": -1,
+        "coal": -0.05,
+        "ore": 0.96,
+        "timber": -0.8,
+        "oil": 0.98,
+        "textiles": -0.2,
+        "steel": -0.99,
+        "coffee": 0.85,
+        "wine": -0.74,
+        "spice": -0.89,
+        "cars": 1,
+        "electronics": -0.49
+      }
+    },
+    "havana": {
+      "name": "Havana",
+      "country": "Cuba",
+      "iso": "CUB",
+      "tier": "small",
+      "lat": 23.14,
+      "lon": -82.35,
+      "makes": [],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.93,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": 0,
+        "textiles": -0.04,
+        "steel": -0.16,
+        "coffee": -0.24,
+        "wine": -0.18,
+        "spice": -0.16,
+        "cars": -0.04,
+        "electronics": -0.06
+      }
+    },
+    "santodomingo": {
+      "name": "Santo Domingo",
+      "country": "Dominican Republic",
+      "iso": "DOM",
+      "tier": "small",
+      "lat": 18.47,
+      "lon": -69.88,
+      "makes": [
+        "ore"
+      ],
+      "needs": [
+        "grain",
+        "coal",
+        "wine",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": -0.9,
+        "ore": 0.08,
+        "timber": -0.7,
+        "oil": -0.3,
+        "textiles": 0.01,
+        "steel": -0.47,
+        "coffee": -0.01,
+        "wine": -0.8,
+        "spice": -0.76,
+        "cars": -0.68,
+        "electronics": -0.08
+      }
+    },
+    "portofspain": {
+      "name": "Port of Spain",
+      "country": "Trinidad and Tobago",
+      "iso": "TTO",
+      "tier": "small",
+      "lat": 10.65,
+      "lon": -61.52,
+      "makes": [
+        "oil",
+        "steel"
+      ],
+      "needs": [
+        "ore",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.34,
+        "coal": 0,
+        "ore": -0.58,
+        "timber": -0.14,
+        "oil": 0.62,
+        "textiles": -0.05,
+        "steel": 0.54,
+        "coffee": -0.03,
+        "wine": -0.1,
+        "spice": -0.2,
+        "cars": -0.1,
+        "electronics": -0.04
+      }
+    },
+    "laguaira": {
+      "name": "La Guaira",
+      "country": "Venezuela",
+      "iso": "VEN",
+      "tier": "small",
+      "lat": 10.6,
+      "lon": -66.93,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.99,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": 0,
+        "electronics": 0
+      }
+    },
+    "salvador": {
+      "name": "Salvador",
+      "country": "Brazil",
+      "iso": "BRA",
+      "tier": "small",
+      "lat": -12.97,
+      "lon": -38.51,
+      "makes": [
+        "ore",
+        "coffee",
+        "grain",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "wine",
+        "electronics"
+      ],
+      "trade": {
+        "grain": 0.98,
+        "coal": -0.77,
+        "ore": 1,
+        "timber": 0.75,
+        "oil": 0.71,
+        "textiles": 0.15,
+        "steel": 0.68,
+        "coffee": 1,
+        "wine": -0.41,
+        "spice": 0.73,
+        "cars": 0.04,
+        "electronics": -0.3
+      }
+    },
+    "puntaarenas": {
+      "name": "Punta Arenas",
+      "country": "Chile",
+      "iso": "CHL",
+      "tier": "small",
+      "lat": -53.16,
+      "lon": -70.91,
+      "makes": [
+        "ore",
+        "wine",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "textiles",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.66,
+        "coal": -0.76,
+        "ore": 1,
+        "timber": 0.92,
+        "oil": -0.35,
+        "textiles": -0.56,
+        "steel": -0.23,
+        "coffee": -0.19,
+        "wine": 1,
+        "spice": -0.12,
+        "cars": -0.55,
+        "electronics": -0.23
+      }
+    },
+    "southampton": {
+      "name": "Southampton",
+      "country": "United Kingdom",
+      "iso": "GBR",
+      "tier": "small",
+      "lat": 50.9,
+      "lon": -1.4,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "wine",
+        "timber",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.58,
+        "coal": -0.56,
+        "ore": -0.57,
+        "timber": -1,
+        "oil": -0.69,
+        "textiles": -0.99,
+        "steel": 0.21,
+        "coffee": -0.96,
+        "wine": -1,
+        "spice": -0.97,
+        "cars": -0.91,
+        "electronics": -0.76
+      }
+    },
+    "liverpool": {
+      "name": "Liverpool",
+      "country": "United Kingdom",
+      "iso": "GBR",
+      "tier": "small",
+      "lat": 53.45,
+      "lon": -3.02,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "wine",
+        "timber",
+        "textiles",
+        "spice"
+      ],
+      "trade": {
+        "grain": -0.58,
+        "coal": -0.56,
+        "ore": -0.57,
+        "timber": -1,
+        "oil": -0.69,
+        "textiles": -0.99,
+        "steel": 0.21,
+        "coffee": -0.96,
+        "wine": -1,
+        "spice": -0.97,
+        "cars": -0.91,
+        "electronics": -0.76
+      }
+    },
+    "dublin": {
+      "name": "Dublin",
+      "country": "Ireland",
+      "iso": "IRL",
+      "tier": "small",
+      "lat": 53.35,
+      "lon": -6.2,
+      "makes": [
+        "electronics"
+      ],
+      "needs": [
+        "wine",
+        "textiles",
+        "cars",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.96,
+        "coal": -0.64,
+        "ore": 0.09,
+        "timber": -0.07,
+        "oil": -0.7,
+        "textiles": -0.98,
+        "steel": -0.57,
+        "coffee": -0.85,
+        "wine": -1,
+        "spice": -0.73,
+        "cars": -0.96,
+        "electronics": 0.24
+      }
+    },
+    "bergen": {
+      "name": "Bergen",
+      "country": "Norway",
+      "iso": "NOR",
+      "tier": "small",
+      "lat": 60.4,
+      "lon": 5.31,
+      "makes": [
+        "oil",
+        "steel"
+      ],
+      "needs": [
+        "cars",
+        "wine",
+        "coffee",
+        "timber"
+      ],
+      "trade": {
+        "grain": -0.53,
+        "coal": -0.53,
+        "ore": -0.76,
+        "timber": -0.99,
+        "oil": 1,
+        "textiles": -0.97,
+        "steel": 0.65,
+        "coffee": -0.99,
+        "wine": -1,
+        "spice": -0.73,
+        "cars": -1,
+        "electronics": -0.7
+      }
+    },
+    "reykjavik": {
+      "name": "Reykjavík",
+      "country": "Iceland",
+      "iso": "ISL",
+      "tier": "small",
+      "lat": 64.15,
+      "lon": -21.94,
+      "makes": [
+        "steel"
+      ],
+      "needs": [
+        "timber",
+        "cars",
+        "wine"
+      ],
+      "trade": {
+        "grain": -0.09,
+        "coal": -0.19,
+        "ore": 0,
+        "timber": -0.49,
+        "oil": 0,
+        "textiles": -0.2,
+        "steel": 0.23,
+        "coffee": -0.27,
+        "wine": -0.4,
+        "spice": -0.16,
+        "cars": -0.42,
+        "electronics": -0.13
+      }
+    },
+    "helsinki": {
+      "name": "Helsinki",
+      "country": "Finland",
+      "iso": "FIN",
+      "tier": "small",
+      "lat": 60.15,
+      "lon": 24.95,
+      "makes": [
+        "timber",
+        "steel"
+      ],
+      "needs": [
+        "coffee",
+        "ore",
+        "wine",
+        "oil"
+      ],
+      "trade": {
+        "grain": -0.17,
+        "coal": -0.99,
+        "ore": -1,
+        "timber": 1,
+        "oil": -0.99,
+        "textiles": -0.83,
+        "steel": 0.97,
+        "coffee": -1,
+        "wine": -0.99,
+        "spice": -0.67,
+        "cars": -0.63,
+        "electronics": -0.31
+      }
+    },
+    "copenhagen": {
+      "name": "Copenhagen",
+      "country": "Denmark",
+      "iso": "DNK",
+      "tier": "small",
+      "lat": 55.7,
+      "lon": 12.6,
+      "makes": [
+        "grain"
+      ],
+      "needs": [
+        "wine",
+        "timber",
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.12,
+        "coal": -0.01,
+        "ore": -0.01,
+        "timber": -1,
+        "oil": -0.82,
+        "textiles": -0.54,
+        "steel": -0.83,
+        "coffee": -0.97,
+        "wine": -1,
+        "spice": -0.96,
+        "cars": -0.97,
+        "electronics": -0.42
+      }
+    },
+    "bilbao": {
+      "name": "Bilbao",
+      "country": "Spain",
+      "iso": "ESP",
+      "tier": "small",
+      "lat": 43.35,
+      "lon": -3.05,
+      "makes": [
+        "wine",
+        "cars",
+        "spice"
+      ],
+      "needs": [
+        "oil",
+        "grain",
+        "coffee",
+        "textiles"
+      ],
+      "trade": {
+        "grain": -0.91,
+        "coal": -0.46,
+        "ore": -0.4,
+        "timber": 0.04,
+        "oil": -0.91,
+        "textiles": -0.47,
+        "steel": -0.25,
+        "coffee": -0.75,
+        "wine": 1,
+        "spice": 0.46,
+        "cars": 0.7,
+        "electronics": -0.23
+      }
+    },
+    "valletta": {
+      "name": "Marsaxlokk",
+      "country": "Malta",
+      "iso": "MLT",
+      "tier": "small",
+      "lat": 35.82,
+      "lon": 14.54,
+      "makes": [],
+      "needs": [
+        "wine"
+      ],
+      "trade": {
+        "grain": -0.13,
+        "coal": 0,
+        "ore": 0,
+        "timber": -0.09,
+        "oil": 0,
+        "textiles": -0.12,
+        "steel": -0.06,
+        "coffee": -0.09,
+        "wine": -0.32,
+        "spice": -0.08,
+        "cars": -0.11,
+        "electronics": 0.02
+      }
+    },
+    "beirut": {
+      "name": "Beirut",
+      "country": "Lebanon",
+      "iso": "LBN",
+      "tier": "small",
+      "lat": 33.9,
+      "lon": 35.52,
+      "makes": [
+        "wine"
+      ],
+      "needs": [
+        "grain",
+        "cars",
+        "timber",
+        "coffee"
+      ],
+      "trade": {
+        "grain": -0.84,
+        "coal": -0.01,
+        "ore": 0,
+        "timber": -0.46,
+        "oil": 0,
+        "textiles": -0.21,
+        "steel": -0.28,
+        "coffee": -0.3,
+        "wine": 0.27,
+        "spice": -0.12,
+        "cars": -0.66,
+        "electronics": -0.19
+      }
+    },
+    "tripoli": {
+      "name": "Tripoli",
+      "country": "Libya",
+      "iso": "LBY",
+      "tier": "small",
+      "lat": 32.9,
+      "lon": 13.19,
+      "makes": [
+        "oil"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.99,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": 1,
+        "textiles": 0,
+        "steel": 0,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": 0,
+        "electronics": 0
+      }
+    },
+    "douala": {
+      "name": "Douala",
+      "country": "Cameroon",
+      "iso": "CMR",
+      "tier": "small",
+      "lat": 4.04,
+      "lon": 9.69,
+      "makes": [
+        "timber",
+        "oil"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0.89,
+        "oil": 0.7,
+        "textiles": 0.2,
+        "steel": -0.29,
+        "coffee": 0.24,
+        "wine": -0.2,
+        "spice": 0,
+        "cars": -0.1,
+        "electronics": -0.04
+      }
+    },
+    "walvisbay": {
+      "name": "Walvis Bay",
+      "country": "Namibia",
+      "iso": "NAM",
+      "tier": "small",
+      "lat": -22.95,
+      "lon": 14.49,
+      "makes": [
+        "ore"
+      ],
+      "needs": [
+        "spice",
+        "wine",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.3,
+        "coal": 0,
+        "ore": 0.74,
+        "timber": 0.07,
+        "oil": 0,
+        "textiles": -0.12,
+        "steel": -0.08,
+        "coffee": -0.09,
+        "wine": -0.44,
+        "spice": -0.48,
+        "cars": -0.06,
+        "electronics": -0.05
+      }
+    },
+    "maputo": {
+      "name": "Maputo",
+      "country": "Mozambique",
+      "iso": "MOZ",
+      "tier": "small",
+      "lat": -25.97,
+      "lon": 32.57,
+      "makes": [
+        "coal",
+        "ore"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.94,
+        "coal": 1,
+        "ore": 0.69,
+        "timber": 0,
+        "oil": 0,
+        "textiles": 0,
+        "steel": -0.13,
+        "coffee": -0.02,
+        "wine": -0.11,
+        "spice": -0.12,
+        "cars": -0.07,
+        "electronics": -0.07
+      }
+    },
+    "portlouis": {
+      "name": "Port Louis",
+      "country": "Mauritius",
+      "iso": "MUS",
+      "tier": "small",
+      "lat": -20.16,
+      "lon": 57.5,
+      "makes": [
+        "textiles"
+      ],
+      "needs": [
+        "grain",
+        "coal"
+      ],
+      "trade": {
+        "grain": -0.44,
+        "coal": -0.36,
+        "ore": 0,
+        "timber": -0.15,
+        "oil": 0,
+        "textiles": 0.14,
+        "steel": -0.09,
+        "coffee": -0.06,
+        "wine": -0.27,
+        "spice": -0.27,
+        "cars": -0.16,
+        "electronics": -0.05
+      }
+    },
+    "portsudan": {
+      "name": "Port Sudan",
+      "country": "Sudan",
+      "iso": "SDN",
+      "tier": "small",
+      "lat": 19.61,
+      "lon": 37.22,
+      "makes": [],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.99,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0,
+        "oil": -0.18,
+        "textiles": 0,
+        "steel": 0,
+        "coffee": 0,
+        "wine": 0,
+        "spice": 0,
+        "cars": 0,
+        "electronics": 0
+      }
+    },
+    "cochin": {
+      "name": "Kochi",
+      "country": "India",
+      "iso": "IND",
+      "tier": "small",
+      "lat": 9.97,
+      "lon": 76.26,
+      "makes": [
+        "spice",
+        "grain",
+        "textiles",
+        "coffee"
+      ],
+      "needs": [
+        "oil",
+        "coal",
+        "electronics",
+        "ore"
+      ],
+      "trade": {
+        "grain": 0.99,
+        "coal": -1,
+        "ore": -0.37,
+        "timber": -0.28,
+        "oil": -1,
+        "textiles": 0.83,
+        "steel": -0.09,
+        "coffee": 0.38,
+        "wine": -0.02,
+        "spice": 1,
+        "cars": 0.25,
+        "electronics": -0.37
+      }
+    },
+    "penang": {
+      "name": "Penang",
+      "country": "Malaysia",
+      "iso": "MYS",
+      "tier": "small",
+      "lat": 5.41,
+      "lon": 100.35,
+      "makes": [
+        "electronics",
+        "timber"
+      ],
+      "needs": [
+        "coal",
+        "spice",
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.48,
+        "coal": -0.83,
+        "ore": -0.21,
+        "timber": 0.33,
+        "oil": -0.11,
+        "textiles": -0.06,
+        "steel": 0.04,
+        "coffee": -0.27,
+        "wine": -0.11,
+        "spice": -0.59,
+        "cars": -0.05,
+        "electronics": 0.42
+      }
+    },
+    "davao": {
+      "name": "Davao",
+      "country": "Philippines",
+      "iso": "PHL",
+      "tier": "small",
+      "lat": 7.07,
+      "lon": 125.63,
+      "makes": [
+        "electronics"
+      ],
+      "needs": [
+        "coal",
+        "grain",
+        "steel",
+        "cars"
+      ],
+      "trade": {
+        "grain": -0.98,
+        "coal": -0.98,
+        "ore": 0.04,
+        "timber": -0.2,
+        "oil": -0.24,
+        "textiles": 0,
+        "steel": -0.72,
+        "coffee": -0.28,
+        "wine": -0.14,
+        "spice": -0.34,
+        "cars": -0.41,
+        "electronics": 0.29
+      }
+    },
+    "portmoresby": {
+      "name": "Port Moresby",
+      "country": "Papua New Guinea",
+      "iso": "PNG",
+      "tier": "small",
+      "lat": -9.47,
+      "lon": 147.15,
+      "makes": [
+        "ore",
+        "coffee",
+        "timber"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.69,
+        "coal": -0.01,
+        "ore": 0.98,
+        "timber": 0.72,
+        "oil": 0.27,
+        "textiles": -0.04,
+        "steel": -0.1,
+        "coffee": 0.97,
+        "wine": -0.04,
+        "spice": -0.08,
+        "cars": -0.02,
+        "electronics": -0.06
+      }
+    },
+    "suva": {
+      "name": "Suva",
+      "country": "Fiji",
+      "iso": "FJI",
+      "tier": "small",
+      "lat": -18.13,
+      "lon": 178.42,
+      "makes": [
+        "spice"
+      ],
+      "needs": [
+        "grain"
+      ],
+      "trade": {
+        "grain": -0.27,
+        "coal": 0,
+        "ore": 0,
+        "timber": 0.07,
+        "oil": 0,
+        "textiles": -0.03,
+        "steel": -0.04,
+        "coffee": -0.04,
+        "wine": -0.12,
+        "spice": 0.38,
+        "cars": -0.04,
+        "electronics": -0.02
+      }
+    },
+    "darwin": {
+      "name": "Darwin",
+      "country": "Australia",
+      "iso": "AUS",
+      "tier": "small",
+      "lat": -12.47,
+      "lon": 130.85,
+      "makes": [
+        "coal",
+        "ore",
+        "grain",
+        "wine"
+      ],
+      "needs": [
+        "cars",
+        "coffee"
+      ],
+      "trade": {
+        "grain": 0.94,
+        "coal": 1,
+        "ore": 1,
+        "timber": -0.22,
+        "oil": 0.05,
+        "textiles": -0.22,
+        "steel": -0.04,
+        "coffee": -0.34,
+        "wine": 0.37,
+        "spice": -0.16,
+        "cars": -0.52,
+        "electronics": -0.17
+      }
+    }
   },
-
-  "seasons": { "names": ["spring", "summer", "autumn", "winter"], "minutes": 120, "passSlowdownInWinter": 2 },
-
+  "seasons": {
+    "names": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+    ],
+    "minutes": 120,
+    "passSlowdownInWinter": 2
+  },
   "orders": [
-    { "title": "Plating for the Bosporus yards", "from": "rotterdam", "to": "istanbul", "good": "steel", "qty": 5, "bonus": 40 },
-    { "title": "Bread for Provence", "from": "odesa", "to": "marseille", "good": "grain", "qty": 8, "bonus": 45 },
-    { "title": "Fuel for the autobahn", "from": "rastanura", "to": "hamburg", "good": "oil", "qty": 8, "bonus": 70 },
-    { "title": "Pepper for Manhattan", "from": "mumbai", "to": "newyork", "good": "spice", "qty": 6, "bonus": 110 },
-    { "title": "Ore for the Busan mills", "from": "porthedland", "to": "busan", "good": "ore", "qty": 12, "bonus": 90 },
-    { "title": "Cars for São Paulo", "from": "busan", "to": "santos", "good": "cars", "qty": 6, "bonus": 160 },
-    { "title": "Coffee for Wall Street", "from": "santos", "to": "newyork", "good": "coffee", "qty": 10, "bonus": 130 },
-    { "title": "Chips for the Gulf coast", "from": "singapore", "to": "houston", "good": "electronics", "qty": 10, "bonus": 220 }
+    {
+      "title": "Plate for the Baltic yards",
+      "from": "rotterdam",
+      "to": "gdansk",
+      "good": "steel",
+      "qty": 5,
+      "bonus": 40
+    },
+    {
+      "title": "New cars for Dublin",
+      "from": "hamburg",
+      "to": "dublin",
+      "good": "cars",
+      "qty": 5,
+      "bonus": 60
+    },
+    {
+      "title": "A vintage for Malta",
+      "from": "marseille",
+      "to": "valletta",
+      "good": "wine",
+      "qty": 8,
+      "bonus": 70
+    },
+    {
+      "title": "Café for Buenos Aires",
+      "from": "santos",
+      "to": "buenosaires",
+      "good": "coffee",
+      "qty": 10,
+      "bonus": 110
+    },
+    {
+      "title": "Crude for the Mumbai refineries",
+      "from": "rastanura",
+      "to": "nhavasheva",
+      "good": "oil",
+      "qty": 12,
+      "bonus": 130
+    },
+    {
+      "title": "Ore for the Pearl River mills",
+      "from": "porthedland",
+      "to": "shenzhen",
+      "good": "ore",
+      "qty": 15,
+      "bonus": 150
+    },
+    {
+      "title": "Coal for Yokohama",
+      "from": "newcastle",
+      "to": "yokohama",
+      "good": "coal",
+      "qty": 15,
+      "bonus": 170
+    },
+    {
+      "title": "Chips for India",
+      "from": "shanghai",
+      "to": "nhavasheva",
+      "good": "electronics",
+      "qty": 10,
+      "bonus": 260
+    }
   ],
-
   "economy": {
     "_kmPerMinute": "Lane time in game minutes = portMinutes + km / kmPerMinute. Rotterdam to Shanghai via Suez is about 80 minutes.",
     "kmPerMinute": 250,
@@ -68,7 +5216,15 @@
     "needPrice": 1.35,
     "tradeGoodsMakerPrice": 0.65,
     "tradeGoodsNeedPrice": 1.23,
-    "turnover": { "grain": 1.65, "coal": 1.5, "ore": 1.5, "wine": 0.94, "spice": 0.76, "electronics": 0.8, "cars": 0.8 },
+    "turnover": {
+      "grain": 1.65,
+      "coal": 1.5,
+      "ore": 1.5,
+      "wine": 0.94,
+      "spice": 0.76,
+      "electronics": 0.8,
+      "cars": 0.8
+    },
     "makeRate": 0.6,
     "needRate": 0.35,
     "targetStock": 50

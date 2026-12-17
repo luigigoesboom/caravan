@@ -154,7 +154,9 @@ if (process.env.PEEK) {
 // --- 3. Ports, snapped to the nearest ocean cell.
 const world = JSON.parse(readFileSync(join(ROOT, "content", "world.json"), "utf8"));
 const portIds = Object.keys(world.towns);
+// Each port gets its own cell: two harbours up one narrow inlet must not share one.
 const portCell: Record<string, number> = {};
+const takenCells = new Set<number>();
 for (const id of portIds) {
   const t = world.towns[id];
   const [fx, fy] = toCell(t.lat, t.lon);
@@ -162,12 +164,13 @@ for (const id of portIds) {
   for (let r = 0; r <= 12 && best < 0; r++)
     for (let y = Math.floor(fy) - r; y <= Math.floor(fy) + r; y++)
       for (let x = Math.floor(fx) - r; x <= Math.floor(fx) + r; x++) {
-        if (y < 0 || y >= H || !ocean[idx(x, y)]) continue;
+        if (y < 0 || y >= H || !ocean[idx(x, y)] || takenCells.has(idx(x, y))) continue;
         const d = Math.hypot(x + 0.5 - fx, y + 0.5 - fy);
         if (d < bestD) { bestD = d; best = idx(x, y); }
       }
   if (best < 0) throw new Error(`${id}: no open sea within 3 degrees of ${t.lat}, ${t.lon}`);
   portCell[id] = best;
+  takenCells.add(best);
   if (bestD > 2) console.log(`  note: ${id} moved ${(bestD * KM).toFixed(0)} km to reach open sea`);
 }
 
@@ -255,12 +258,17 @@ function clearLine(a: [number, number], b: [number, number]): boolean {
   }
   return true;
 }
+// Walk forward while the straight line stays at sea; a few more tries past the first
+// failure catch lines that clip a headland and then clear it.
 function simplify(pts: [number, number][]): [number, number][] {
   const out = [pts[0]];
   let i = 0;
   while (i < pts.length - 1) {
-    let j = i + 1;
-    for (let k = Math.min(pts.length - 1, i + 400); k > j; k--) if (clearLine(pts[i], pts[k])) { j = k; break; }
+    let j = i + 1, misses = 0;
+    for (let k = i + 2; k < pts.length && misses < 12; k += 2) {
+      if (clearLine(pts[i], pts[k])) { j = k; misses = 0; } else misses++;
+    }
+    if (j < pts.length - 1 && j + 1 < pts.length && clearLine(pts[i], pts[j + 1])) j++;
     out.push(pts[j]);
     i = j;
   }
@@ -290,34 +298,38 @@ function describe(pts: [number, number][]) {
 const E = world.economy;
 const roads: Record<string, unknown> = {};
 const targetCells = new Set(Object.values(portCell));
-const lanes: Record<string, { fast?: [number, number][]; safe?: [number, number][] }> = {};
-for (const [variant, cost] of [["fast", fastCost], ["safe", safeCost]] as const) {
-  for (let i = 0; i < portIds.length; i++) {
-    dijkstra(portCell[portIds[i]], targetCells, cost);
-    for (let j = i + 1; j < portIds.length; j++) {
-      const a = portIds[i], b = portIds[j];
-      if (from[portCell[b]] === -1) throw new Error(`no sea route from ${a} to ${b}`);
-      (lanes[`${a}-${b}`] ??= {})[variant] = trace(portCell[a], portCell[b]);
-    }
-  }
-}
-let extra = 0;
-for (const [id, { fast, safe }] of Object.entries(lanes)) {
-  const f = describe(fast!), s = describe(safe!);
-  const road = (d: ReturnType<typeof describe>, pts: [number, number][]) => ({
+const paths: Record<string, [number, number][]> = {};
+const fastest: Record<string, ReturnType<typeof describe>> = {};
+const road = (lane: string, d: ReturnType<typeof describe>, pts: [number, number][]) => {
+  paths[lane] = simplify(pts);
+  roads[lane] = {
     name: d.name, kind: "sea", km: d.km,
     minutes: Math.round((E.portMinutes + d.km / E.kmPerMinute) * 10) / 10,
-    danger: d.danger, ...(d.toll ? { toll: d.toll } : {}), hazards: d.hazards, path: simplify(pts),
-  });
-  roads[id] = road(f, fast!);
-  // Offer the safer lane only when it is really safer and really a different way round.
-  if (f.danger - s.danger >= 0.02 && s.km > f.km * 1.05) {
-    roads[`${id}-2`] = road(s, safe!);
-    extra++;
+    danger: d.danger, ...(d.toll ? { toll: d.toll } : {}), ...(d.hazards.length ? { hazards: d.hazards } : {}),
+  };
+};
+// Each lane is traced, described and simplified straight away, so only the
+// finished lanes are kept in memory.
+let extra = 0, done = 0;
+for (const variant of ["fast", "safe"] as const) {
+  for (let i = 0; i < portIds.length; i++) {
+    dijkstra(portCell[portIds[i]], targetCells, variant === "fast" ? fastCost : safeCost);
+    for (let j = i + 1; j < portIds.length; j++) {
+      const a = portIds[i], b = portIds[j], id = `${a}-${b}`;
+      if (from[portCell[b]] === -1) throw new Error(`no sea route from ${a} to ${b}`);
+      const pts = trace(portCell[a], portCell[b]), d = describe(pts);
+      if (variant === "fast") { fastest[id] = d; road(id, d, pts); continue; }
+      // Offer the safer lane only when it is really safer and really a different way round.
+      const f = fastest[id];
+      if (f.danger - d.danger >= 0.02 && d.km > f.km * 1.05) { road(`${id}-2`, d, pts); extra++; }
+    }
+    if (++done % 40 === 0) console.log(`  ${done} of ${portIds.length * 2} searches · ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
 }
+const lanes = fastest;
 
-// --- 5. Write content/map.json. The land grid is a base64 bitset, row by row.
+// --- 5. Write content/map.json (grid, ports, lane facts) and content/lanes.json (lane shapes).
+// The land grid is a base64 bitset, row by row.
 const bits = new Uint8Array(Math.ceil((W * H) / 8));
 for (let i = 0; i < W * H; i++) if (land[i]) bits[i >> 3] |= 1 << (i & 7);
 const ports = Object.fromEntries(portIds.map(id => {
@@ -329,6 +341,9 @@ writeFileSync(join(ROOT, "content", "map.json"), JSON.stringify({
   grid: { width: W, height: H, cell: CELL, lon0: LON0, lat0: LAT0, land: Buffer.from(bits).toString("base64") },
   ports, roads,
 }));
+// Lane shapes are only needed when a ship sails one, so the server keeps them
+// and hands them out one at a time.
+writeFileSync(join(ROOT, "content", "lanes.json"), JSON.stringify(paths));
 console.log(`grid ${W} x ${H}, ${rings.length} rings · ${portIds.length} ports · ${Object.keys(lanes).length} lanes + ${extra} safer alternatives · ${((Date.now() - started) / 1000).toFixed(1)} s`);
 
 // --- Optional preview image: sea, land, danger zones, ports and lanes.
@@ -339,10 +354,10 @@ if (previewFile) {
     rgb.set(col, i * 3);
   }
   const dot = (x: number, y: number, col: number[]) => { if (y >= 0 && y < H) rgb.set(col, idx(Math.floor(x), Math.floor(y)) * 3); };
-  for (const [id, r] of Object.entries(roads) as [string, { path: [number, number][] }][]) {
+  for (const [id, path] of Object.entries(paths)) {
     const col = id.endsWith("-2") ? [120, 220, 140] : [240, 200, 80];
-    for (let k = 0; k < r.path.length - 1; k++) {
-      const [ax, ay] = r.path[k], [bx, by] = r.path[k + 1];
+    for (let k = 0; k < path.length - 1; k++) {
+      const [ax, ay] = path[k], [bx, by] = path[k + 1];
       const steps = Math.ceil(Math.hypot(bx - ax, by - ay)) + 1;
       for (let s = 0; s <= steps; s++) dot(ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps, col);
     }

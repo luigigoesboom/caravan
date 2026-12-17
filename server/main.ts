@@ -4,10 +4,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { mkdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { join, normalize, extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
-  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, ActionError, CART_PRICE, UPGRADE_PRICE,
+  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, roadsFrom, ActionError, CART_PRICE, UPGRADE_PRICE,
   type World, type Action, type Sighting,
 } from "./world.ts";
 import { content } from "./content.ts";
@@ -51,9 +52,16 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
 };
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-  res.end(JSON.stringify(body));
+// Gzip when the browser accepts it: the lane table alone is a couple of megabytes raw.
+function sendJson(res: ServerResponse, status: number, body: unknown, gzip = false, cache = "no-store"): void {
+  const text = typeof body === "string" ? body : JSON.stringify(body);
+  if (gzip && text.length > 1024) {
+    res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": cache, "Content-Encoding": "gzip", "Vary": "Accept-Encoding" });
+    res.end(gzipSync(text));
+    return;
+  }
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": cache });
+  res.end(text);
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -78,7 +86,9 @@ function state(now: number) {
   return {
     offers: marketOffers(world, c, SPEED),
     assets: assets(c), epoch: world.epoch,
-    wages: Object.fromEntries(Object.keys(content.roads).map(r=>[r,driverWage(world,r,now,SPEED)])),
+    // Wages only for lanes this player could use now: from ports with a ship, and driver routes.
+    wages: Object.fromEntries([...new Set(c.carts.flatMap(k => [...(k.town ? roadsFrom(k.town) : []), ...(k.driver ? [k.driver.road] : [])]))]
+      .map(r => [r, driverWage(world, r, now, SPEED)])),
     now, speed: SPEED, season: season(world, now, SPEED), here, company: c,
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
   };
@@ -89,9 +99,13 @@ const publicContent = {
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
   orders: content.orders, start: content.economy.startTown,
-  map: content.map, goods: content.goods, towns: content.towns, roads: content.roads, seasons: content.seasons,
+  map: content.map, goods: content.goods, towns: content.towns, seasons: content.seasons,
+  // Lane facts without their shapes; the browser fetches a shape from /api/lane when a ship sails it.
+  roads: Object.fromEntries(Object.entries(content.roads).map(([id, { path, hazards, ...r }]) => [id, r])),
   prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },
 };
+const publicContentJson = JSON.stringify(publicContent);
+const publicContentGzip = gzipSync(publicContentJson);
 
 async function serveStatic(path: string, res: ServerResponse): Promise<void> {
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^([/\\])+/, "");
@@ -109,10 +123,21 @@ createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   const now = Date.now();
   try {
-    if (url.pathname === "/api/content" && req.method === "GET") return sendJson(res, 200, publicContent);
+    const gz = /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));
+    if (url.pathname === "/api/content" && req.method === "GET") {
+      if (!gz) return sendJson(res, 200, publicContentJson);
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store", "Content-Encoding": "gzip", "Vary": "Accept-Encoding" });
+      return res.end(publicContentGzip);
+    }
+    // One lane’s shape; they never change while the server runs, so the browser may cache them.
+    if (url.pathname === "/api/lane" && req.method === "GET") {
+      const lane = content.roads[url.searchParams.get("id") ?? ""];
+      if (!lane?.path) return sendJson(res, 404, { error: "No such lane." });
+      return sendJson(res, 200, lane.path, gz, "max-age=3600");
+    }
     if (url.pathname === "/api/state" && req.method === "GET") {
       tick(world, now, SPEED);
-      return sendJson(res, 200, state(now));
+      return sendJson(res, 200, state(now), gz);
     }
     if (url.pathname === "/api/act" && req.method === "POST") {
       let action: Action;
@@ -127,7 +152,7 @@ createServer(async (req, res) => {
         throw e;
       }
       save(world);
-      return sendJson(res, 200, state(now));
+      return sendJson(res, 200, state(now), gz);
     }
     if (req.method === "GET") return serveStatic(url.pathname, res);
     res.writeHead(405).end();

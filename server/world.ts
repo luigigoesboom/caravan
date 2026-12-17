@@ -137,14 +137,14 @@ const sensitivity: Record<string, number> = {
 const RECOVERY_PER_MIN = 0.02; // share of the gap to target closed per minute (local trade, spoilage)
 const STEP_MIN = 5;            // long catch-ups are simulated in steps of this many minutes
 const LOG_LIMIT = 60;
-const TRADER_COUNT = Math.max(6, Math.round(Object.keys(content.towns).length * 0.75));   // about three for every four ports
+const TRADER_COUNT = Math.min(80, Math.max(6, Math.round(Object.keys(content.towns).length * 0.75)));   // about three for every four ports, at most 80
 const TRADER_CAPACITY = 8;
 const TRADER_START_COINS = 300;
 const TRADER_REST_MIN = 3;
 const TRADER_BROKE = 15;
 const TRADER_WAGES_PER_MIN = 2.5;   // drivers and fodder: money has to leave the world somewhere
 const EVENT_CHANCE_PER_MIN = 1 / 16;
-const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara", "Piet", "Maud", "Ansel", "Brin", "Odo", "Sefa", "Wenna", "Kofi", "Ines", "Ravi", "Mei", "Tomás", "Aiko", "Lars", "Nadia", "Joon", "Amara"];
+const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara", "Piet", "Maud", "Ansel", "Brin", "Odo", "Sefa", "Wenna", "Kofi", "Ines", "Ravi", "Mei", "Tomás", "Aiko", "Lars", "Nadia", "Joon", "Amara", "Olu", "Freya", "Hamid", "Lucía", "Sven", "Thandi", "Kenji", "Rosa", "Dmitri", "Leilani", "Omar", "Ingrid", "Chidi", "Paulo", "Sakura", "Yusuf", "Elin", "Matteo", "Zara", "Bao", "Inti", "Noor", "Kai", "Esther", "Ruslan", "Ayla", "Teo", "Mira", "Jonas", "Sione", "Farah", "Lena", "Andrés", "Priya", "Wiremu", "Halima", "Erik", "Soraya", "Akin", "Valentina", "Hugo", "Nalani", "Bram", "Suki", "Idris", "Clara", "Tariq", "Maren", "Kwame", "Ilona", "Rafael", "Yuki", "Dagny", "Anouk", "Selim", "Pita"];
 
 // --- Events: what can happen, and to whom.
 interface EventKind {
@@ -171,20 +171,26 @@ const EVENT_KINDS: EventKind[] = [
 
 // --- Building the world
 
+const TIER_SIZE: Record<string, number> = { hub: 3, large: 2, medium: 1.3, small: 0.8 };
+
 function freshMarkets(townId: string): Record<GoodId, Market> {
   const def = content.towns[townId];
   const markets: Record<GoodId, Market> = {};
+  // Bigger ports hold more stock and move more goods, so one load moves their prices less.
+  const size = def.tier ? TIER_SIZE[def.tier] ?? 1 : 1;
   for (const [g, good] of Object.entries(content.goods)) {
-    const makes = def.makes.includes(g), needs = def.needs.includes(g);
     const staple = g === "grain" || g === "salt";
     const maker = staple ? E.makerPrice : E.tradeGoodsMakerPrice;
     const buyer = staple ? E.needPrice : E.tradeGoodsNeedPrice;
+    // Real-world ports carry a trade signal from -1 (big importer) to +1 (big exporter);
+    // the small test world only says "makes" or "needs".
+    const s = def.trade?.[g] ?? (def.makes.includes(g) ? 1 : def.needs.includes(g) ? -1 : 0);
     markets[g] = {
       elasticity: sensitivity[g],
-      eq: good.price * (makes ? maker : needs ? buyer : 1),
-      stock: E.targetStock,
-      target: E.targetStock,
-      rate: (makes ? E.makeRate : needs ? -E.needRate : 0) * (E.turnover[g] ?? 1),
+      eq: good.price * (s > 0 ? 1 - (1 - maker) * s : 1 + (buyer - 1) * -s),
+      stock: Math.round(E.targetStock * size),
+      target: Math.round(E.targetStock * size),
+      rate: (s > 0 ? E.makeRate * s : E.needRate * s) * (E.turnover[g] ?? 1) * size,
     };
   }
   return markets;
@@ -308,8 +314,11 @@ export function season(w: World, now: number, speed: number): number {
 
 const WINTER = content.seasons.names.indexOf("winter");
 
+// Lanes from each port, built once: with 160 ports there are thousands of lanes.
+const ROADS_FROM: Record<string, string[]> = {};
+for (const id of Object.keys(content.roads)) for (const t of roadEnds(id)) (ROADS_FROM[t] ??= []).push(id);
 export function roadsFrom(town: string): string[] {
-  return Object.keys(content.roads).filter(id => roadEnds(id).includes(town));
+  return ROADS_FROM[town] ?? [];
 }
 
 function otherEnd(road: string, town: string): string {
