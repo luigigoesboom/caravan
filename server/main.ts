@@ -88,7 +88,7 @@ function state(now: number) {
 const publicContent = {
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
-  orders: content.orders,
+  orders: content.orders, start: content.economy.startTown,
   map: content.map, goods: content.goods, towns: content.towns, roads: content.roads, seasons: content.seasons,
   prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },
 };

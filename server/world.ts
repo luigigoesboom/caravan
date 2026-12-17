@@ -137,14 +137,14 @@ const sensitivity: Record<string, number> = {
 const RECOVERY_PER_MIN = 0.02; // share of the gap to target closed per minute (local trade, spoilage)
 const STEP_MIN = 5;            // long catch-ups are simulated in steps of this many minutes
 const LOG_LIMIT = 60;
-const TRADER_COUNT = 6;
+const TRADER_COUNT = Math.max(6, Math.round(Object.keys(content.towns).length * 0.75));   // about three for every four ports
 const TRADER_CAPACITY = 8;
 const TRADER_START_COINS = 300;
 const TRADER_REST_MIN = 3;
 const TRADER_BROKE = 15;
 const TRADER_WAGES_PER_MIN = 2.5;   // drivers and fodder: money has to leave the world somewhere
 const EVENT_CHANCE_PER_MIN = 1 / 16;
-const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara", "Piet", "Maud", "Ansel", "Brin", "Odo", "Sefa", "Wenna"];
+const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara", "Piet", "Maud", "Ansel", "Brin", "Odo", "Sefa", "Wenna", "Kofi", "Ines", "Ravi", "Mei", "Tomás", "Aiko", "Lars", "Nadia", "Joon", "Amara"];
 
 // --- Events: what can happen, and to whom.
 interface EventKind {
@@ -166,7 +166,7 @@ const EVENT_KINDS: EventKind[] = [
   { kind: "mine_collapse", goods: ["salt", "iron"], where: "maker", makeMul: 0, minutes: [40, 90], text: "A mine collapsed near {town}." },
   { kind: "festival", goods: ["wine", "grain", "spice"], where: "any", needMul: 3, minutes: [20, 45], text: "{town} holds a festival: wine, bread and spice run short." },
   { kind: "fashion", goods: ["cloth"], where: "any", needMul: 3, minutes: [30, 60], text: "Everyone in {town} wants new clothes." },
-  { kind: "bandits", goods: [], where: "road", danger: 0.35, minutes: [30, 60], text: "Bandits are working {road} near {town}." },
+  { kind: "bandits", goods: [], where: "road", danger: 0.35, minutes: [30, 60], text: "Pirates are working {road} near {town}." },
 ];
 
 // --- Building the world
@@ -225,6 +225,10 @@ export function newWorld(now: number, rng: () => number = Math.random): World {
 
 // Bring a saved world up to the current version.
 export function migrate(w: World, now: number): World {
+  // A save from a different map (the seven-town world before the real-world map)
+  // can't be carried over: its towns, goods and roads don't exist here. Start fresh.
+  const saved = Object.keys(w.towns ?? {}), here = Object.keys(content.towns);
+  if (w.version >= 3 && (saved.length !== here.length || saved.some(id => !content.towns[id]))) return newWorld(now);
   if (w.version < 3) {
     // Version 3 replaced the three-town map. Keep each company's coins, carts and
     // cargo; land travelling carts where they were going; rebuild the rest.
@@ -482,7 +486,7 @@ function arriveCart(w: World, c: Company, cart: Cart, speed: number, rng: () => 
       }
     }
     if (cart.sealed) cart.sealed = Math.floor(cart.sealed / 2);
-    note = ` Bandits took half the load on ${content.roads[trip.road].name}.`;
+    note = ` Half the cargo was lost on ${content.roads[trip.road].name}.`;
   }
   // Passing through still counts as visiting: you see prices and hear news.
   observe(c, to, trip.arriveAt, speed);

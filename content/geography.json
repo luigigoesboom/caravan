@@ -1,0 +1,35 @@
+{
+  "_comment": "Points are [lat, lon]. Channels are carved into the sea grid because they are narrower than a grid cell (about 28 km); a toll makes ships pay when their lane uses it. Zones raise the chance of losing cargo on lanes that cross them. Landmarks name lanes ('the Suez route'). Rebuild with scripts/build-map.ts after editing.",
+
+  "channels": [
+    { "name": "the Suez Canal", "toll": 20, "path": [[31.30, 32.32], [30.85, 32.31], [30.55, 32.27], [30.20, 32.45], [29.92, 32.55], [29.60, 32.65], [29.10, 32.80], [28.50, 33.10], [27.90, 33.60], [27.50, 34.00]] },
+    { "name": "the Panama Canal", "toll": 18, "path": [[9.45, -79.92], [9.27, -79.91], [9.10, -79.68], [8.95, -79.55], [8.80, -79.50]] },
+    { "name": "the Bosporus", "path": [[41.30, 29.15], [41.12, 29.06], [41.00, 28.99], [40.93, 28.90]] },
+    { "name": "the Dardanelles", "path": [[40.70, 27.25], [40.50, 26.85], [40.35, 26.60], [40.15, 26.35], [39.95, 26.10]] },
+    { "name": "the Sound", "path": [[56.20, 12.55], [55.90, 12.70], [55.60, 12.75], [55.30, 12.85]] },
+    { "name": "Gibraltar", "path": [[35.95, -6.20], [35.97, -5.70], [36.00, -5.20]] },
+    { "name": "Bab-el-Mandeb", "path": [[12.90, 43.15], [12.60, 43.35], [12.40, 43.55]] },
+    { "name": "Hormuz", "path": [[26.70, 56.00], [26.50, 56.35], [26.30, 56.70]] },
+    { "name": "the Singapore Strait", "path": [[1.30, 103.40], [1.20, 103.80], [1.25, 104.30]] }
+  ],
+
+  "zones": [
+    { "name": "Somali pirates", "lat": 12.5, "lon": 51.0, "km": 900, "danger": 0.12 },
+    { "name": "Gulf of Guinea pirates", "lat": 3.0, "lon": 4.0, "km": 700, "danger": 0.10 },
+    { "name": "Malacca raiders", "lat": 3.5, "lon": 99.5, "km": 450, "danger": 0.06 },
+    { "name": "South China Sea typhoons", "lat": 15.0, "lon": 116.0, "km": 800, "danger": 0.04 },
+    { "name": "Cape Horn gales", "lat": -57.0, "lon": -66.0, "km": 500, "danger": 0.10 },
+    { "name": "Cape of Good Hope storms", "lat": -36.0, "lon": 19.5, "km": 450, "danger": 0.05 },
+    { "name": "North Atlantic storms", "lat": 55.0, "lon": -30.0, "km": 1300, "danger": 0.03 }
+  ],
+
+  "landmarks": [
+    { "name": "the Suez route", "lat": 30.6, "lon": 32.3, "km": 120 },
+    { "name": "the Panama route", "lat": 9.1, "lon": -79.7, "km": 120 },
+    { "name": "the Cape route", "lat": -36.0, "lon": 19.5, "km": 500 },
+    { "name": "the Cape Horn route", "lat": -56.8, "lon": -67.0, "km": 500 },
+    { "name": "the Malacca route", "lat": 3.0, "lon": 100.0, "km": 350 },
+    { "name": "the Gibraltar route", "lat": 36.0, "lon": -5.6, "km": 120 },
+    { "name": "the Bosporus route", "lat": 41.1, "lon": 29.0, "km": 60 }
+  ]
+}

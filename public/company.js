@@ -111,7 +111,7 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     }
     road.onchange=rebuild;
     const form=el("form",{className:"driver"},title("Repeat route · Cart "+cart.id),road,details,rules,estimate,
-      hint("Limits apply to every unit. A failed limit, insufficient funds or bandits pause the driver. Empty returns still cost wages and tolls."),
+      hint("Limits apply to every unit. A failed limit, insufficient funds or lost cargo pause the driver. Empty returns still cost wages and tolls."),
       hint("Runs while away, even if your limits allow a loss. The estimate assumes no losses or wage changes and excludes bonuses."),
       hire,el("div",{className:"row"},button("Cancel",()=>{editor=null;switchView("company");},{type:"button"})));
     form.oninput=()=>update(state);

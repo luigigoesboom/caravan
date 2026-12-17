@@ -1,0 +1,259 @@
+{
+ "grid": {
+  "width": 48,
+  "height": 28,
+  "cell": 1,
+  "lon0": 0,
+  "lat0": 0,
+  "land": ""
+ },
+ "ports": {
+  "varn": [
+   6,
+   20
+  ],
+  "oskel": [
+   16,
+   9
+  ],
+  "hollin": [
+   6,
+   4
+  ],
+  "durn": [
+   20,
+   24
+  ],
+  "brask": [
+   36,
+   18
+  ],
+  "sallow": [
+   31,
+   5
+  ],
+  "merrow": [
+   42,
+   7
+  ]
+ },
+ "roads": {
+  "varn-oskel": {
+   "name": "the farm road",
+   "kind": "road",
+   "minutes": 3,
+   "danger": 0,
+   "path": [
+    [
+     6,
+     20
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     16,
+     9
+    ]
+   ]
+  },
+  "oskel-hollin": {
+   "name": "the mill lane",
+   "kind": "road",
+   "minutes": 4,
+   "danger": 0,
+   "path": [
+    [
+     16,
+     9
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     6,
+     4
+    ]
+   ]
+  },
+  "varn-hollin": {
+   "name": "the west track",
+   "kind": "road",
+   "minutes": 7,
+   "danger": 0.05,
+   "path": [
+    [
+     6,
+     20
+    ],
+    [
+     3,
+     15
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     6,
+     4
+    ]
+   ]
+  },
+  "varn-durn": {
+   "name": "the high pass",
+   "kind": "pass",
+   "minutes": 8,
+   "danger": 0.05,
+   "path": [
+    [
+     6,
+     20
+    ],
+    [
+     11,
+     25
+    ],
+    [
+     20,
+     24
+    ]
+   ]
+  },
+  "durn-brask": {
+   "name": "the ore road",
+   "kind": "road",
+   "minutes": 10,
+   "danger": 0.1,
+   "path": [
+    [
+     20,
+     24
+    ],
+    [
+     28,
+     24
+    ],
+    [
+     36,
+     18
+    ]
+   ]
+  },
+  "oskel-brask": {
+   "name": "the forest road",
+   "kind": "road",
+   "minutes": 15,
+   "danger": 0.2,
+   "path": [
+    [
+     16,
+     9
+    ],
+    [
+     22,
+     11
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     36,
+     18
+    ]
+   ]
+  },
+  "oskel-brask-2": {
+   "name": "the king's road",
+   "kind": "road",
+   "minutes": 24,
+   "danger": 0,
+   "path": [
+    [
+     16,
+     9
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     24,
+     20
+    ],
+    [
+     31,
+     21
+    ],
+    [
+     36,
+     18
+    ]
+   ]
+  },
+  "oskel-sallow": {
+   "name": "the ferry",
+   "kind": "ferry",
+   "minutes": 6,
+   "danger": 0,
+   "toll": 4,
+   "path": [
+    [
+     16,
+     9
+    ],
+    [
+     23,
+     6
+    ],
+    [
+     31,
+     5
+    ]
+   ]
+  },
+  "sallow-merrow": {
+   "name": "the vine road",
+   "kind": "road",
+   "minutes": 5,
+   "danger": 0,
+   "path": [
+    [
+     31,
+     5
+    ],
+    [
+     37,
+     4
+    ],
+    [
+     42,
+     7
+    ]
+   ]
+  },
+  "merrow-brask": {
+   "name": "the south road",
+   "kind": "road",
+   "minutes": 8,
+   "danger": 0.05,
+   "path": [
+    [
+     42,
+     7
+    ],
+    [
+     42,
+     12
+    ],
+    [
+     36,
+     18
+    ]
+   ]
+  }
+ }
+}

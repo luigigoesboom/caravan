@@ -1,0 +1,246 @@
+{
+ "_comment": "The original seven-town world, kept so the tests exercise the trading rules on a small known map. Not used by the game.",
+ "goods": {
+  "salt": {
+   "name": "salt",
+   "price": 6,
+   "icon": "salt",
+   "color": "#ffffff"
+  },
+  "grain": {
+   "name": "grain",
+   "price": 5,
+   "icon": "grain",
+   "color": "#c8e070"
+  },
+  "tools": {
+   "name": "tools",
+   "price": 14,
+   "icon": "tools",
+   "color": "#b8b8c8"
+  },
+  "cloth": {
+   "name": "cloth",
+   "price": 12,
+   "icon": "cloth",
+   "color": "#e0a070"
+  },
+  "iron": {
+   "name": "iron",
+   "price": 10,
+   "icon": "iron",
+   "color": "#8fa0b8"
+  },
+  "wine": {
+   "name": "wine",
+   "price": 16,
+   "icon": "wine",
+   "color": "#c060a0"
+  },
+  "spice": {
+   "name": "spice",
+   "price": 24,
+   "icon": "spice",
+   "color": "#f0b040"
+  }
+ },
+ "seasons": {
+  "names": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ],
+  "minutes": 120,
+  "passSlowdownInWinter": 2
+ },
+ "orders": [
+  {
+   "title": "The pickling season",
+   "from": "varn",
+   "to": "oskel",
+   "good": "salt",
+   "qty": 5,
+   "bonus": 20
+  },
+  {
+   "title": "Bread for the weavers",
+   "from": "oskel",
+   "to": "hollin",
+   "good": "grain",
+   "qty": 8,
+   "bonus": 30
+  },
+  {
+   "title": "Sails for the river fleet",
+   "from": "hollin",
+   "to": "sallow",
+   "good": "cloth",
+   "qty": 6,
+   "bonus": 55
+  },
+  {
+   "title": "The coronation feast",
+   "from": "sallow",
+   "to": "brask",
+   "good": "spice",
+   "qty": 5,
+   "bonus": 65
+  },
+  {
+   "title": "Pruning the vines",
+   "from": "brask",
+   "to": "merrow",
+   "good": "tools",
+   "qty": 8,
+   "bonus": 55
+  },
+  {
+   "title": "A toast underground",
+   "from": "merrow",
+   "to": "durn",
+   "good": "wine",
+   "qty": 10,
+   "bonus": 90
+  },
+  {
+   "title": "The great bell",
+   "from": "durn",
+   "to": "brask",
+   "good": "iron",
+   "qty": 15,
+   "bonus": 120
+  },
+  {
+   "title": "Rebuilding the salt pans",
+   "from": "brask",
+   "to": "varn",
+   "good": "tools",
+   "qty": 12,
+   "bonus": 160
+  }
+ ],
+ "economy": {
+  "kmPerMinute": 250,
+  "portMinutes": 2,
+  "warehouseRent": 12,
+  "warehouseCapacity": 80,
+  "startCoins": 200,
+  "startTown": "varn",
+  "cartPrice": 250,
+  "upgradePrice": 150,
+  "upgradeCapacity": 10,
+  "makerPrice": 0.55,
+  "needPrice": 1.35,
+  "tradeGoodsMakerPrice": 0.65,
+  "tradeGoodsNeedPrice": 1.23,
+  "turnover": {
+   "salt": 1.53,
+   "grain": 1.65,
+   "wine": 0.94,
+   "spice": 0.76
+  },
+  "makeRate": 0.6,
+  "needRate": 0.35,
+  "targetStock": 50
+ },
+ "towns": {
+  "varn": {
+   "name": "Varn",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "salt"
+   ],
+   "needs": [
+    "grain",
+    "tools"
+   ]
+  },
+  "oskel": {
+   "name": "Oskel",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "grain"
+   ],
+   "needs": [
+    "salt",
+    "tools",
+    "cloth"
+   ]
+  },
+  "hollin": {
+   "name": "Hollin",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "cloth"
+   ],
+   "needs": [
+    "grain",
+    "iron"
+   ]
+  },
+  "durn": {
+   "name": "Durn",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "iron"
+   ],
+   "needs": [
+    "grain",
+    "salt",
+    "wine"
+   ]
+  },
+  "brask": {
+   "name": "Brask",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "tools"
+   ],
+   "needs": [
+    "grain",
+    "salt",
+    "cloth",
+    "wine",
+    "spice",
+    "iron"
+   ]
+  },
+  "sallow": {
+   "name": "Sallow",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "spice"
+   ],
+   "needs": [
+    "grain",
+    "cloth"
+   ]
+  },
+  "merrow": {
+   "name": "Merrow",
+   "country": "Test",
+   "lat": 0,
+   "lon": 0,
+   "makes": [
+    "wine"
+   ],
+   "needs": [
+    "salt",
+    "tools"
+   ]
+  }
+ }
+}

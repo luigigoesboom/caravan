@@ -1,14 +1,15 @@
 # Caravan
 
-A small browser trading game to play in a work tab. Buy goods where they are
-cheap, haul them by cart, sell where they are wanted. Prices move when you trade
+A small browser trading game to play in a work tab, on the real world map. Buy
+goods where they are cheap, ship them between 22 real ports, sell where they are
+wanted. Prices move when you trade
 and recover over time; prices in other towns are only known as of the last time
 you heard.
 
 ## Guild commissions
 
-Follow eight optional orders around the map, starting with five salt from
-Varn to Oskel. Click either town in the order to inspect it or plan travel.
+Follow eight optional orders around the world, starting with five steel from
+Rotterdam to Istanbul. Click either town in the order to inspect it or plan travel.
 The gold diamond marks the destination. Buy at the named source while the
 order is active to seal goods, then sell at the destination for normal market
 prices. The guild pays a one-time bonus when the full quantity arrives and
@@ -110,27 +111,56 @@ PORT=8137 SPEED=10 node server/main.ts
 
 The world is saved in `data/world.db` (SQLite). Delete that file to start over.
 
-Run `node --test test/guild.test.ts test/commerce.test.ts test/company.test.ts` for in-memory
-checks of trading, market history, storage, deliveries and save recovery.
-These checks leave the SQLite save alone.
+Run the in-memory checks of trading, market history, storage, deliveries and save
+recovery. They use the small seven-town test world in `test/fixture` and leave the
+SQLite save alone:
+
+```bash
+CARAVAN_CONTENT=test/fixture node --test test/*.test.ts
+```
+
+## The world map
+
+The map is a land/sea grid of the real world at 0.25 degrees per cell (1440 x 560,
+from 80°N to 60°S), built from Natural Earth coastlines. Ships do not follow drawn
+roads: `scripts/build-map.ts` pathfinds a sea lane between every pair of ports,
+avoiding land and Arctic pack ice, and keeping a little away from coasts and stormy
+high latitudes. Where the fastest lane crosses pirate or storm zones, it also finds a
+safer one (Rotterdam to Shanghai: the Suez route, or the safe Panama route). Lane time
+is distance at 250 km per game minute, plus 2 minutes in port.
+
+`content/geography.json` holds what the coastline data can't: canals and straits
+narrower than a cell (Suez and Panama charge tolls), danger zones, and the landmarks
+that name lanes. After changing ports or geography, rebuild the lanes:
+
+```bash
+node scripts/build-map.ts path/to/ne_50m_land.geojson preview.png
+```
+
+The land file is Natural Earth's public-domain `ne_50m_land.geojson`
+(github.com/nvkelso/natural-earth-vector, 1.6 MB). It is not committed; the generated
+`content/map.json` is. `PEEK="north,west,south,east"` prints that box of the grid as
+text, for checking a strait. Saves from the old seven-town map start a fresh world.
 
 ## Layout
 
-- `content/world.json`: the world itself. Towns (position, look, what they make and
-  need), goods, roads (path on the map, travel time, danger, toll, kind: road, mountain
-  pass or ferry), seasons and economy numbers. Add a town or road here; the server
-  checks the file on start and refuses to run if a road doesn't connect two towns.
-- `server/content.ts`: loads and checks `content/world.json`.
+- `content/world.json`: goods, ports (real latitude and longitude, what they make and
+  need), guild orders, seasons and economy numbers. Edit by hand, then rebuild the map.
+- `content/geography.json`: canals, straits, danger zones and lane names.
+- `content/map.json`: the generated land grid and sea lanes. Do not edit.
+- `server/content.ts`: loads and checks the content (`CARAVAN_CONTENT` picks another
+  folder, as the tests do).
 - `server/world.ts`: the rules. Plain data and pure functions, no HTTP or database:
   markets with production and consumption, seasons, events, NPC merchants.
 - `server/main.ts`: HTTP server, JSON API (`GET /api/state`, `POST /api/act`), ticking, saving.
-- `public/`: the browser side. `sprites.js` is the only file that knows what things look like,
-  and maps names to tiles in `public/tiles.png`.
+- `public/`: the browser side. `worldmap.js` paints the world from the grid; `sprites.js`
+  maps names to tiles in `public/tiles.png` (ships, goods icons).
 - `assets/kenney-1bit/pack/`: the unpacked 1-Bit Pack. `public/tiles.png` is its
   `Tilesheet/colored-transparent_packed.png` (49 x 22 tiles of 16 px, no spacing).
 
 ## Credits
 
+Coastlines: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 Tiles: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
 
 ## Rules for working on it

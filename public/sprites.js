@@ -23,6 +23,8 @@ const MOUNTAIN = "#9caea6";
 let sheet = null;
 const tinted = new Map();
 
+export const hasTile = name => name in TILES;
+
 export async function loadTiles() {
   const img = new Image();
   img.src = "tiles.png";
