@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Caravan Shipping</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="district.css">
 </head>
 <body>
   <canvas id="map"></canvas>
@@ -67,7 +68,7 @@
       <button data-view="world">World</button>
       <button data-view="company">Company</button>
     </nav>
-    <button id="atlas-open" hidden></button>
+    <div class="world-links"><button id="atlas-open" hidden></button><button id="industry-open" hidden>Industry ↗</button></div>
     <button id="away" hidden></button>
     <div class="panel" id="guild"></div>
     <div id="fleet" class="panel">
@@ -86,6 +87,21 @@
     <div id="atlas-tools"><input id="atlas-search" type="search" placeholder="Search this section" aria-label="Search this section"><span id="atlas-count"></span></div>
     <div id="atlas-result" role="status"></div>
     <div id="atlas-list"></div>
+  </dialog>
+  <dialog id="district" aria-label="Industrial district">
+    <header><strong>Industry</strong><select id="district-port" aria-label="Region"></select>
+      <b id="district-cash"></b><button id="district-close" aria-label="Close region">×</button></header>
+    <div id="district-body">
+      <section id="district-land">
+        <div class="spread"><div id="district-stat"></div><button id="district-zoom" aria-pressed="false">Enlarge</button></div>
+        <div id="district-map"></div>
+        <small>Service schematic · Green producing · Amber idle · Gold private cargo</small>
+      </section>
+      <section id="district-control">
+        <nav id="district-tabs"></nav><div role="status" id="district-note"></div>
+        <div id="district-details"></div>
+      </section>
+    </div>
   </dialog>
   <dialog id="livery">
     <form method="dialog">

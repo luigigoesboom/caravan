@@ -1,0 +1,58 @@
+.world-links {display:flex;gap:6px;flex:none}
+.world-links #atlas-open {flex:1;min-width:0}
+#industry-open {color:#ffd58b;border-color:#967346;white-space:nowrap}
+#district {padding:0;width:min(1240px,97vw);height:min(780px,94dvh);max-height:97dvh;
+  background:#0b1c2b;color:#e6eff5;border:1px solid #496378;border-radius:12px;box-shadow:0 24px 70px #000b}
+#district::backdrop {background:#020a13c9;backdrop-filter:blur(4px)}
+#district[open] {display:flex;flex-direction:column;overflow:hidden}
+#district header {flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #31495e}
+#district header strong {font: bold 22px Georgia;color:#f6cb83}
+#district header b {margin-left:auto;font-size:17px}
+#district-close {font-size:22px;line-height:1}
+#district-body {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(355px,1fr);flex:1;min-height:0}
+#district-land {display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px;background:#071621;min-height:0;min-width:0}
+#district-map {min-height:0;aspect-ratio:760/526;max-height:calc(100% - 78px)}
+#district-map svg {width:100%;height:100%;display:block;border-radius:8px;font-family:"Segoe UI",sans-serif}
+#district-map g[role] {cursor:pointer}
+#district-map g[role]:is(:focus,:hover) {filter:brightness(1.3);outline:2px solid #f8cb7c}
+#district small,#district-stat {color:#b0cad6;line-height:1.55}
+#district-control {min-width:0;min-height:0;display:flex;flex-direction:column;border-left:1px solid #31495e}
+#district-tabs {padding:10px;display:flex;gap:4px;flex-wrap:wrap}
+#district-tabs button {flex:auto;font-size:13px}
+#district-tabs [aria-pressed=true] {border-color:#6ed4df;color:#91e7e9;background:#18435a}
+#district-details {overflow:auto;padding:0 12px 16px;flex:1;min-height:0;overscroll-behavior:contain}
+#district-details article,#district-details details {padding:12px;margin:6px 0 12px;border:1px solid #304a60;background:#11293c;border-radius:8px;line-height:1.6}
+#district-details h3 {margin:8px 0 4px;color:#fed392;font-size:16px;text-transform:capitalize}
+#district-details article h3:first-child {margin-top:0}
+#district-details :is(button,input,select) {margin:4px 0;white-space:normal}
+#district-details>button {display:block;width:100%;text-align:left}
+#district-details label {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#district-details label.check {justify-content:start}
+#district :is(select,input:not([type=checkbox])) {max-width:57%;background:#081c2c;color:#e9f4f6;min-width:0;border:1px solid #486376;border-radius:4px;padding:7px}
+#district input[type=number] {width:90px}
+#district-note:not(:empty) {padding:6px 12px;color:#fae3aa}
+@media(max-width:850px) {
+  #district header {gap:6px;padding:6px 10px}
+  #district header strong {display:none}
+  #district header b {font-size:13px}
+  #district-body {display:flex;flex-direction:column}
+  #district-land {padding:5px 10px;gap:4px;flex:none}
+  #district-map {height:clamp(128px,29dvh,310px);max-width:100%;margin:auto}
+  #district-stat,#district small {font-size:11px}
+  #district-tabs {padding:5px;gap:3px}
+  #district-tabs button {font-size:12px;padding:4px}
+  #district-control {flex:1}
+}
+#district-map {overflow:auto}
+#district-map.enlarged svg {width:1050px;height:727px}
+#district-zoom {flex:none}
+@media(max-height:600px) and (max-width:850px) {
+  #district-body {display:grid;grid-template-columns:45% 55%}
+  #district-map {height:auto}
+  #district-stat {font-size:10px}
+  #district-land small {display:none}
+}
+@media(max-width:500px){
+  #district-map.enlarged svg {width:760px;height:526px}
+  #district-map {height:min(25dvh,60vw)}
+}

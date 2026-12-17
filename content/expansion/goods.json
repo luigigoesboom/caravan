@@ -1,4 +1,9 @@
 {
+  "sand":{"name":"silica sand","price":1500,"group":"dry","source":"antwerp","market":"hamburg"},
+  "clay":{"name":"clay","price":1800,"group":"dry","source":"valencia","market":"genoa"},
+  "limestone":{"name":"limestone","price":1700,"group":"dry","source":"sines","market":"marseille"},
+  "grapes":{"name":"grapes","price":3400,"group":"cold","source":"barcelona","market":"lehavre","life":75},
+  "gasfeed":{"name":"natural gas","price":5200,"group":"gas","source":"raslaffan","market":"rotterdam"},
   "rice": {"name":"rice","price":3800,"group":"dry","source":"laemchabang","market":"manila"},
   "corn": {"name":"corn","price":4100,"group":"dry","source":"neworleans","market":"veracruz"},
   "soybeans": {"name":"soybeans","price":4800,"group":"dry","source":"paranagua","market":"qingdao"},

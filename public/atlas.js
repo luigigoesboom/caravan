@@ -42,7 +42,7 @@ export function harbour(id,town,specialty) {
   return canvas;
 }
 
-export function buildAtlas({el,button,act,openTownPanel,openGoodPanel,centre,onFocus}) {
+export function buildAtlas({openDistrict,el,button,act,openTownPanel,openGoodPanel,centre,onFocus}) {
   const get=id=>document.getElementById("atlas"+(id?"-"+id:""));
   const modal=get(""),body=get("list"),search=get("search");
   const sections=["Overview","Campaigns","Research","Shipyard","Goods","Ports","Industry","Projects"];
@@ -199,7 +199,7 @@ export function buildAtlas({el,button,act,openTownPanel,openGoodPanel,centre,onF
     return ids.map(id=>{
       const t=C.towns[id],r=p.ports[id];
       return row(line(port(id),label(c.career.visits[id]?"Visited":"Undiscovered")),
-        r?harbour(id,t,r):"",note(t.country+" · "+t.area),r?title(r.name):"",
+        button("District map",()=>{modal.close();openDistrict(id)}),r?harbour(id,t,r):"",note(t.country+" · "+t.area),r?title(r.name):"",
         x.imports?.[id]?label(p.rules.trade.levels.findLast(l=>l.units<=x.imports[id]).name+" · "+x.imports[id]+" imported"):"",
         r?el("div",{},"Exports ",good(r.output)," · +"+r.premium+"% for imported ",good(r.input)):
           note("Makes "+t.makes.join(", ")));
@@ -209,7 +209,7 @@ export function buildAtlas({el,button,act,openTownPanel,openGoodPanel,centre,onF
     return Object.entries(p.recipes).map(([id,r])=>{
       const own=x.licences.includes(id),seen=c.career.visits[r.port];
       const stock=(st.here[r.port]??c.known[r.port])?.stock;
-      return row(line(port(r.port),label(own?"Owned":usdShort(r.price))),
+      return row(button("District map",()=>{modal.close();openDistrict(r.port)}),line(port(r.port),label(own?"Owned":usdShort(r.price))),
         title(r.units+" "+r.output+" every "+r.minutes+" game min"),bundle(r.inputs),
         note(stock?"Last reported inputs · "+Object.keys(r.inputs).map(g=>g+" "+Math.floor(stock[g]??0)).join(" · "):"No input reports yet"),
         note("Consumes local stocks. Pays "+usd(Math.round(r.dividend*(1+(x.benefits.industry??0)/100)))+" per successful batch to the concession holder."),era(r),

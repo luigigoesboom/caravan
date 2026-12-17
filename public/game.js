@@ -1,3 +1,4 @@
+import {industrialUI} from "./industry.js";
 import {assistant,estimate,intelligence} from "./trade.js";
 import {buildAtlas,harbour} from "./atlas.js";
 import {networkUI} from "./network.js";
@@ -139,6 +140,7 @@ function accept(state, force = false) {
   // in progress, so only rebuild when something visible changed.
   // Stock only matters to the screen through the shortage and surplus arrows.
   atlas.sync(st,C,st.company.carts.find(k=>k.id===selected),force);
+  if(layer==="industry")refreshLayers();
   const quotes = Object.entries(st.here).map(([town, q]) => {
     const target = C.towns[town]?.target ?? C.targetStock;
     const rules=C.pack?.rules.trade;
@@ -236,6 +238,7 @@ async function act(action, estimate) {
       const spot = portSpots.find(p=>p.id===town && p.x<mapWidth() && p.y<mapHeight());
       if (gain>0) celebrate("+"+usd(gain),spot ?? {x:mapWidth()/2,y:mapHeight()/2});
     }
+    if(action.type==="industry")return;
     const entries = st.company.log.slice(0, bonus || action.type==="loadSail" ? 2 : 1);
     const receipt = document.getElementById("receipt");
     receipt.textContent = entries.reverse().map(e => e.text).join(" ");
@@ -348,7 +351,8 @@ let view = "market", chartTown = "", chartGood = "", storageBatch = 1000;
 const book = document.getElementById("book");
 const desk = document.getElementById("desk");
 const companyUI = buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton,fuelFor});
-const atlas=buildAtlas({el,button,act,openTownPanel,openGoodPanel,onFocus:()=>render(),centre:id=>{
+const openDistrict=industrialUI({el,button,act,request,state:()=>st,content:()=>C,ship:()=>st.company.carts.find(k=>k.id===selected)});
+const atlas=buildAtlas({openDistrict,el,button,act,openTownPanel,openGoodPanel,onFocus:()=>render(),centre:id=>{
   following=toggle("follow",false);
   centreOn(C.towns[id].pos,Math.max(cam.z,4));
 }});
@@ -392,7 +396,7 @@ function render() {
   if(compact)picker.replaceChildren(choice("Active ship",c.carts.map(k=>[k.id,k.name+" · "+(k.town?townName(k.town):"→ "+townName(k.trip.to))+" · "+load(k)+"/"+k.capacity]),selected,id=>{selected=Number(id)}),button("Fleet ("+c.carts.length+")",()=>switchView("market")));
   document.getElementById("carts").replaceChildren(...c.carts.map(cart => {
     const trip = cart.trip;
-    const state = waiting(trip,st.now) ? "Waiting at Suez" : cart.loop ? (cart.loop.wait?"Standby":cart.loop.repeat?"Auto":"Trial") : cart.driver?.paused ? "Paused" : cart.driver ? "Auto" : trip ? "Sailing" : load(cart) ? "Loaded" : "Docked";
+    const state = cart.shuttle?"Shuttle":waiting(trip,st.now) ? "Waiting at Suez" : cart.loop ? (cart.loop.wait?"Standby":cart.loop.repeat?"Auto":"Trial") : cart.driver?.paused ? "Paused" : cart.driver ? "Auto" : trip ? "Sailing" : load(cart) ? "Loaded" : "Docked";
     const row = button("", () => { selected = cart.id; render(); }, {
       className: "cart-row"+(cart.id===selected ? " selected" : ""),
       ariaPressed: String(cart.id===selected)
@@ -418,7 +422,13 @@ function render() {
     return row;
   }));
 
-  if (view==="contracts" || view==="routes" || view==="world") network[view](st,C,selectedCart);
+  if(selectedCart.shuttle&&["market","ledger","contracts","routes"].includes(view)){
+    const target=view==="market"?document.getElementById("cart-panel"):book;
+    document.getElementById("guild").hidden=true;
+    target.replaceChildren(el("h2",{},"Industrial shuttle"),selectedCart.shuttle.status,
+      button("Manage in Depot",()=>openDistrict(selectedCart.shuttle.home,"","Depot")));
+  }
+  else if (view==="contracts" || view==="routes" || view==="world") network[view](st,C,selectedCart);
   else if (view === "company") companyUI.dashboard(st,C,selectedCart);
   else if (selectedCart.loop && view!=="history") {
     const target=view==="market"?document.getElementById("cart-panel"):book;
@@ -951,6 +961,7 @@ function renderTown() {
     C.pack?.ports[id] ? el("div",{},harbour(id,town,C.pack.ports[id]),
       el("strong",{},C.pack.ports[id].name),
       el("div",{className:"muted"},"+"+C.pack.ports[id].premium+"% on imported "+C.pack.ports[id].input)) : "",
+    C.pack?.industry?button("Open industrial district ↗",()=>openDistrict(id),{className:"primary"}):"",
     preview(cart,id),
     intelligence({st,C,id,k:cart,act,el,button}),
     goodsLine("makes ", town.makes, "made"),
@@ -1182,9 +1193,9 @@ function refreshLayers(){
   commodity.hidden=!["price","demand"].includes(layer);
   document.querySelector("#layer-key").textContent=({
     base:"",demand:"↑ Shortage · ↓ Surplus · last reports",
-    price:"Reported sale price per unit",industry:"Gold production · teal specialty",
+    price:"Reported sale price per unit",industry:"Select a port · orange needs inputs · gold owned",
     traffic:"Ships docked or inbound · orange at "+t.busy,
-    flows:"Active voyages · teal yours · violet rivals",rivals:"Active competitor voyages",standing:"Imports sold · local rank"
+    flows:"Teal yours · violet rivals · gold feeders",rivals:"Active competitor voyages",standing:"Imports sold · local rank"
   })[layer];
   signals=new Map();
   const symbol=g=>t.symbols[C.pack.goods[g]?.group??Object.keys(C.pack.rules.baseGroups).find(group=>C.pack.rules.baseGroups[group].includes(g))]??"✦";
@@ -1206,6 +1217,10 @@ function refreshLayers(){
     if(layer==="base"&&atlas.mission?.good&&town.makes.includes(atlas.mission.good))add("↑ "+atlas.mission.good,"#87edaa");
   }
   if(layer==="industry")for(const r of Object.values(C.pack.recipes))signals.set(r.port,{text:symbol(r.output)+" "+r.output,color:"#ffd485"});
+  if(layer==="industry")for(const [id,p] of Object.entries(st.industry?.ports??{})){
+    const label=signals.get(id)?.text??"⚙ "+p.count;
+    signals.set(id,{text:label+(p.short.length?" ↓"+p.short[0]:""),color:p.owned?"#ffd485":p.short.length?"#ffa768":"#69daef"});
+  }
 }
 layerPick.onchange=commodity.onchange=refreshLayers;
 
@@ -1290,11 +1305,22 @@ function draw() {
     ctx.lineDashOffset = 0;
   }
 
+  if(st&&layer==="industry"){
+    ctx.save();ctx.lineWidth=2/cam.z;ctx.setLineDash([6/cam.z,3/cam.z]);ctx.strokeStyle="#f2bc7d";
+    for(const [a,b] of C.pack.industry.corridors){
+      const [x,y]=C.towns[a].pos,[xx,yy]=C.towns[b].pos;
+      for(const ox of offsets){
+        ctx.beginPath();ctx.moveTo(ox+x*PX,y*PX);ctx.lineTo(ox+xx*PX,yy*PX);ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   if(st&&(layer==="flows"||layer==="rivals")){
     ctx.save();ctx.lineWidth=1.6/cam.z;ctx.setLineDash([6/cam.z,5/cam.z]);
     ctx.lineDashOffset=reduced.matches?0:-(performance.now()/75%11)/cam.z;
-    for(const ships of layer==="flows"?[st.traders,st.company.carts]:[st.traders]){
-      ctx.strokeStyle=ships===st.traders?"#c5adf3ad":"#69daef";
+    const carriers=(st.industry?.feeders??[]).map(trip=>({trip}));
+    for(const ships of layer==="flows"?[carriers,st.traders,st.company.carts]:[st.traders]){
+      ctx.strokeStyle=ships===carriers?"#e1ba6d77":ships===st.traders?"#c5adf3ad":"#69daef";
       for(const ship of ships){
         if(!ship.trip)continue;
         const line=routeOf(ship.trip);
@@ -1483,6 +1509,7 @@ canvas.addEventListener("pointerup", e => {
   const hit = hitAt(e.clientX, e.clientY);
   if (hit?.cart) { selected = hit.cart; showSheet(); render(); }
   else if (hit?.trader) openTraderPanel(hit.trader);
+  else if(layer==="industry"&&hit?.town)openDistrict(hit.town);
   else openTownPanel(hit?.town ?? null);   // clicking empty map closes the panel
 });
 
@@ -1541,6 +1568,7 @@ addEventListener("resize", resize);
 const [, loaded] = (await request("/api/content")) ?? [];
 if (loaded) {
   C = loaded;
+  document.getElementById("industry-open").hidden=!C.pack?.industry;
   GOODS = Object.keys(C.goods);
   commodity.replaceChildren(...GOODS.slice().sort().map(g=>el("option",{value:g},C.goods[g].name)));
   buildRoutes();

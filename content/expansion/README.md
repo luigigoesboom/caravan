@@ -59,3 +59,5 @@ Edit the trade object in rules.json. Restart the server and refresh the browser 
 - uncertainty sets a display estimate, not a random charge. The half-width as a percentage of expected sales is base plus elapsed and sailing game minutes divided by ageMinutes, plus rival for each competing ship expected before arrival, capped by maximum. Mission rewards and accidents are separate.
 - charter.rates sits alongside trade in rules.json. These percentages apply to consecutive fleet charters. An on-time non-charter delivery resets the sequence. sharedPercent is the share of commission kept when also transporting personal goods.
 
+
+See [Industrial world](INDUSTRY.md) for industry.json, ownership, transport, cargo accounting and recovery.

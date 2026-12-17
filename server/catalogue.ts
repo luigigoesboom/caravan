@@ -5,7 +5,17 @@ type Bundle=Table<number>;
 type Perk={effect:string;value:number};
 type Unlock={era:string;name:string};
 export type Mission={id:string;name:string;port:string;good?:string;qty:number;reward:number};
+export interface IndustryConfig {
+  startEmpty:string[];carrier:{interval:number;trigger:number;units:number;exportRatio:number};agriculture:Table<number>;staples:string[];
+  distress:{lossMultiple:number;discount:number;exitFraction:number};hub:{cost:number;space:number;max:number};
+  period:number;capacity:number;construction:Bundle;plots:number;mineralReserve:number;reserveCash:number;shareCost:number;retailPremium:number;
+  population:Table<number>;modes:Table<{name:string;capacity:number;minutes:number;cost:number;price:number}>;
+  research:Table<{name:string;cost:number;value:number}>;
+  farms:string[];mines:string[];extras:Table<Bundle>;additionalSources:Table<string[]>;
+  cities:Table<string>;rivers:string[];corridors:string[][];
+}
 export interface Pack {
+  industry:IndustryConfig;
   goods:Table<{name:string;price:number;source:string;market:string;group:string;life?:number;requires?:string}>;
   ships:Table<ShipType & Unlock & {groups:string[];preservation?:number}>;
   ports:Table<{name:string;output:string;input:string;premium:number}>;
@@ -25,7 +35,7 @@ export interface Pack {
 }
 
 export function install(c:Content,read:(file:string)=>unknown) {
-  const keys=(["goods","ships","ports","recipes","technologies","campaigns","encounters","eras","projects","rules"] as const);
+  const keys=(["industry","goods","ships","ports","recipes","technologies","campaigns","encounters","eras","projects","rules"] as const);
   const p=Object.fromEntries(keys.map(k=>[k,read("expansion/"+k+".json")])) as unknown as Pack;
   const check=(ok:unknown,where:string)=>{if(!ok) throw Error("Invalid expansion entry: "+where)};
   const positive=(n:number)=>Number.isFinite(n)&&n>0;
@@ -100,6 +110,28 @@ export function install(c:Content,read:(file:string)=>unknown) {
   }
   for(const [id,r] of Object.entries(p.encounters))
     check(["chart","research","reputation"].includes(r.effect)&&whole(r.cost)&&positive(r.minutes)&&whole(r.value),id);
+  const d=p.industry;
+  for(const id of [...Object.keys(d.cities),...d.rivers,...d.corridors.flat()])port(id);
+  for(const g of [...d.farms,...d.mines,...d.staples,...d.startEmpty])good(g);
+  check(whole(d.carrier.interval)&&whole(d.carrier.trigger)&&whole(d.carrier.units)&&positive(d.carrier.exportRatio)
+    && d.staples.length&&Object.values(d.agriculture).every(positive),"carrier and season");
+  for(const [g,ids] of Object.entries(d.additionalSources)){
+    good(g);
+    for(const id of ids){port(id);if(!c.towns[id].makes.includes(g))c.towns[id].makes.push(g);}
+  }
+  bundle(d.construction,"construction");
+  check(positive(d.distress.lossMultiple)&&positive(d.distress.discount)&&d.distress.discount<1
+    && positive(d.distress.exitFraction)&&d.distress.exitFraction<1&&Object.values(d.hub).every(whole),"site terms");
+  for(const [g,inputs] of Object.entries(d.extras)){good(g);bundle(inputs,g)}
+  const reachable=new Set([...d.farms,...d.mines]);
+  const chains=[...Object.entries(d.extras),...Object.values(p.recipes).map(r=>[r.output,r.inputs] as const)];
+  for(let i=0;i<chains.length;i++)for(const [g,inputs] of chains)
+    if(Object.keys(inputs).every(k=>reachable.has(k)))reachable.add(g);
+  for(const g of Object.keys(c.goods))check(reachable.has(g),"no physical source for "+g);
+  for(const r of Object.values(d.modes))check([r.minutes,r.capacity,r.cost,r.price].every(whole),"land service");
+  for(const r of Object.values(d.research))check(whole(r.cost)&&positive(r.value)&&r.value<100,"industrial research");
+  check([d.period,d.capacity,d.plots,d.mineralReserve,d.reserveCash,...Object.values(d.population)].every(whole)
+    && positive(d.retailPremium)&&d.shareCost===.25&&d.modes.truck&&d.corridors.every(a=>a.length===2&&a[0]!==a[1]),"industry");
   const rules=p.rules;
   const t=rules.trade;
   check(Object.values(t.symbols).every(icon=>typeof icon==="string"&&icon.length>0),"industry symbols");

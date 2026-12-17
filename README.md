@@ -322,3 +322,7 @@ Tiles: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
 ## World Atlas
 
 See the [content guide](content/expansion/README.md) to add cargo, ships, port specialties, production, campaigns, technologies, encounters, eras and projects or adjust discovery rewards.
+
+## Industrial districts
+
+Use **Industry** beside Atlas to manage farms, mines, factories and freight. The [industrial guide](content/expansion/INDUSTRY.md) walks through an automated steel chain and explains the simulation boundaries.

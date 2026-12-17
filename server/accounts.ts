@@ -39,7 +39,7 @@ export function record(c: Company, cart: Cart | null, at: number, entry: Partial
 
 export function assets(c: Company) {
   const e = content.economy;
-  let stock = 0, unknown = 0, equipment = 0;
+  let stock = 0, unknown = 0, equipment = c.industrial?.invested??0;
   for (const k of [...c.carts, ...Object.values(c.warehouses ?? {})]) {
     for (const [g,n] of Object.entries(k.cargo)) {
       if (k.costs?.[g] === undefined) unknown += n;

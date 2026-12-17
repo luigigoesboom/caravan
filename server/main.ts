@@ -1,3 +1,4 @@
+import {snapshot,blueprints,overview} from "./industry.ts";
 import {auction} from "./expansion.ts";
 import {passages,canalPosition,SUEZ} from "./suez.ts";
 // HTTP server: serves public/, exposes the JSON API, ticks and saves the world.
@@ -90,7 +91,7 @@ function state(now: number) {
   if(c.progress) for(const id of Object.keys(content.towns)) if(hasFeed(c,id)) here[id]=sight(world.towns[id],now);
   for (const cart of c.carts) if (cart.town) here[cart.town] = sight(world.towns[cart.town], now);
   return {
-    campaign:dashboard(world,c,now,SPEED),
+    industry:overview(world,c),campaign:dashboard(world,c,now,SPEED),
     auction:auction(world,c,now,SPEED),
     offers: marketOffers(world, c, SPEED),
     assets: assets(c), epoch: world.epoch,
@@ -107,7 +108,7 @@ function state(now: number) {
 
 // The fixed map and rules the browser needs to draw and explain things.
 const publicContent = {
-  pack:content.pack,
+  pack:content.pack,blueprints,
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
   orders: content.orders, start: content.economy.startTown,
@@ -149,6 +150,10 @@ createServer(async (req, res) => {
       const lane = content.roads[url.searchParams.get("id") ?? ""];
       if (!lane?.path) return sendJson(res, 404, { error: "No such lane." });
       return sendJson(res, 200, lane.path, gz, "max-age=3600");
+    }
+    if(url.pathname==="/api/industry"&&req.method==="GET"){
+      tick(world,now,SPEED);
+      return sendJson(res,200,snapshot(world,getCompany(world,PLAYER,now),url.searchParams.get("port")??""),gz);
     }
     if (url.pathname === "/api/circuits" && req.method==="GET") {
       tick(world,now,SPEED);

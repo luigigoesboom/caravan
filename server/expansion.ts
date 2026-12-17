@@ -1,3 +1,4 @@
+import {flow} from "./industry.ts";
 import {content as C} from "./content.ts";
 import {assets,record} from "./accounts.ts";
 import * as W from "./world.ts";
@@ -67,7 +68,10 @@ export function migrate(w:World) {
   if (!pack) return;
   for (const [id,town] of Object.entries(w.towns)) {
     const fresh=W.freshMarkets(id);
-    for(const g of W.GOODS) town.market[g]??=fresh[g];
+    for(const g of W.GOODS)if(!town.market[g]){
+      town.market[g]=fresh[g];
+      if(pack.industry.startEmpty.includes(g))town.market[g].stock=0;
+    }
   }
   for(const t of w.traders) for(const [id,seen] of Object.entries(t.known)) {
     if(!w.towns[id]) continue;
@@ -131,6 +135,7 @@ export function dock(w:World,c:Company,k:Cart,trip:Trip,speed:number,rng:()=>num
     if (!lost) continue;
     const cost=Math.round((k.costs?.[g]??0)*lost/n);
     k.cargo[g]-=lost;
+    flow(w,"lost",g,lost);
     if (k.costs?.[g]!==undefined) k.costs[g]-=cost;
     record(c,k,now,{losses:cost},g);
     W.log(c,now,W.shipName(k)+" · "+lost+" "+g+" spoiled at sea.");
@@ -167,7 +172,10 @@ export function production(w:World,now:number,speed:number) {
     const count=Math.max(0,Math.min(batches,Math.floor((out.target*3-out.stock)/r.units),
       ...Object.entries(r.inputs).map(([g,n])=>Math.floor((m[g].stock-2)/n))));
     if (!count) continue;
-    for (const [g,n] of Object.entries(r.inputs)) m[g].stock-=n*count;
+    for (const [g,n] of Object.entries(r.inputs)){
+      m[g].stock-=n*count;flow(w,"inputs",g,n*count);
+    }
+    flow(w,"made",r.output,r.units*count);
     out.stock+=r.units*count;
     for(const c of Object.values(w.companies)) if (c.progress?.licences.includes(id)) {
       credit(c,null,now,Math.round(count*r.dividend*(1+(c.progress.benefits.industry??0)/100)));

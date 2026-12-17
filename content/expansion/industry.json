@@ -1,0 +1,44 @@
+{
+  "startEmpty":["sand","clay","grapes","limestone","gasfeed"],
+  "carrier":{"interval":3,"trigger":10,"units":10,"exportRatio":1.15},
+  "agriculture":{"autumn":1.35,"summer":1.1,"spring":1,"winter":0.7},
+  "staples":["grain","rice","corn","textiles","fish","meat","dairy"],
+  "distress":{"lossMultiple":2,"discount":0.3,"exitFraction":0.65},
+  "hub":{"cost":135000,"space":60,"max":4},
+  "period":5,"capacity":72,"construction":{"steel":3,"cement":3},"plots":5,
+  "mineralReserve":60000,"reserveCash":25000,"shareCost":0.25,"retailPremium":1.12,
+  "population":{"hub":2400000,"large":980000,"medium":430000,"small":160000},
+  "modes":{
+    "truck":{"name":"Road haulage","capacity":5,"minutes":5,"cost":130,"price":42000},
+    "rail":{"name":"Freight rail","capacity":25,"minutes":15,"cost":58,"price":230000},
+    "barge":{"name":"River barge","capacity":40,"minutes":25,"cost":35,"price":155000}
+  },
+  "research":{"dispatch":{"name":"Dispatch automation","cost":85000,"value":20},"process":{"name":"Process control","cost":150000,"value":25},"storage":{"name":"High bay storage","cost":110000,"value":50}},
+  "farms":["grain","coffee","spice","rice","corn","soybeans","sugar","cotton","cocoa","tea","tobacco","bananas","fish","flowers","rubber","grapes","timber"],
+  "mines":["coal","ore","oil","diamonds","marble","copper","lithium","cobalt","sand","clay","limestone","gasfeed"],
+  "extras":{
+    "textiles":{"cotton":2},"wine":{"grapes":2},"meat":{"corn":2,"soybeans":1},"dairy":{"grain":2},
+    "vaccines":{"medicines":1,"glass":1},"cement":{"limestone":3,"coal":1},"glass":{"sand":2,"gasfeed":1},
+    "ceramics":{"clay":2,"gasfeed":1},"lng":{"gasfeed":3},"hydrogen":{"gasfeed":2}
+  },
+  "additionalSources":{
+    "fish":["bergen","reykjavik","stjohns","halifax","vancouver","seattle","callao","valparaiso","busan","yokohama","kobe","durban","capetown","walvisbay","dakar","mombasa","salalah","chennai","colombo","darwin","penang","suva","auckland","liverpool","gdansk","barcelona","marseille","casablanca","istanbul","jakarta","manila","guayaquil","valencia","sines","shanghai","anchorage","honolulu","kitakyushu"],
+    "meat":["santos","montevideo","buenosaires","paranagua","neworleans","houston","oakland","melbourne","brisbane","auckland","hamburg","shanghai","tianjin","qingdao","vancouver","durban","halifax","antwerp","felixstowe","dublin"],
+    "dairy":["tauranga","auckland","melbourne","rotterdam","antwerp","dublin","liverpool","gdansk","hamburg","helsinki","gothenburg","santos","montevideo","vancouver","seattle","newyork","boston","baltimore","valencia","marseille"],
+    "rice":["colombo","chennai","cochin","haldia","chittagong","caimep","haiphong","jakarta","surabaya","manila","shanghai","shenzhen","guangzhou","ningbo","busan","nagoya","yokohama","kaohsiung","oakland","neworleans","santos","montevideo","dakar","alexandria","karachi","mombasa","davao"],
+    "textiles":["karachi","nhavasheva","haldia","chennai","chittagong","haiphong","jakarta","shenzhen","tianjin","alexandria","houston","brisbane","istanbul","valencia","casablanca","neworleans","antwerp","santos"],
+    "soybeans":["santos","buenosaires","montevideo","neworleans","houston","paranagua","vancouver","shanghai","tianjin","qingdao","brisbane","durban"],
+    "sand":["shanghai","hamburg","houston","santos","nhavasheva","busan","singapore"],
+    "limestone":["hamburg","rotterdam","shanghai","houston","nagoya","santos","singapore"],
+    "clay":["barcelona","shanghai","ningbo","nagoya","nhavasheva"],
+    "grapes":["marseille","valencia","genoa","sines","oakland","callao","melbourne","capetown"],
+    "gasfeed":["houston","singapore","rotterdam","vancouver","busan","lagos"],
+    "cotton":["santos","karachi","durban","chennai","nhavasheva","haldia","tianjin","alexandria","valencia","casablanca","mombasa","oakland","houston","karachi","shanghai","alexandria","brisbane","neworleans"],
+    "rubber":["singapore","penang","jakarta","colombo"],
+    "cobalt":["durban","daressalaam","mombasa"],"lithium":["fremantle","antofagasta","valparaiso"],
+    "corn":["oakland","seattle","houston","montevideo","paranagua","riodejaneiro","valencia","barcelona","durban","mombasa","lagos","alexandria","shanghai","tianjin","melbourne","brisbane","chennai","nhavasheva","santos","buenosaires","odesa","vancouver"],"copper":["callao","antofagasta","darwin"]
+  },
+  "cities":{"rotterdam":"Duisburg","hamburg":"Hanover","antwerp":"Liège","lehavre":"Paris","santos":"São Paulo","montevideo":"Canelones","buenosaires":"Rosario","singapore":"Jurong","shanghai":"Suzhou","ningbo":"Hangzhou","bremerhaven":"Bremen","nagoya":"Toyota","yokohama":"Tokyo","busan":"Daegu","newyork":"Newark","houston":"Austin","sines":"Évora","trieste":"Udine","genoa":"Milan","dublin":"Kildare","seattle":"Tacoma","vancouver":"Surrey","valencia":"Albacete","marseille":"Lyon","barcelona":"Zaragoza","colombo":"Kandy","mombasa":"Nairobi","durban":"Pietermaritzburg","porthedland":"Newman","melbourne":"Ballarat","chennai":"Bengaluru","mundra":"Ahmedabad","qingdao":"Jinan","kaohsiung":"Tainan","shenzhen":"Dongguan","laemchabang":"Bangkok","gdansk":"Warsaw","felixstowe":"Ipswich","liverpool":"Manchester","neworleans":"Baton Rouge","oakland":"Sacramento","losangeles":"Riverside","longbeach":"Ontario","capetown":"Stellenbosch","alexandria":"Cairo","istanbul":"Ankara","jebelali":"Dubai","salalah":"Thumrait"},
+  "rivers":["rotterdam","hamburg","antwerp","lehavre","shanghai","ningbo","neworleans","buenosaires","newyork","houston","vancouver","alexandria","bremerhaven","constanta","gdansk","haldia","haiphong","caimep","stpetersburg","lagos","marseille"],
+  "corridors":[["rotterdam","antwerp"],["rotterdam","hamburg"],["hamburg","bremerhaven"],["antwerp","lehavre"],["marseille","lehavre"],["genoa","trieste"],["valencia","barcelona"],["barcelona","marseille"],["shanghai","ningbo"],["shanghai","qingdao"],["nagoya","yokohama"],["nagoya","kobe"],["busan","ulsan"],["busan","incheon"],["santos","riodejaneiro"],["santos","paranagua"],["newyork","baltimore"],["houston","neworleans"],["seattle","vancouver"],["oakland","longbeach"],["melbourne","brisbane"],["felixstowe","liverpool"],["chennai","cochin"],["newyork","boston"]]
+}

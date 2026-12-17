@@ -1,3 +1,4 @@
+import {flow} from "./industry.ts";
 import {supply,usable} from "./expansion.ts";
 import {content as C, roadEnds} from "./content.ts";
 import {assets,record} from "./accounts.ts";
@@ -104,6 +105,7 @@ export function board(w:World,c:Company,k:Cart,now:number,speed:number):Job[] {
     if (c.career.claimed.includes(turn+":bid:"+to+":"+good) || c.career.claimed.includes(id) || c.carts.some(ship=>ship.job?.id===id)) continue;
     const mins=C.roads[road].minutes;
     const qty=kind==="Supply"?14:kind==="Exclusive"?18:4+(turn+i)%5;
+    if(w.industry&&kind==="Charter"&&w.towns[from].market[good].stock<qty+2)continue;
     const fast=kind==="Express" || kind==="Relief";
     const market=w.towns[to].market[good];
     const shortage=Math.max(.7,Math.min(1.5,market.target/market.stock));
@@ -376,6 +378,7 @@ export function command(w:World,c:Company,k:Cart,a:Command,now:number,speed:numb
     if (j.kind==="Charter") {
       if (k.capacity<j.qty) return fail("Insufficient space.");
       W.execute(w,c,{type:"send",cartId,roads:[j.road]},now,speed);
+      if(w.industry)w.towns[j.from].market[j.good].stock-=j.qty;
       p.charters=(p.charters??0)+1;
     }
     c.coins-=j.bond;
@@ -472,7 +475,9 @@ export function forecast(w:World,now:number,speed:number,rng:()=>number) {
   } else if (now>=f.start && !f.active) {
     f.active=true;
     const market=w.towns[f.town].market[f.good];
-    market.stock=Math.max(2,market.stock*.55);
+    const after=Math.min(market.stock,Math.max(2,market.stock*.55));
+    flow(w,"consumed",f.good,market.stock-after);
+    market.stock=after;
     w.events.push({id:w.nextEventId++,kind:"rush",town:f.town,road:null,goods:[f.good],
       needMul:3,makeMul:.5,danger:0,until:f.until,text:"Import surge in "+C.towns[f.town].name+" · "+f.good});
     for (const t of w.traders) if (t.id%3===0) t.known[f.town]=W.rivalPrices(w.towns[f.town]);
