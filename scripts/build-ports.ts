@@ -34,15 +34,26 @@ if (countryFile)
     names[code] ??= p.NAME;
   }
 
-type Row = [string, string, string, number, number, string];
+type Row = [string, string, string, number, number, string, string[]?];
 const ports: Row[] = P.ports;
 
 // Exports and imports per country and good, millions of dollars.
 const flows = (c: string, g: string): [number, number] => P.estimates[c]?.[g] ?? trade[g]?.[c] ?? [0, 0];
 
-// The country's weight split over its ports in the list.
+// How a country's trade in one good splits over its ports: by size, and a port known
+// for that good (its focus) takes far more than one that is not. If none of the
+// country's ports focus on the good, size alone decides.
+const FOCUS_WEIGHT = 6, OTHER_WEIGHT = 0.05;
+const goodWeight = (row: Row, g: string, countryHasFocus: boolean) =>
+  TIER_WEIGHT[row[5]] * (!countryHasFocus ? 1 : row[6]?.includes(g) ? FOCUS_WEIGHT : OTHER_WEIGHT);
 const countryWeight: Record<string, number> = {};
 for (const [, , c, , , tier] of ports) countryWeight[c] = (countryWeight[c] ?? 0) + TIER_WEIGHT[tier];
+const focused = (c: string, g: string) => ports.some(r => r[2] === c && r[6]?.includes(g));
+const portShare = (row: Row, g: string) => {
+  const c = row[2], f = focused(c, g);
+  const total = ports.filter(r => r[2] === c).reduce((s, r) => s + goodWeight(r, g, f), 0);
+  return goodWeight(row, g, f) / total;
+};
 
 // A good's yardstick: world exports / 60, i.e. what a "significant" hub would handle.
 const scale: Record<string, number> = {};
@@ -50,14 +61,15 @@ for (const g of GOODS) scale[g] = Object.values(trade[g] as Record<string, [numb
 
 const towns: Record<string, unknown> = {};
 const noData: string[] = [];
-for (const [id, name, c, lat, lon, tier] of ports) {
-  // Judged per unit of port weight, so a small country with one small port can
-  // still be a real exporter of its speciality.
-  const share = 8 / countryWeight[c];
+for (const row of ports) {
+  const [id, name, c, lat, lon, tier] = row;
+  // The port's part of its country's trade, judged against the port's own size, so a
+  // small country with one small port can still be a real exporter of its speciality.
   const signal: Record<string, number> = {};
   for (const g of GOODS) {
     const [x, m] = flows(c, g);
-    signal[g] = Math.round(Math.tanh(((x - m) * share) / scale[g]) * 100) / 100;
+    const flow = (x - m) * portShare(row, g);
+    signal[g] = Math.round(Math.tanh(flow / (scale[g] * TIER_WEIGHT[tier] / 8)) * 100) / 100;
   }
   if (GOODS.every(g => !flows(c, g)[0] && !flows(c, g)[1])) noData.push(id);
   const by = GOODS.slice().sort((a, b) => signal[b] - signal[a]);

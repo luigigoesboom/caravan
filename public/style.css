@@ -194,3 +194,10 @@ td, th { font-variant-numeric: tabular-nums; }
 .rename-form input { flex: 1; min-width: 0; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); padding: 3px 6px; }
 .header .brand { cursor: default; }
 .rename-button { font-size: 15px; padding: 2px 6px !important; line-height: 1; }
+
+/* Shipyard and ship type line. */
+.ship-type { margin: -2px 0 6px; font-size: 11px; }
+.shipyard { margin-top: 8px; }
+.shipyard summary { color: var(--accent); }
+.yard-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.yard-row button { white-space: nowrap; }

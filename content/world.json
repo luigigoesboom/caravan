@@ -85,28 +85,24 @@
       "makes": [
         "textiles",
         "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
-        "oil",
-        "coal",
-        "grain"
+        "wine"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
-        "ore": -1,
+        "grain": -0.03,
+        "coal": -0.03,
+        "ore": -0.12,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -0.05,
+        "textiles": 1,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": -0.19,
+        "electronics": 0.97
       }
     },
     "singapore": {
@@ -147,29 +143,25 @@
       "lon": 121.88,
       "makes": [
         "textiles",
-        "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
         "oil",
-        "coal",
-        "grain"
+        "ore"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
+        "grain": -0.03,
+        "coal": -0.03,
         "ore": -1,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -1,
+        "textiles": 1,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": 0,
+        "electronics": 0.02
       }
     },
     "shenzhen": {
@@ -180,30 +172,25 @@
       "lat": 22.49,
       "lon": 113.88,
       "makes": [
-        "textiles",
         "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
-        "oil",
-        "coal",
-        "grain"
+        "wine"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
-        "ore": -1,
+        "grain": -0.03,
+        "coal": -0.03,
+        "ore": -0.12,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -0.05,
+        "textiles": 0.04,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": 0,
+        "electronics": 0.97
       }
     },
     "guangzhou": {
@@ -215,29 +202,24 @@
       "lon": 113.68,
       "makes": [
         "textiles",
-        "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
-        "oil",
-        "coal",
         "grain"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
-        "ore": -1,
+        "grain": -1,
+        "coal": -0.03,
+        "ore": -0.12,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -0.05,
+        "textiles": 1,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": -0.19,
+        "electronics": 0.02
       }
     },
     "qingdao": {
@@ -248,30 +230,26 @@
       "lat": 36.02,
       "lon": 120.25,
       "makes": [
-        "textiles",
-        "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
         "oil",
-        "coal",
-        "grain"
+        "ore",
+        "coal"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
+        "grain": -0.03,
+        "coal": -1,
         "ore": -1,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -1,
+        "textiles": 0.04,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": 0,
+        "electronics": 0.02
       }
     },
     "busan": {
@@ -282,29 +260,27 @@
       "lat": 35.08,
       "lon": 129.05,
       "makes": [
-        "cars",
-        "electronics",
-        "steel"
+        "electronics"
       ],
       "needs": [
-        "oil",
         "coal",
         "ore",
-        "grain"
+        "textiles",
+        "coffee"
       ],
       "trade": {
-        "grain": -0.91,
+        "grain": -0.07,
         "coal": -1,
         "ore": -0.99,
         "timber": -0.71,
-        "oil": -1,
-        "textiles": -0.67,
-        "steel": 0.6,
+        "oil": -0.15,
+        "textiles": -0.84,
+        "steel": 0.03,
         "coffee": -0.82,
         "wine": -0.53,
         "spice": -0.21,
-        "cars": 0.96,
-        "electronics": 0.71
+        "cars": 0.05,
+        "electronics": 0.87
       }
     },
     "tianjin": {
@@ -315,30 +291,26 @@
       "lat": 38.97,
       "lon": 117.8,
       "makes": [
-        "textiles",
-        "electronics",
-        "spice",
-        "steel"
+        "steel",
+        "spice"
       ],
       "needs": [
         "ore",
-        "oil",
-        "coal",
-        "grain"
+        "coal"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
+        "grain": -0.03,
+        "coal": -1,
         "ore": -1,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -0.05,
+        "textiles": 0.04,
+        "steel": 0.99,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": -0.19,
+        "electronics": 0.02
       }
     },
     "hongkong": {
@@ -451,7 +423,7 @@
         "coal": -0.83,
         "ore": -0.21,
         "timber": 0.33,
-        "oil": -0.11,
+        "oil": -0.18,
         "textiles": -0.06,
         "steel": 0.04,
         "coffee": -0.27,
@@ -500,28 +472,27 @@
       "lat": 33.73,
       "lon": -118.26,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
+        "cars",
         "textiles",
-        "wine",
-        "timber"
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -1,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.94
       }
     },
     "kaohsiung": {
@@ -565,28 +536,24 @@
       "makes": [
         "textiles",
         "electronics",
-        "spice",
-        "steel"
+        "spice"
       ],
       "needs": [
-        "ore",
-        "oil",
-        "coal",
-        "grain"
+        "wine"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
-        "ore": -1,
+        "grain": -0.03,
+        "coal": -0.03,
+        "ore": -0.12,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -0.05,
+        "textiles": 1,
+        "steel": 0.02,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": 0,
+        "electronics": 0.97
       }
     },
     "dalian": {
@@ -597,30 +564,26 @@
       "lat": 38.93,
       "lon": 121.65,
       "makes": [
-        "textiles",
-        "electronics",
-        "spice",
-        "steel"
+        "steel",
+        "spice"
       ],
       "needs": [
-        "ore",
         "oil",
-        "coal",
         "grain"
       ],
       "trade": {
-        "grain": -0.73,
-        "coal": -0.82,
-        "ore": -1,
+        "grain": -1,
+        "coal": -0.03,
+        "ore": -0.12,
         "timber": -0.19,
-        "oil": -0.98,
-        "textiles": 0.99,
-        "steel": 0.49,
+        "oil": -1,
+        "textiles": 0.04,
+        "steel": 0.99,
         "coffee": -0.1,
         "wine": -0.29,
         "spice": 0.53,
-        "cars": -0.08,
-        "electronics": 0.63
+        "cars": 0,
+        "electronics": 0.02
       }
     },
     "tanjungpelepas": {
@@ -644,7 +607,7 @@
         "coal": -0.83,
         "ore": -0.21,
         "timber": 0.33,
-        "oil": -0.11,
+        "oil": 0,
         "textiles": -0.06,
         "steel": 0.04,
         "coffee": -0.27,
@@ -666,10 +629,10 @@
         "timber"
       ],
       "needs": [
+        "textiles",
         "coal",
         "wine",
-        "oil",
-        "textiles"
+        "oil"
       ],
       "trade": {
         "grain": -0.24,
@@ -677,13 +640,13 @@
         "ore": -0.98,
         "timber": 0.48,
         "oil": -0.99,
-        "textiles": -0.98,
+        "textiles": -1,
         "steel": -0.22,
         "coffee": -0.97,
         "wine": -0.99,
         "spice": -0.87,
         "cars": 1,
-        "electronics": -0.4
+        "electronics": -0.69
       }
     },
     "longbeach": {
@@ -694,28 +657,27 @@
       "lat": 33.75,
       "lon": -118.21,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
         "textiles",
-        "wine",
-        "timber"
+        "oil",
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.99,
+        "textiles": -1,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.94
       }
     },
     "laemchabang": {
@@ -759,28 +721,27 @@
       "lat": 40.65,
       "lon": -74.05,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
-        "textiles",
+        "cars",
         "wine",
-        "timber"
+        "coffee",
+        "textiles"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -1,
+        "steel": -0.03,
+        "coffee": -1,
+        "wine": -1,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.01
       }
     },
     "colombo": {
@@ -826,14 +787,13 @@
         "timber"
       ],
       "needs": [
-        "coal",
         "grain",
         "steel",
         "ore"
       ],
       "trade": {
         "grain": -0.82,
-        "coal": -0.98,
+        "coal": -0.06,
         "ore": -0.5,
         "timber": 0.92,
         "oil": -0.29,
@@ -854,24 +814,23 @@
       "lat": -6.1,
       "lon": 106.88,
       "makes": [
-        "coal",
+        "coffee",
         "ore",
-        "steel",
-        "coffee"
+        "textiles",
+        "steel"
       ],
       "needs": [
-        "grain",
-        "oil"
+        "electronics"
       ],
       "trade": {
-        "grain": -0.91,
-        "coal": 1,
+        "grain": -0.05,
+        "coal": 0.2,
         "ore": 0.94,
         "timber": 0.89,
-        "oil": -0.41,
-        "textiles": 0.67,
+        "oil": -0.01,
+        "textiles": 0.92,
         "steel": 0.92,
-        "coffee": 0.9,
+        "coffee": 0.99,
         "wine": -0.02,
         "spice": 0.78,
         "cars": 0.32,
@@ -886,30 +845,27 @@
       "lat": 18.95,
       "lon": 72.95,
       "makes": [
-        "spice",
-        "grain",
         "textiles",
+        "grain",
+        "spice",
         "coffee"
       ],
       "needs": [
-        "oil",
-        "coal",
-        "electronics",
-        "ore"
+        "electronics"
       ],
       "trade": {
         "grain": 0.99,
-        "coal": -1,
-        "ore": -0.37,
+        "coal": -0.11,
+        "ore": -0.02,
         "timber": -0.28,
-        "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "oil": -0.08,
+        "textiles": 1,
+        "steel": -0.01,
         "coffee": 0.38,
         "wine": -0.02,
-        "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "spice": 0.49,
+        "cars": 0.02,
+        "electronics": -0.74
       }
     },
     "tangermed": {
@@ -924,22 +880,21 @@
         "cars"
       ],
       "needs": [
-        "grain",
         "coal",
         "spice"
       ],
       "trade": {
-        "grain": -0.94,
+        "grain": -0.04,
         "coal": -0.65,
-        "ore": 0.08,
+        "ore": 0,
         "timber": -0.28,
         "oil": 0,
-        "textiles": 0.34,
+        "textiles": 0.49,
         "steel": -0.27,
         "coffee": -0.27,
         "wine": -0.06,
         "spice": -0.52,
-        "cars": 0.31,
+        "cars": 0.44,
         "electronics": 0
       }
     },
@@ -987,24 +942,24 @@
         "spice"
       ],
       "needs": [
-        "oil",
         "grain",
         "coffee",
-        "textiles"
+        "textiles",
+        "coal"
       ],
       "trade": {
         "grain": -0.91,
         "coal": -0.46,
         "ore": -0.4,
         "timber": 0.04,
-        "oil": -0.91,
-        "textiles": -0.47,
-        "steel": -0.25,
+        "oil": -0.03,
+        "textiles": -0.74,
+        "steel": -0.02,
         "coffee": -0.75,
         "wine": 1,
         "spice": 0.46,
-        "cars": 0.7,
-        "electronics": -0.23
+        "cars": 0.92,
+        "electronics": -0.01
       }
     },
     "algeciras": {
@@ -1015,29 +970,27 @@
       "lat": 36.13,
       "lon": -5.43,
       "makes": [
-        "wine",
-        "cars",
         "spice"
       ],
       "needs": [
         "oil",
         "grain",
         "coffee",
-        "textiles"
+        "electronics"
       ],
       "trade": {
         "grain": -0.91,
         "coal": -0.46,
         "ore": -0.4,
         "timber": 0.04,
-        "oil": -0.91,
-        "textiles": -0.47,
-        "steel": -0.25,
+        "oil": -1,
+        "textiles": -0.01,
+        "steel": -0.02,
         "coffee": -0.75,
-        "wine": 1,
+        "wine": 0.07,
         "spice": 0.46,
-        "cars": 0.7,
-        "electronics": -0.23
+        "cars": 0.01,
+        "electronics": -0.57
       }
     },
     "bremerhaven": {
@@ -1055,7 +1008,7 @@
         "coal",
         "wine",
         "oil",
-        "textiles"
+        "ore"
       ],
       "trade": {
         "grain": -0.24,
@@ -1063,13 +1016,13 @@
         "ore": -0.98,
         "timber": 0.48,
         "oil": -0.99,
-        "textiles": -0.98,
+        "textiles": -0.04,
         "steel": -0.22,
         "coffee": -0.97,
         "wine": -0.99,
         "spice": -0.87,
         "cars": 1,
-        "electronics": -0.4
+        "electronics": -0.01
       }
     },
     "felixstowe": {
@@ -1084,23 +1037,23 @@
       ],
       "needs": [
         "wine",
-        "timber",
         "textiles",
+        "timber",
         "spice"
       ],
       "trade": {
-        "grain": -0.58,
-        "coal": -0.56,
+        "grain": -0.03,
+        "coal": -0.03,
         "ore": -0.57,
         "timber": -1,
-        "oil": -0.69,
-        "textiles": -0.99,
+        "oil": -0.04,
+        "textiles": -1,
         "steel": 0.21,
         "coffee": -0.96,
         "wine": -1,
         "spice": -0.97,
-        "cars": -0.91,
-        "electronics": -0.76
+        "cars": -0.07,
+        "electronics": -0.9
       }
     },
     "lehavre": {
@@ -1116,9 +1069,9 @@
       ],
       "needs": [
         "coffee",
+        "cars",
         "oil",
-        "textiles",
-        "cars"
+        "textiles"
       ],
       "trade": {
         "grain": 1,
@@ -1131,7 +1084,7 @@
         "coffee": -1,
         "wine": 1,
         "spice": -0.75,
-        "cars": -0.94,
+        "cars": -0.99,
         "electronics": -0.42
       }
     },
@@ -1143,10 +1096,9 @@
       "lat": -23.98,
       "lon": -46.3,
       "makes": [
-        "ore",
-        "coffee",
         "grain",
-        "timber"
+        "coffee",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -1154,17 +1106,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 1,
         "coal": -0.77,
-        "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
+        "ore": 0.1,
+        "timber": 0.05,
+        "oil": 0.03,
+        "textiles": 0.01,
+        "steel": 0.02,
         "coffee": 1,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0.14,
         "electronics": -0.3
       }
     },
@@ -1176,28 +1128,27 @@
       "lat": 32.08,
       "lon": -81.09,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
         "textiles",
-        "wine",
-        "timber"
+        "timber",
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -1,
+        "oil": -0.02,
+        "textiles": -1,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.94
       }
     },
     "houston": {
@@ -1208,28 +1159,26 @@
       "lat": 29.35,
       "lon": -94.75,
       "makes": [
-        "grain",
-        "coal"
+        "grain"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "steel",
+        "oil",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.99,
+        "textiles": -0.03,
+        "steel": -1,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "vancouver": {
@@ -1240,10 +1189,10 @@
       "lat": 49.29,
       "lon": -123.11,
       "makes": [
-        "timber",
-        "oil",
         "grain",
-        "coal"
+        "coal",
+        "timber",
+        "ore"
       ],
       "needs": [
         "wine",
@@ -1252,18 +1201,18 @@
         "spice"
       ],
       "trade": {
-        "grain": 0.99,
-        "coal": 0.98,
+        "grain": 1,
+        "coal": 1,
         "ore": 0.85,
         "timber": 1,
-        "oil": 1,
+        "oil": 0.28,
         "textiles": -0.79,
         "steel": 0.01,
         "coffee": -0.85,
         "wine": -0.99,
         "spice": -0.76,
-        "cars": -0.26,
-        "electronics": -0.52
+        "cars": -0.01,
+        "electronics": -0.02
       }
     },
     "yokohama": {
@@ -1274,28 +1223,27 @@
       "lat": 35.45,
       "lon": 139.67,
       "makes": [
-        "cars",
-        "steel"
+        "cars"
       ],
       "needs": [
         "ore",
-        "coal",
         "oil",
-        "timber"
+        "timber",
+        "grain"
       ],
       "trade": {
         "grain": -0.96,
-        "coal": -1,
+        "coal": -0.48,
         "ore": -1,
         "timber": -0.99,
         "oil": -0.99,
         "textiles": -0.91,
-        "steel": 0.92,
+        "steel": 0.03,
         "coffee": -0.87,
         "wine": -0.92,
         "spice": -0.76,
         "cars": 1,
-        "electronics": -0.06
+        "electronics": -0.11
       }
     },
     "nagoya": {
@@ -1306,28 +1254,27 @@
       "lat": 35.05,
       "lon": 136.85,
       "makes": [
-        "cars",
-        "steel"
+        "cars"
       ],
       "needs": [
         "ore",
-        "coal",
         "oil",
-        "timber"
+        "timber",
+        "grain"
       ],
       "trade": {
         "grain": -0.96,
-        "coal": -1,
+        "coal": -0.48,
         "ore": -1,
         "timber": -0.99,
         "oil": -0.99,
         "textiles": -0.91,
-        "steel": 0.92,
+        "steel": 0.03,
         "coffee": -0.87,
         "wine": -0.92,
         "spice": -0.76,
         "cars": 1,
-        "electronics": -0.06
+        "electronics": 0
       }
     },
     "kobe": {
@@ -1338,28 +1285,27 @@
       "lat": 34.68,
       "lon": 135.2,
       "makes": [
-        "cars",
         "steel"
       ],
       "needs": [
         "ore",
-        "coal",
         "oil",
-        "timber"
+        "timber",
+        "grain"
       ],
       "trade": {
         "grain": -0.96,
-        "coal": -1,
+        "coal": -0.48,
         "ore": -1,
         "timber": -0.99,
         "oil": -0.99,
         "textiles": -0.91,
-        "steel": 0.92,
+        "steel": 1,
         "coffee": -0.87,
         "wine": -0.92,
         "spice": -0.76,
-        "cars": 1,
-        "electronics": -0.06
+        "cars": 0.05,
+        "electronics": -0.11
       }
     },
     "manila": {
@@ -1388,9 +1334,9 @@
         "steel": -0.72,
         "coffee": -0.28,
         "wine": -0.14,
-        "spice": -0.34,
+        "spice": -0.01,
         "cars": -0.41,
-        "electronics": 0.29
+        "electronics": 0.35
       }
     },
     "jeddah": {
@@ -1404,23 +1350,23 @@
         "oil"
       ],
       "needs": [
-        "spice",
         "grain",
+        "spice",
         "cars",
-        "steel"
+        "textiles"
       ],
       "trade": {
-        "grain": -0.97,
+        "grain": -1,
         "coal": -0.02,
         "ore": 0.13,
         "timber": -0.53,
-        "oil": 1,
-        "textiles": -0.43,
+        "oil": 0.19,
+        "textiles": -0.73,
         "steel": -0.59,
         "coffee": -0.54,
         "wine": 0,
         "spice": -0.99,
-        "cars": -0.79,
+        "cars": -0.97,
         "electronics": -0.21
       }
     },
@@ -1431,28 +1377,26 @@
       "tier": "large",
       "lat": 31.26,
       "lon": 32.3,
-      "makes": [
-        "textiles"
-      ],
+      "makes": [],
       "needs": [
-        "grain",
         "timber",
         "spice",
-        "steel"
+        "steel",
+        "ore"
       ],
       "trade": {
-        "grain": -1,
+        "grain": -0.09,
         "coal": -0.15,
         "ore": -0.38,
         "timber": -0.65,
-        "oil": -0.08,
-        "textiles": 0.29,
+        "oil": -0.13,
+        "textiles": 0.01,
         "steel": -0.51,
         "coffee": -0.37,
         "wine": 0,
         "spice": -0.56,
         "cars": -0.21,
-        "electronics": -0.07
+        "electronics": -0.11
       }
     },
     "rastanura": {
@@ -1467,22 +1411,22 @@
       ],
       "needs": [
         "spice",
-        "grain",
-        "cars",
-        "steel"
+        "steel",
+        "coffee",
+        "timber"
       ],
       "trade": {
-        "grain": -0.97,
+        "grain": -0.04,
         "coal": -0.02,
         "ore": 0.13,
         "timber": -0.53,
         "oil": 1,
-        "textiles": -0.43,
+        "textiles": -0.01,
         "steel": -0.59,
         "coffee": -0.54,
         "wine": 0,
         "spice": -0.99,
-        "cars": -0.79,
+        "cars": -0.02,
         "electronics": -0.21
       }
     },
@@ -1494,26 +1438,23 @@
       "lat": -29.87,
       "lon": 31.03,
       "makes": [
-        "coal",
-        "ore",
-        "wine",
         "steel"
       ],
       "needs": [
         "textiles"
       ],
       "trade": {
-        "grain": 0.13,
-        "coal": 1,
-        "ore": 1,
+        "grain": 0.17,
+        "coal": 0.12,
+        "ore": 0.1,
         "timber": 0.07,
         "oil": -0.19,
         "textiles": -0.19,
         "steel": 0.49,
         "coffee": -0.11,
-        "wine": 0.75,
+        "wine": 0.03,
         "spice": -0.03,
-        "cars": 0.1,
+        "cars": 0.19,
         "electronics": -0.14
       }
     },
@@ -1525,27 +1466,23 @@
       "lat": -20.31,
       "lon": 118.58,
       "makes": [
-        "coal",
-        "ore",
-        "grain",
-        "wine"
+        "ore"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
-        "coal": 1,
+        "grain": 0.04,
+        "coal": 0.22,
         "ore": 1,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -1557,8 +1494,6 @@
       "lat": -37.83,
       "lon": 144.92,
       "makes": [
-        "coal",
-        "ore",
         "grain",
         "wine"
       ],
@@ -1567,17 +1502,17 @@
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
-        "coal": 1,
-        "ore": 1,
+        "grain": 1,
+        "coal": 0.22,
+        "ore": 0.16,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.96,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.99,
         "electronics": -0.17
       }
     },
@@ -1589,27 +1524,23 @@
       "lat": -32.92,
       "lon": 151.79,
       "makes": [
-        "coal",
-        "ore",
-        "grain",
-        "wine"
+        "coal"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
+        "grain": 0.04,
         "coal": 1,
-        "ore": 1,
+        "ore": 0.16,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -1659,22 +1590,20 @@
       ],
       "needs": [
         "coal",
-        "grain",
-        "steel",
         "coffee"
       ],
       "trade": {
-        "grain": -0.98,
+        "grain": -0.05,
         "coal": -0.99,
         "ore": 0.13,
         "timber": 0.44,
         "oil": 0,
-        "textiles": 0.97,
-        "steel": -0.97,
+        "textiles": 1,
+        "steel": -0.05,
         "coffee": -0.55,
         "wine": -0.06,
         "spice": 0.6,
-        "cars": 0.14,
+        "cars": 0.21,
         "electronics": -0.17
       }
     },
@@ -1687,26 +1616,24 @@
       "lon": 37.8,
       "makes": [
         "grain",
-        "coal",
-        "timber",
-        "oil"
+        "oil",
+        "coal"
       ],
       "needs": [
-        "cars",
         "electronics"
       ],
       "trade": {
         "grain": 1,
-        "coal": 1,
+        "coal": 0.35,
         "ore": 0,
-        "timber": 1,
+        "timber": 0.06,
         "oil": 1,
         "textiles": 0,
-        "steel": 0.99,
+        "steel": 0.09,
         "coffee": 0,
         "wine": 0,
         "spice": 0,
-        "cars": -0.65,
+        "cars": -0.03,
         "electronics": -0.46
       }
     },
@@ -1749,30 +1676,27 @@
       "lat": 22.75,
       "lon": 69.7,
       "makes": [
-        "spice",
         "grain",
-        "textiles",
+        "spice",
         "coffee"
       ],
       "needs": [
         "oil",
-        "coal",
-        "electronics",
-        "ore"
+        "coal"
       ],
       "trade": {
         "grain": 0.99,
         "coal": -1,
-        "ore": -0.37,
+        "ore": -0.02,
         "timber": -0.28,
         "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "textiles": 0.03,
+        "steel": -0.01,
         "coffee": 0.38,
         "wine": -0.02,
-        "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "spice": 0.49,
+        "cars": 0.02,
+        "electronics": -0.01
       }
     },
     "seattle": {
@@ -1783,28 +1707,26 @@
       "lat": 47.6,
       "lon": -122.35,
       "makes": [
-        "grain",
-        "coal"
+        "grain"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "timber",
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -1,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.94
       }
     },
     "oakland": {
@@ -1815,28 +1737,26 @@
       "lat": 37.8,
       "lon": -122.32,
       "makes": [
-        "grain",
-        "coal"
+        "grain"
       ],
       "needs": [
-        "coffee",
-        "textiles",
         "wine",
-        "timber"
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -1,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.94
       }
     },
     "norfolk": {
@@ -1847,28 +1767,25 @@
       "lat": 36.92,
       "lon": -76.33,
       "makes": [
-        "grain",
         "coal"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "cars",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 1,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.01
       }
     },
     "charleston": {
@@ -1879,28 +1796,26 @@
       "lat": 32.78,
       "lon": -79.92,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "cars",
+        "timber",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -1,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.01
       }
     },
     "neworleans": {
@@ -1915,24 +1830,22 @@
         "coal"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "steel",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 1,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -1,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "baltimore": {
@@ -1943,28 +1856,25 @@
       "lat": 39.26,
       "lon": -76.58,
       "makes": [
-        "grain",
         "coal"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "cars",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 1,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.01
       }
     },
     "halifax": {
@@ -1976,29 +1886,27 @@
       "lon": -63.57,
       "makes": [
         "timber",
-        "oil",
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
         "wine",
         "coffee",
-        "textiles",
-        "spice"
+        "cars",
+        "textiles"
       ],
       "trade": {
-        "grain": 0.99,
-        "coal": 0.98,
+        "grain": 0.03,
+        "coal": 0.03,
         "ore": 0.85,
         "timber": 1,
-        "oil": 1,
+        "oil": 0.28,
         "textiles": -0.79,
         "steel": 0.01,
         "coffee": -0.85,
         "wine": -0.99,
         "spice": -0.76,
-        "cars": -0.26,
-        "electronics": -0.52
+        "cars": -0.82,
+        "electronics": -0.02
       }
     },
     "princerupert": {
@@ -2009,30 +1917,29 @@
       "lat": 54.3,
       "lon": -130.35,
       "makes": [
-        "timber",
-        "oil",
         "grain",
-        "coal"
+        "coal",
+        "ore"
       ],
       "needs": [
+        "electronics",
         "wine",
         "coffee",
-        "textiles",
-        "spice"
+        "textiles"
       ],
       "trade": {
-        "grain": 0.99,
-        "coal": 0.98,
+        "grain": 1,
+        "coal": 1,
         "ore": 0.85,
-        "timber": 1,
-        "oil": 1,
+        "timber": 0.06,
+        "oil": 0.28,
         "textiles": -0.79,
         "steel": 0.01,
         "coffee": -0.85,
         "wine": -0.99,
         "spice": -0.76,
-        "cars": -0.26,
-        "electronics": -0.52
+        "cars": -0.01,
+        "electronics": -0.99
       }
     },
     "manzanillo": {
@@ -2045,28 +1952,27 @@
       "makes": [
         "cars",
         "oil",
-        "ore",
         "coffee"
       ],
       "needs": [
-        "grain",
-        "steel",
         "spice",
-        "timber"
+        "electronics",
+        "timber",
+        "wine"
       ],
       "trade": {
-        "grain": -1,
+        "grain": -0.1,
         "coal": -0.05,
-        "ore": 0.96,
+        "ore": 0.08,
         "timber": -0.8,
         "oil": 0.98,
         "textiles": -0.2,
-        "steel": -0.99,
+        "steel": -0.1,
         "coffee": 0.85,
         "wine": -0.74,
         "spice": -0.89,
         "cars": 1,
-        "electronics": -0.49
+        "electronics": -0.87
       }
     },
     "veracruz": {
@@ -2079,28 +1985,27 @@
       "makes": [
         "cars",
         "oil",
-        "ore",
         "coffee"
       ],
       "needs": [
         "grain",
-        "steel",
         "spice",
-        "timber"
+        "timber",
+        "wine"
       ],
       "trade": {
         "grain": -1,
         "coal": -0.05,
-        "ore": 0.96,
+        "ore": 0.08,
         "timber": -0.8,
         "oil": 0.98,
         "textiles": -0.2,
-        "steel": -0.99,
+        "steel": -0.1,
         "coffee": 0.85,
         "wine": -0.74,
         "spice": -0.89,
         "cars": 1,
-        "electronics": -0.49
+        "electronics": -0.01
       }
     },
     "colon": {
@@ -2114,21 +2019,21 @@
         "ore"
       ],
       "needs": [
-        "grain"
+        "textiles"
       ],
       "trade": {
-        "grain": -0.21,
+        "grain": 0,
         "coal": -0.05,
         "ore": 0.8,
         "timber": -0.01,
         "oil": 0,
-        "textiles": -0.1,
+        "textiles": -0.19,
         "steel": -0.06,
         "coffee": 0.01,
         "wine": -0.09,
         "spice": -0.06,
         "cars": -0.12,
-        "electronics": -0.03
+        "electronics": -0.06
       }
     },
     "balboa": {
@@ -2145,18 +2050,18 @@
         "grain"
       ],
       "trade": {
-        "grain": -0.21,
+        "grain": -0.41,
         "coal": -0.05,
         "ore": 0.8,
         "timber": -0.01,
         "oil": 0,
-        "textiles": -0.1,
+        "textiles": 0,
         "steel": -0.06,
         "coffee": 0.01,
         "wine": -0.09,
         "spice": -0.06,
         "cars": -0.12,
-        "electronics": -0.03
+        "electronics": 0
       }
     },
     "cartagena": {
@@ -2242,11 +2147,11 @@
         "coal": -0.34,
         "ore": -0.3,
         "timber": 0.09,
-        "oil": 0.27,
+        "oil": 0,
         "textiles": -0.05,
         "steel": -0.34,
         "coffee": -0.42,
-        "wine": 0.99,
+        "wine": 1,
         "spice": -0.21,
         "cars": -0.09,
         "electronics": -0.27
@@ -2261,7 +2166,7 @@
       "lon": -62.27,
       "makes": [
         "grain",
-        "wine"
+        "oil"
       ],
       "needs": [
         "coffee",
@@ -2274,11 +2179,11 @@
         "coal": -0.34,
         "ore": -0.3,
         "timber": 0.09,
-        "oil": 0.27,
+        "oil": 0.49,
         "textiles": -0.05,
         "steel": -0.34,
         "coffee": -0.42,
-        "wine": 0.99,
+        "wine": 0.04,
         "spice": -0.21,
         "cars": -0.09,
         "electronics": -0.27
@@ -2321,10 +2226,9 @@
       "lat": -25.5,
       "lon": -48.52,
       "makes": [
-        "ore",
-        "coffee",
         "grain",
-        "timber"
+        "timber",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -2332,17 +2236,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 1,
         "coal": -0.77,
-        "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
-        "coffee": 1,
+        "ore": 0.1,
+        "timber": 1,
+        "oil": 0.03,
+        "textiles": 0.01,
+        "steel": 0.02,
+        "coffee": 0.18,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0,
         "electronics": -0.3
       }
     },
@@ -2354,10 +2258,9 @@
       "lat": -22.89,
       "lon": -43.18,
       "makes": [
-        "ore",
-        "coffee",
-        "grain",
-        "timber"
+        "oil",
+        "steel",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -2365,17 +2268,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 0.03,
         "coal": -0.77,
-        "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
-        "coffee": 1,
+        "ore": 0.1,
+        "timber": 0.05,
+        "oil": 1,
+        "textiles": 0.01,
+        "steel": 0.99,
+        "coffee": 0.18,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0,
         "electronics": -0.3
       }
     },
@@ -2388,9 +2291,8 @@
       "lon": -40.24,
       "makes": [
         "ore",
-        "coffee",
-        "grain",
-        "timber"
+        "steel",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -2398,17 +2300,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 0.03,
         "coal": -0.77,
         "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
-        "coffee": 1,
+        "timber": 0.05,
+        "oil": 0.03,
+        "textiles": 0.01,
+        "steel": 0.99,
+        "coffee": 0.18,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0,
         "electronics": -0.3
       }
     },
@@ -2420,10 +2322,9 @@
       "lat": -2.57,
       "lon": -44.37,
       "makes": [
-        "ore",
-        "coffee",
         "grain",
-        "timber"
+        "ore",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -2431,17 +2332,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 1,
         "coal": -0.77,
         "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
-        "coffee": 1,
+        "timber": 0.05,
+        "oil": 0.03,
+        "textiles": 0.01,
+        "steel": 0.02,
+        "coffee": 0.18,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0,
         "electronics": -0.3
       }
     },
@@ -2453,22 +2354,21 @@
       "lat": -33.03,
       "lon": -71.63,
       "makes": [
-        "ore",
         "wine",
         "timber"
       ],
       "needs": [
-        "coal",
         "grain",
+        "coal",
         "textiles",
         "cars"
       ],
       "trade": {
-        "grain": -0.66,
+        "grain": -0.96,
         "coal": -0.76,
-        "ore": 1,
+        "ore": 0.16,
         "timber": 0.92,
-        "oil": -0.35,
+        "oil": -0.01,
         "textiles": -0.56,
         "steel": -0.23,
         "coffee": -0.19,
@@ -2487,25 +2387,23 @@
       "lon": -70.4,
       "makes": [
         "ore",
-        "wine",
         "timber"
       ],
       "needs": [
         "coal",
-        "grain",
         "textiles",
         "cars"
       ],
       "trade": {
-        "grain": -0.66,
+        "grain": -0.02,
         "coal": -0.76,
         "ore": 1,
         "timber": 0.92,
-        "oil": -0.35,
+        "oil": -0.01,
         "textiles": -0.56,
         "steel": -0.23,
         "coffee": -0.19,
-        "wine": 1,
+        "wine": 0.09,
         "spice": -0.12,
         "cars": -0.55,
         "electronics": -0.23
@@ -2694,8 +2592,6 @@
       "lat": -33.91,
       "lon": 18.43,
       "makes": [
-        "coal",
-        "ore",
         "wine",
         "steel"
       ],
@@ -2703,17 +2599,17 @@
         "textiles"
       ],
       "trade": {
-        "grain": 0.13,
-        "coal": 1,
-        "ore": 1,
+        "grain": 0.17,
+        "coal": 0.12,
+        "ore": 0.1,
         "timber": 0.07,
         "oil": -0.19,
         "textiles": -0.19,
         "steel": 0.49,
         "coffee": -0.11,
-        "wine": 0.75,
+        "wine": 1,
         "spice": -0.03,
-        "cars": 0.1,
+        "cars": 0,
         "electronics": -0.14
       }
     },
@@ -2727,14 +2623,13 @@
       "makes": [
         "coal",
         "ore",
-        "wine",
         "steel"
       ],
       "needs": [
         "textiles"
       ],
       "trade": {
-        "grain": 0.13,
+        "grain": 0,
         "coal": 1,
         "ore": 1,
         "timber": 0.07,
@@ -2742,9 +2637,9 @@
         "textiles": -0.19,
         "steel": 0.49,
         "coffee": -0.11,
-        "wine": 0.75,
+        "wine": 0.03,
         "spice": -0.03,
-        "cars": 0.1,
+        "cars": 0,
         "electronics": -0.14
       }
     },
@@ -2851,14 +2746,14 @@
         "coal": -0.15,
         "ore": -0.38,
         "timber": -0.65,
-        "oil": -0.08,
-        "textiles": 0.29,
+        "oil": 0,
+        "textiles": 0.7,
         "steel": -0.51,
         "coffee": -0.37,
         "wine": 0,
         "spice": -0.56,
         "cars": -0.21,
-        "electronics": -0.07
+        "electronics": 0
       }
     },
     "casablanca": {
@@ -2869,8 +2764,7 @@
       "lat": 33.61,
       "lon": -7.61,
       "makes": [
-        "textiles",
-        "cars"
+        "ore"
       ],
       "needs": [
         "grain",
@@ -2878,17 +2772,17 @@
         "spice"
       ],
       "trade": {
-        "grain": -0.94,
+        "grain": -1,
         "coal": -0.65,
-        "ore": 0.08,
+        "ore": 0.25,
         "timber": -0.28,
         "oil": 0,
-        "textiles": 0.34,
+        "textiles": 0,
         "steel": -0.27,
         "coffee": -0.27,
         "wine": -0.06,
         "spice": -0.52,
-        "cars": 0.31,
+        "cars": 0,
         "electronics": 0
       }
     },
@@ -2928,28 +2822,27 @@
       "lat": 44.41,
       "lon": 8.92,
       "makes": [
-        "wine",
-        "textiles"
+        "wine"
       ],
       "needs": [
+        "steel",
         "oil",
         "timber",
-        "grain",
-        "steel"
+        "grain"
       ],
       "trade": {
         "grain": -0.97,
         "coal": -0.91,
         "ore": -0.33,
         "timber": -0.98,
-        "oil": -0.99,
-        "textiles": 0.77,
-        "steel": -0.93,
-        "coffee": -0.4,
+        "oil": -1,
+        "textiles": 0.03,
+        "steel": -1,
+        "coffee": -0.01,
         "wine": 1,
         "spice": -0.31,
         "cars": -0.74,
-        "electronics": -0.33
+        "electronics": -0.01
       }
     },
     "trieste": {
@@ -2960,28 +2853,27 @@
       "lat": 45.65,
       "lon": 13.76,
       "makes": [
-        "wine",
-        "textiles"
+        "wine"
       ],
       "needs": [
         "oil",
         "timber",
         "grain",
-        "steel"
+        "coal"
       ],
       "trade": {
         "grain": -0.97,
         "coal": -0.91,
         "ore": -0.33,
         "timber": -0.98,
-        "oil": -0.99,
-        "textiles": 0.77,
-        "steel": -0.93,
-        "coffee": -0.4,
-        "wine": 1,
+        "oil": -1,
+        "textiles": 0.03,
+        "steel": -0.04,
+        "coffee": -0.85,
+        "wine": 0.37,
         "spice": -0.31,
         "cars": -0.74,
-        "electronics": -0.33
+        "electronics": -0.01
       }
     },
     "gioiatauro": {
@@ -2992,28 +2884,28 @@
       "lat": 38.44,
       "lon": 15.9,
       "makes": [
-        "wine",
-        "textiles"
+        "textiles",
+        "wine"
       ],
       "needs": [
-        "oil",
         "timber",
         "grain",
-        "steel"
+        "coal",
+        "electronics"
       ],
       "trade": {
         "grain": -0.97,
         "coal": -0.91,
         "ore": -0.33,
         "timber": -0.98,
-        "oil": -0.99,
-        "textiles": 0.77,
-        "steel": -0.93,
-        "coffee": -0.4,
-        "wine": 1,
+        "oil": -0.03,
+        "textiles": 1,
+        "steel": -0.04,
+        "coffee": -0.01,
+        "wine": 0.37,
         "spice": -0.31,
         "cars": -0.74,
-        "electronics": -0.33
+        "electronics": -0.76
       }
     },
     "marseille": {
@@ -3031,7 +2923,7 @@
         "coffee",
         "oil",
         "textiles",
-        "cars"
+        "timber"
       ],
       "trade": {
         "grain": 1,
@@ -3044,7 +2936,7 @@
         "coffee": -1,
         "wine": 1,
         "spice": -0.75,
-        "cars": -0.94,
+        "cars": -0.02,
         "electronics": -0.42
       }
     },
@@ -3056,29 +2948,28 @@
       "lat": 41.35,
       "lon": 2.17,
       "makes": [
-        "wine",
         "cars",
         "spice"
       ],
       "needs": [
-        "oil",
         "grain",
         "coffee",
-        "textiles"
+        "textiles",
+        "coal"
       ],
       "trade": {
         "grain": -0.91,
         "coal": -0.46,
         "ore": -0.4,
         "timber": 0.04,
-        "oil": -0.91,
-        "textiles": -0.47,
-        "steel": -0.25,
+        "oil": -0.03,
+        "textiles": -0.74,
+        "steel": -0.02,
         "coffee": -0.75,
-        "wine": 1,
+        "wine": 0.07,
         "spice": 0.46,
-        "cars": 0.7,
-        "electronics": -0.23
+        "cars": 0.92,
+        "electronics": -0.01
       }
     },
     "sines": {
@@ -3155,27 +3046,26 @@
       "lat": 59.88,
       "lon": 30.2,
       "makes": [
-        "grain",
-        "coal",
         "timber",
-        "oil"
+        "steel",
+        "coal"
       ],
       "needs": [
         "cars",
         "electronics"
       ],
       "trade": {
-        "grain": 1,
-        "coal": 1,
+        "grain": 0.07,
+        "coal": 0.35,
         "ore": 0,
         "timber": 1,
-        "oil": 1,
+        "oil": 0.11,
         "textiles": 0,
-        "steel": 0.99,
+        "steel": 1,
         "coffee": 0,
         "wine": 0,
         "spice": 0,
-        "cars": -0.65,
+        "cars": -1,
         "electronics": -0.46
       }
     },
@@ -3283,28 +3173,27 @@
       "lat": 36.79,
       "lon": 34.63,
       "makes": [
-        "textiles",
         "spice",
         "timber"
       ],
       "needs": [
-        "coal",
-        "grain",
         "steel",
+        "grain",
+        "coal",
         "coffee"
       ],
       "trade": {
-        "grain": -0.98,
+        "grain": -1,
         "coal": -0.99,
         "ore": 0.13,
         "timber": 0.44,
         "oil": 0,
-        "textiles": 0.97,
-        "steel": -0.97,
+        "textiles": 0.03,
+        "steel": -1,
         "coffee": -0.55,
         "wine": -0.06,
         "spice": 0.6,
-        "cars": 0.14,
+        "cars": 0,
         "electronics": -0.17
       }
     },
@@ -3507,30 +3396,27 @@
       "lat": 13.1,
       "lon": 80.3,
       "makes": [
-        "spice",
         "grain",
-        "textiles",
+        "cars",
+        "spice",
         "coffee"
       ],
       "needs": [
-        "oil",
-        "coal",
-        "electronics",
-        "ore"
+        "electronics"
       ],
       "trade": {
         "grain": 0.99,
-        "coal": -1,
-        "ore": -0.37,
+        "coal": -0.11,
+        "ore": -0.02,
         "timber": -0.28,
-        "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "oil": -0.08,
+        "textiles": 0.03,
+        "steel": -0.01,
         "coffee": 0.38,
         "wine": -0.02,
-        "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "spice": 0.49,
+        "cars": 0.95,
+        "electronics": -0.74
       }
     },
     "visakhapatnam": {
@@ -3541,30 +3427,28 @@
       "lat": 17.69,
       "lon": 83.29,
       "makes": [
-        "spice",
         "grain",
-        "textiles",
+        "spice",
         "coffee"
       ],
       "needs": [
-        "oil",
         "coal",
-        "electronics",
-        "ore"
+        "ore",
+        "steel"
       ],
       "trade": {
         "grain": 0.99,
         "coal": -1,
-        "ore": -0.37,
+        "ore": -0.99,
         "timber": -0.28,
-        "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "oil": -0.08,
+        "textiles": 0.03,
+        "steel": -0.58,
         "coffee": 0.38,
         "wine": -0.02,
-        "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "spice": 0.49,
+        "cars": 0.02,
+        "electronics": -0.01
       }
     },
     "haldia": {
@@ -3575,30 +3459,27 @@
       "lat": 22.03,
       "lon": 88.1,
       "makes": [
-        "spice",
         "grain",
-        "textiles",
+        "spice",
         "coffee"
       ],
       "needs": [
         "oil",
-        "coal",
-        "electronics",
-        "ore"
+        "coal"
       ],
       "trade": {
         "grain": 0.99,
         "coal": -1,
-        "ore": -0.37,
+        "ore": -0.02,
         "timber": -0.28,
         "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "textiles": 0.03,
+        "steel": -0.01,
         "coffee": 0.38,
         "wine": -0.02,
-        "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "spice": 0.49,
+        "cars": 0.02,
+        "electronics": -0.01
       }
     },
     "chittagong": {
@@ -3638,10 +3519,10 @@
       "lat": 20.86,
       "lon": 106.68,
       "makes": [
-        "textiles",
         "coffee",
         "spice",
-        "timber"
+        "timber",
+        "electronics"
       ],
       "needs": [
         "coal",
@@ -3651,11 +3532,11 @@
       ],
       "trade": {
         "grain": -0.82,
-        "coal": -0.98,
+        "coal": -1,
         "ore": -0.5,
         "timber": 0.92,
         "oil": -0.29,
-        "textiles": 1,
+        "textiles": 0.06,
         "steel": -0.73,
         "coffee": 1,
         "wine": -0.07,
@@ -3675,21 +3556,20 @@
         "coal",
         "ore",
         "steel",
-        "coffee"
+        "timber"
       ],
       "needs": [
-        "grain",
-        "oil"
+        "grain"
       ],
       "trade": {
-        "grain": -0.91,
+        "grain": -1,
         "coal": 1,
         "ore": 0.94,
         "timber": 0.89,
-        "oil": -0.41,
-        "textiles": 0.67,
+        "oil": -0.01,
+        "textiles": 0.01,
         "steel": 0.92,
-        "coffee": 0.9,
+        "coffee": 0.02,
         "wine": -0.02,
         "spice": 0.78,
         "cars": 0.32,
@@ -3707,21 +3587,20 @@
         "coal",
         "ore",
         "steel",
-        "coffee"
+        "timber"
       ],
       "needs": [
-        "grain",
         "oil"
       ],
       "trade": {
-        "grain": -0.91,
+        "grain": -0.05,
         "coal": 1,
         "ore": 0.94,
         "timber": 0.89,
-        "oil": -0.41,
-        "textiles": 0.67,
+        "oil": -0.94,
+        "textiles": 0.01,
         "steel": 0.92,
-        "coffee": 0.9,
+        "coffee": 0.02,
         "wine": -0.02,
         "spice": 0.78,
         "cars": 0.32,
@@ -3736,29 +3615,27 @@
       "lat": 37.45,
       "lon": 126.6,
       "makes": [
-        "cars",
-        "electronics",
-        "steel"
+        "cars"
       ],
       "needs": [
-        "oil",
         "coal",
+        "grain",
         "ore",
-        "grain"
+        "coffee"
       ],
       "trade": {
-        "grain": -0.91,
+        "grain": -1,
         "coal": -1,
         "ore": -0.99,
         "timber": -0.71,
-        "oil": -1,
-        "textiles": -0.67,
-        "steel": 0.6,
+        "oil": -0.15,
+        "textiles": -0.01,
+        "steel": 0.03,
         "coffee": -0.82,
         "wine": -0.53,
         "spice": -0.21,
-        "cars": 0.96,
-        "electronics": 0.71
+        "cars": 1,
+        "electronics": 0.01
       }
     },
     "ulsan": {
@@ -3769,29 +3646,28 @@
       "lat": 35.5,
       "lon": 129.38,
       "makes": [
-        "cars",
-        "electronics",
-        "steel"
+        "steel",
+        "cars"
       ],
       "needs": [
         "oil",
         "coal",
         "ore",
-        "grain"
+        "coffee"
       ],
       "trade": {
-        "grain": -0.91,
+        "grain": -0.07,
         "coal": -1,
         "ore": -0.99,
         "timber": -0.71,
         "oil": -1,
-        "textiles": -0.67,
-        "steel": 0.6,
+        "textiles": -0.01,
+        "steel": 1,
         "coffee": -0.82,
         "wine": -0.53,
         "spice": -0.21,
-        "cars": 0.96,
-        "electronics": 0.71
+        "cars": 1,
+        "electronics": 0.01
       }
     },
     "kitakyushu": {
@@ -3802,7 +3678,6 @@
       "lat": 33.95,
       "lon": 130.95,
       "makes": [
-        "cars",
         "steel"
       ],
       "needs": [
@@ -3818,12 +3693,12 @@
         "timber": -0.99,
         "oil": -0.99,
         "textiles": -0.91,
-        "steel": 0.92,
+        "steel": 1,
         "coffee": -0.87,
         "wine": -0.92,
         "spice": -0.76,
-        "cars": 1,
-        "electronics": -0.06
+        "cars": 0.05,
+        "electronics": 0
       }
     },
     "vladivostok": {
@@ -3834,27 +3709,24 @@
       "lat": 43.1,
       "lon": 131.88,
       "makes": [
-        "grain",
         "coal",
-        "timber",
-        "oil"
+        "timber"
       ],
       "needs": [
-        "cars",
         "electronics"
       ],
       "trade": {
-        "grain": 1,
+        "grain": 0.07,
         "coal": 1,
         "ore": 0,
         "timber": 1,
-        "oil": 1,
+        "oil": 0.11,
         "textiles": 0,
-        "steel": 0.99,
+        "steel": 0.09,
         "coffee": 0,
         "wine": 0,
         "spice": 0,
-        "cars": -0.65,
+        "cars": -0.03,
         "electronics": -0.46
       }
     },
@@ -3866,27 +3738,24 @@
       "lat": -27.38,
       "lon": 153.17,
       "makes": [
-        "coal",
-        "ore",
         "grain",
-        "wine"
+        "coal"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
+        "grain": 1,
         "coal": 1,
-        "ore": 1,
+        "ore": 0.16,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -3898,27 +3767,24 @@
       "lat": -32.05,
       "lon": 115.74,
       "makes": [
-        "coal",
-        "ore",
         "grain",
-        "wine"
+        "ore"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
-        "coal": 1,
+        "grain": 1,
+        "coal": 0.22,
         "ore": 1,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -3930,27 +3796,23 @@
       "lat": -20.66,
       "lon": 116.71,
       "makes": [
-        "coal",
-        "ore",
-        "grain",
-        "wine"
+        "ore"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
-        "coal": 1,
+        "grain": 0.04,
+        "coal": 0.22,
         "ore": 1,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -3962,27 +3824,23 @@
       "lat": -23.83,
       "lon": 151.25,
       "makes": [
-        "coal",
-        "ore",
-        "grain",
-        "wine"
+        "coal"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
+        "grain": 0.04,
         "coal": 1,
-        "ore": 1,
+        "ore": 0.16,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.01,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -3994,27 +3852,26 @@
       "lat": -37.64,
       "lon": 176.18,
       "makes": [
-        "wine",
         "timber"
       ],
       "needs": [
-        "cars",
+        "grain",
         "coffee",
         "textiles",
-        "grain"
+        "spice"
       ],
       "trade": {
-        "grain": -0.32,
+        "grain": -0.46,
         "coal": 0.02,
         "ore": 0,
-        "timber": 0.99,
+        "timber": 1,
         "oil": 0.01,
         "textiles": -0.35,
         "steel": -0.05,
         "coffee": -0.38,
-        "wine": 1,
+        "wine": 0.12,
         "spice": -0.3,
-        "cars": -0.7,
+        "cars": -0.02,
         "electronics": -0.17
       }
     },
@@ -4026,27 +3883,26 @@
       "lat": -36.84,
       "lon": 174.77,
       "makes": [
-        "wine",
-        "timber"
+        "wine"
       ],
       "needs": [
         "cars",
         "coffee",
         "textiles",
-        "grain"
+        "spice"
       ],
       "trade": {
-        "grain": -0.32,
+        "grain": 0,
         "coal": 0.02,
         "ore": 0,
-        "timber": 0.99,
+        "timber": 0.03,
         "oil": 0.01,
         "textiles": -0.35,
         "steel": -0.05,
         "coffee": -0.38,
         "wine": 1,
         "spice": -0.3,
-        "cars": -0.7,
+        "cars": -0.99,
         "electronics": -0.17
       }
     },
@@ -4058,28 +3914,25 @@
       "lat": 21.31,
       "lon": -157.87,
       "makes": [
-        "grain",
-        "coal"
+        "grain"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "oil",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.99,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "anchorage": {
@@ -4090,28 +3943,26 @@
       "lat": 61.24,
       "lon": -149.89,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "timber",
+        "oil",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -1,
+        "oil": -0.99,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "boston": {
@@ -4122,28 +3973,26 @@
       "lat": 42.35,
       "lon": -71.04,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
-        "textiles",
         "wine",
-        "timber"
+        "oil",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.99,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -1,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "miami": {
@@ -4154,28 +4003,27 @@
       "lat": 25.77,
       "lon": -80.17,
       "makes": [
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
-        "coffee",
+        "cars",
         "textiles",
-        "wine",
-        "timber"
+        "electronics",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 0.05,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.02,
+        "textiles": -1,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -1,
+        "electronics": -0.94
       }
     },
     "corpuschristi": {
@@ -4186,28 +4034,25 @@
       "lat": 27.81,
       "lon": -97.39,
       "makes": [
-        "grain",
-        "coal"
+        "grain"
       ],
       "needs": [
-        "coffee",
-        "textiles",
-        "wine",
-        "timber"
+        "oil",
+        "spice"
       ],
       "trade": {
-        "grain": 0.96,
-        "coal": 0.71,
+        "grain": 1,
+        "coal": 0.05,
         "ore": 0.18,
-        "timber": -0.94,
-        "oil": -0.64,
-        "textiles": -0.96,
-        "steel": -0.48,
-        "coffee": -0.98,
-        "wine": -0.95,
+        "timber": -0.06,
+        "oil": -0.99,
+        "textiles": -0.03,
+        "steel": -0.03,
+        "coffee": -0.18,
+        "wine": -0.09,
         "spice": -0.92,
-        "cars": -0.93,
-        "electronics": -0.72
+        "cars": -0.03,
+        "electronics": -0.01
       }
     },
     "stjohns": {
@@ -4218,10 +4063,8 @@
       "lat": 47.57,
       "lon": -52.7,
       "makes": [
-        "timber",
         "oil",
-        "grain",
-        "coal"
+        "ore"
       ],
       "needs": [
         "wine",
@@ -4230,18 +4073,18 @@
         "spice"
       ],
       "trade": {
-        "grain": 0.99,
-        "coal": 0.98,
+        "grain": 0.03,
+        "coal": 0.03,
         "ore": 0.85,
-        "timber": 1,
+        "timber": 0.06,
         "oil": 1,
         "textiles": -0.79,
         "steel": 0.01,
         "coffee": -0.85,
         "wine": -0.99,
         "spice": -0.76,
-        "cars": -0.26,
-        "electronics": -0.52
+        "cars": -0.01,
+        "electronics": -0.02
       }
     },
     "lazarocardenas": {
@@ -4252,30 +4095,29 @@
       "lat": 17.94,
       "lon": -102.18,
       "makes": [
-        "cars",
-        "oil",
         "ore",
+        "oil",
         "coffee"
       ],
       "needs": [
-        "grain",
         "steel",
         "spice",
-        "timber"
+        "timber",
+        "wine"
       ],
       "trade": {
-        "grain": -1,
+        "grain": -0.1,
         "coal": -0.05,
-        "ore": 0.96,
+        "ore": 1,
         "timber": -0.8,
         "oil": 0.98,
         "textiles": -0.2,
-        "steel": -0.99,
+        "steel": -1,
         "coffee": 0.85,
         "wine": -0.74,
         "spice": -0.89,
-        "cars": 1,
-        "electronics": -0.49
+        "cars": 0.05,
+        "electronics": -0.01
       }
     },
     "havana": {
@@ -4401,10 +4243,9 @@
       "lat": -12.97,
       "lon": -38.51,
       "makes": [
-        "ore",
-        "coffee",
-        "grain",
-        "timber"
+        "oil",
+        "textiles",
+        "spice"
       ],
       "needs": [
         "coal",
@@ -4412,17 +4253,17 @@
         "electronics"
       ],
       "trade": {
-        "grain": 0.98,
+        "grain": 0.03,
         "coal": -0.77,
-        "ore": 1,
-        "timber": 0.75,
-        "oil": 0.71,
-        "textiles": 0.15,
-        "steel": 0.68,
-        "coffee": 1,
+        "ore": 0.1,
+        "timber": 0.05,
+        "oil": 1,
+        "textiles": 0.94,
+        "steel": 0.02,
+        "coffee": 0.18,
         "wine": -0.41,
         "spice": 0.73,
-        "cars": 0.04,
+        "cars": 0,
         "electronics": -0.3
       }
     },
@@ -4434,26 +4275,24 @@
       "lat": -53.16,
       "lon": -70.91,
       "makes": [
-        "ore",
-        "wine",
         "timber"
       ],
       "needs": [
+        "oil",
         "coal",
-        "grain",
         "textiles",
         "cars"
       ],
       "trade": {
-        "grain": -0.66,
+        "grain": -0.02,
         "coal": -0.76,
-        "ore": 1,
+        "ore": 0.16,
         "timber": 0.92,
-        "oil": -0.35,
+        "oil": -0.94,
         "textiles": -0.56,
         "steel": -0.23,
         "coffee": -0.19,
-        "wine": 1,
+        "wine": 0.09,
         "spice": -0.12,
         "cars": -0.55,
         "electronics": -0.23
@@ -4470,24 +4309,24 @@
         "steel"
       ],
       "needs": [
+        "cars",
         "wine",
-        "timber",
-        "textiles",
-        "spice"
+        "oil",
+        "timber"
       ],
       "trade": {
-        "grain": -0.58,
-        "coal": -0.56,
+        "grain": -0.03,
+        "coal": -0.03,
         "ore": -0.57,
         "timber": -1,
-        "oil": -0.69,
-        "textiles": -0.99,
+        "oil": -1,
+        "textiles": -0.04,
         "steel": 0.21,
         "coffee": -0.96,
         "wine": -1,
         "spice": -0.97,
-        "cars": -0.91,
-        "electronics": -0.76
+        "cars": -1,
+        "electronics": -0.01
       }
     },
     "liverpool": {
@@ -4503,22 +4342,22 @@
       "needs": [
         "wine",
         "timber",
-        "textiles",
-        "spice"
+        "coal",
+        "grain"
       ],
       "trade": {
-        "grain": -0.58,
-        "coal": -0.56,
+        "grain": -1,
+        "coal": -1,
         "ore": -0.57,
         "timber": -1,
-        "oil": -0.69,
-        "textiles": -0.99,
+        "oil": -0.04,
+        "textiles": -0.04,
         "steel": 0.21,
         "coffee": -0.96,
         "wine": -1,
         "spice": -0.97,
-        "cars": -0.91,
-        "electronics": -0.76
+        "cars": -0.07,
+        "electronics": -0.01
       }
     },
     "dublin": {
@@ -4685,29 +4524,27 @@
       "lat": 43.35,
       "lon": -3.05,
       "makes": [
-        "wine",
-        "cars",
         "spice"
       ],
       "needs": [
         "oil",
+        "steel",
         "grain",
-        "coffee",
-        "textiles"
+        "coffee"
       ],
       "trade": {
         "grain": -0.91,
         "coal": -0.46,
         "ore": -0.4,
         "timber": 0.04,
-        "oil": -0.91,
-        "textiles": -0.47,
-        "steel": -0.25,
+        "oil": -1,
+        "textiles": -0.01,
+        "steel": -0.99,
         "coffee": -0.75,
-        "wine": 1,
+        "wine": 0.07,
         "spice": 0.46,
-        "cars": 0.7,
-        "electronics": -0.23
+        "cars": 0.01,
+        "electronics": -0.01
       }
     },
     "valletta": {
@@ -4946,30 +4783,27 @@
       "lat": 9.97,
       "lon": 76.26,
       "makes": [
+        "textiles",
         "spice",
         "grain",
-        "textiles",
         "coffee"
       ],
       "needs": [
-        "oil",
-        "coal",
-        "electronics",
-        "ore"
+        "timber"
       ],
       "trade": {
         "grain": 0.99,
-        "coal": -1,
-        "ore": -0.37,
+        "coal": -0.11,
+        "ore": -0.02,
         "timber": -0.28,
-        "oil": -1,
-        "textiles": 0.83,
-        "steel": -0.09,
+        "oil": -0.08,
+        "textiles": 1,
+        "steel": -0.01,
         "coffee": 0.38,
         "wine": -0.02,
         "spice": 1,
-        "cars": 0.25,
-        "electronics": -0.37
+        "cars": 0.02,
+        "electronics": -0.01
       }
     },
     "penang": {
@@ -4993,7 +4827,7 @@
         "coal": -0.83,
         "ore": -0.21,
         "timber": 0.33,
-        "oil": -0.11,
+        "oil": 0,
         "textiles": -0.06,
         "steel": 0.04,
         "coffee": -0.27,
@@ -5010,14 +4844,12 @@
       "tier": "small",
       "lat": 7.07,
       "lon": 125.63,
-      "makes": [
-        "electronics"
-      ],
+      "makes": [],
       "needs": [
         "coal",
         "grain",
-        "steel",
-        "cars"
+        "spice",
+        "steel"
       ],
       "trade": {
         "grain": -0.98,
@@ -5029,9 +4861,9 @@
         "steel": -0.72,
         "coffee": -0.28,
         "wine": -0.14,
-        "spice": -0.34,
+        "spice": -0.94,
         "cars": -0.41,
-        "electronics": 0.29
+        "electronics": 0
       }
     },
     "portmoresby": {
@@ -5100,27 +4932,23 @@
       "lat": -12.47,
       "lon": 130.85,
       "makes": [
-        "coal",
-        "ore",
-        "grain",
-        "wine"
+        "oil"
       ],
       "needs": [
-        "cars",
         "coffee"
       ],
       "trade": {
-        "grain": 0.94,
-        "coal": 1,
-        "ore": 1,
+        "grain": 0.04,
+        "coal": 0.22,
+        "ore": 0.16,
         "timber": -0.22,
-        "oil": 0.05,
+        "oil": 0.67,
         "textiles": -0.22,
         "steel": -0.04,
         "coffee": -0.34,
-        "wine": 0.37,
+        "wine": 0.02,
         "spice": -0.16,
-        "cars": -0.52,
+        "cars": -0.02,
         "electronics": -0.17
       }
     }
@@ -5169,25 +4997,25 @@
       "bonus": 110000
     },
     {
-      "title": "Crude for the Mumbai refineries",
+      "title": "Crude for the Gujarat refineries",
       "from": "rastanura",
-      "to": "nhavasheva",
+      "to": "mundra",
       "good": "oil",
       "qty": 12,
       "bonus": 130000
     },
     {
-      "title": "Ore for the Pearl River mills",
+      "title": "Ore for the Shandong mills",
       "from": "porthedland",
-      "to": "shenzhen",
+      "to": "qingdao",
       "good": "ore",
       "qty": 15,
       "bonus": 150000
     },
     {
-      "title": "Coal for Yokohama",
+      "title": "Coal for the Kyushu steelworks",
       "from": "newcastle",
-      "to": "yokohama",
+      "to": "kitakyushu",
       "good": "coal",
       "qty": 15,
       "bonus": 170000
@@ -5228,6 +5056,74 @@
     "makeRate": 0.6,
     "needRate": 0.35,
     "targetStock": 50,
-    "moneyScale": 1000
+    "moneyScale": 1000,
+    "startShip": "feeder"
+  },
+  "shipTypes": {
+    "_comment": "price and fuelPerKm in dollars. speed multiplies lane speed. cargo lists the goods a type can load (no list: anything). unit names the cargo slots. look picks how it is drawn.",
+    "feeder": {
+      "name": "Feeder",
+      "price": 250000,
+      "capacity": 10,
+      "speed": 1,
+      "fuelPerKm": 2,
+      "cargo": [
+        "textiles",
+        "electronics",
+        "coffee",
+        "spice",
+        "wine",
+        "cars",
+        "steel"
+      ],
+      "unit": "containers",
+      "look": "feeder"
+    },
+    "bulk": {
+      "name": "Bulk carrier",
+      "price": 400000,
+      "capacity": 30,
+      "speed": 0.8,
+      "fuelPerKm": 3,
+      "cargo": [
+        "grain",
+        "coal",
+        "ore",
+        "timber",
+        "steel"
+      ],
+      "unit": "holds",
+      "look": "bulk"
+    },
+    "tanker": {
+      "name": "Tanker",
+      "price": 450000,
+      "capacity": 25,
+      "speed": 0.85,
+      "fuelPerKm": 3.5,
+      "cargo": [
+        "oil"
+      ],
+      "unit": "tanks",
+      "look": "tanker"
+    },
+    "boxship": {
+      "name": "Container ship",
+      "price": 900000,
+      "capacity": 40,
+      "speed": 1.2,
+      "fuelPerKm": 5,
+      "cargo": [
+        "textiles",
+        "electronics",
+        "coffee",
+        "spice",
+        "wine",
+        "cars",
+        "steel"
+      ],
+      "unit": "containers",
+      "look": "boxship"
+    }
   }
 }

@@ -33,17 +33,29 @@ export interface RoadDef {
   path?: Point[];        // from the first town in the id to the second; x may run past the map edge.
                          // Kept on the server (content/lanes.json); the browser asks for one when needed.
 }
+export interface ShipType {
+  name: string;
+  price: number;
+  capacity: number;
+  speed: number;         // multiplies how fast it covers a lane
+  fuelPerKm: number;     // dollars of fuel per kilometre sailed
+  cargo?: string[];      // goods it can load; none listed means anything
+  unit: string;          // what its cargo slots are called ("containers", "holds", "tanks")
+  look: string;          // how the browser draws it
+}
 export interface MapGrid { width: number; height: number; cell: number; lon0: number; lat0: number; land: string }
 
 export interface Content {
   orders: { title: string; from: string; to: string; good: string; qty: number; bonus: number }[];
   map: MapGrid;
   goods: Record<string, GoodDef>;
+  shipTypes?: Record<string, ShipType>;   // the test world has none: ships carry anything, burn no fuel
   towns: Record<string, TownDef>;
   roads: Record<string, RoadDef>;
   seasons: { names: string[]; minutes: number; passSlowdownInWinter: number };
   economy: {
-    moneyScale?: number;   // fixed costs in the rules are multiplied by this (dollars per old coin)
+    moneyScale?: number;
+    startShip?: string;    // the ship type a new company starts with   // fixed costs in the rules are multiplied by this (dollars per old coin)
     kmPerMinute: number; portMinutes: number;
     warehouseRent: number; warehouseCapacity: number;
     tradeGoodsMakerPrice: number; tradeGoodsNeedPrice: number;
@@ -84,6 +96,12 @@ function check(c: Content): Content {
     if (!c.towns[a] || !c.towns[b]) fail(`lane ${id} names an unknown port: run scripts/build-map.ts`);
   }
   if (!c.towns[c.economy.startTown]) fail(`unknown startTown ${c.economy.startTown}`);
+  if (c.shipTypes) {
+    delete (c.shipTypes as Record<string, unknown>)._comment;
+    if (!c.economy.startShip || !c.shipTypes[c.economy.startShip]) fail("economy.startShip must name a ship type");
+    for (const [id, t] of Object.entries(c.shipTypes))
+      for (const g of t.cargo ?? []) if (!c.goods[g]) fail(`ship type ${id} carries unknown good ${g}`);
+  }
   return c;
 }
 

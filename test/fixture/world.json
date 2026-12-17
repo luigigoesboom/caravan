@@ -142,7 +142,8 @@
   },
   "makeRate": 0.6,
   "needRate": 0.35,
-  "targetStock": 50
+  "targetStock": 50,
+  "startShip": "cart"
  },
  "towns": {
   "varn": {
@@ -241,6 +242,29 @@
     "salt",
     "tools"
    ]
+  }
+ },
+ "shipTypes": {
+  "cart": {
+   "name": "Cart",
+   "price": 250,
+   "capacity": 10,
+   "speed": 1,
+   "fuelPerKm": 0,
+   "unit": "crates",
+   "look": "feeder"
+  },
+  "tanker": {
+   "name": "Tanker",
+   "price": 300,
+   "capacity": 20,
+   "speed": 2,
+   "fuelPerKm": 0.5,
+   "cargo": [
+    "wine"
+   ],
+   "unit": "tanks",
+   "look": "tanker"
   }
  }
 }

@@ -76,7 +76,7 @@ test("v3 migration updates market rules without restocking or resetting companie
   Object.assign(market,{stock:13.5,eq:13.2,rate:.6});
   w.version=3;
   const saved=migrate(w,minute);
-  assert.equal(saved.version,4);
+  assert.equal(saved.version,5);
   assert.deepEqual(saved.towns.sallow.market.spice,expected);
   assert.deepEqual(saved.companies.local,company);
 });
@@ -211,4 +211,28 @@ test("ships and the company can be renamed; names are cleaned and checked", () =
   run({type:"send",cartId:1,roads:["varn-oskel"]});
   run({type:"rename",cartId:1,name:"Sea Witch II"} as Action);
   assert.equal(c.carts[0].name,"Sea Witch II");
+});
+
+test("ship types limit cargo, burn fuel by distance and sail at their own speed", () => {
+  const {w,c,run} = setup();
+  c.coins = 5000;
+  run({type:"buyCart",cartId:1,shipType:"tanker"} as Action);
+  const tanker = c.carts[1];
+  assert.equal(tanker.type,"tanker");
+  assert.equal(tanker.capacity,20);
+  assert.equal(c.coins,5000-300);
+  assert.throws(()=>run({type:"buyCart",cartId:1,shipType:"yacht"} as Action),/No such ship type/);
+  // A tanker only loads wine.
+  assert.throws(()=>run({type:"buy",cartId:2,good:"salt",qty:1}),/can't carry salt/);
+  assert.equal(marketOffers(w,c)[2].goods.salt[0].buy.qty,0);
+  // Fuel: 40 km at 0.5 a km = 20, on top of any toll; the cart burns nothing.
+  const before = c.coins;
+  run({type:"send",cartId:2,roads:["varn-oskel"]});
+  assert.equal(c.coins,before-20);
+  assert.equal(c.accounts!.total.fuel,20);
+  // Twice as fast as a cart on the same lane.
+  const sailing = tanker.trip!.arriveAt - tanker.trip!.departAt;
+  run({type:"send",cartId:1,roads:["varn-oskel"]});
+  assert.equal(c.carts[0].trip!.arriveAt - c.carts[0].trip!.departAt, sailing*2);
+  assert.equal(c.coins,before-20);
 });

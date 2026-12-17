@@ -54,7 +54,7 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       el("strong",{},C.towns[d.home].name+" ⇄ "+C.towns[away].name),
       el("p",{},rule(d.out)),el("p",{},rule(d.back)),
       place, el("p",{},`Aboard · ${cargo||"empty"}`),
-      hint(`${d.legs} sailings · Crew and fuel ${usd(st.wages[d.road] ?? 0)} per sailing, plus tolls.`),
+      hint(`${d.legs} sailings · Crew ${usd(st.wages[d.road] ?? 0)} per sailing, plus fuel and tolls.`),
       d.paused ? el("p",{className:"wanted"},d.paused) : "",
       el("div",{className:"row"},
         d.paused ? button("Retry now",()=>act({type:"resume",cartId:cart.id})) : "",
@@ -78,10 +78,11 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     const hire = el("button",{type:"submit",className:"primary"},"Start liner service");
     let out, back, state = st;
     function fields(from,to,optional) {
-      const options = Object.keys(C.goods).map(g=>[g,C.goods[g].name]);
+      const carries = C.shipTypes?.[cart.type ?? C.startShip]?.cargo;
+      const options = Object.keys(C.goods).filter(g=>!carries || carries.includes(g)).map(g=>[g,C.goods[g].name]);
       if (optional) options.unshift(["","Empty"]);
       const good = select(options);
-      good.value = C.towns[from].makes[0];
+      good.value = C.towns[from].makes.find(g=>!carries || carries.includes(g)) ?? options[0]?.[0] ?? "";
       const input = max=>el("input",{type:"number",min:1,max,required:true});
       const qty=input(Math.min(1000,cart.capacity)), buy=input(9999999), sell=input(9999999);
       qty.value = Math.min(5,cart.capacity);
@@ -105,9 +106,10 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     function update(latest) {
       state=latest;
       const wage=state.wages[road.value], toll=C.roads[road.value].toll ?? 0;
-      details.textContent=routeSummary(here,[road.value])+" · crew and fuel "+usd(wage ?? 0)+" each way";
+      details.textContent=routeSummary(here,[road.value],cart)+" · crew "+usd(wage ?? 0)+" each way";
       const edge = r=>r?(r.minSell-r.maxBuy)*r.qty:0;
-      const net=edge(out())+edge(back())-2*(wage+toll);
+      const fuel=Math.round((C.roads[road.value].km ?? 0)*(C.shipTypes?.[cart.type ?? C.startShip]?.fuelPerKm ?? 0));
+      const net=edge(out())+edge(back())-2*(wage+toll+fuel);
       estimate.className=net<=0?"wanted":"made";
       estimate.textContent="At your limits · "+signed(net)+" per round voyage";
     }
@@ -169,15 +171,15 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       driver,
       title("Daily profit · 7 days"),chart,
       title("Today’s accounts"),
-      ...[["Sales","sales"],["Cost of cargo sold","cost"],["Contract bonuses","bonuses"],["Canal tolls","tolls"],
-        ["Crew and fuel","wages"],["Terminal leases","rent"],["Cargo lost at sea","losses"]].map(([label,key])=>row(label,usd(today[key]??0))),
+      ...[["Sales","sales"],["Cost of cargo sold","cost"],["Contract bonuses","bonuses"],["Canal tolls","tolls"],["Fuel","fuel"],
+        ["Crew","wages"],["Terminal leases","rent"],["Cargo lost at sea","losses"]].map(([label,key])=>row(label,usd(today[key]??0))),
       hint(`Invested today · Cargo ${usd(today.purchases??0)} · Fleet ${usd(today.equipment??0)}. Cargo counts as a cost only when sold or lost.`),
       assets.unknown || t?.unpriced ? hint(`${assets.unknown} containers with unknown cost excluded from value. Sales without costs (${usd(t?.unpriced??0)}) excluded from profit.`) : "",
       title("Ship earnings · all time"),
       ...st.company.carts.map(k=>row(k.name+" · "+(a?.carts[k.id]?.trips??0)+" voyages",amount(a?.carts[k.id]?.profit??0))),
       goods.length?title("Top goods · margin"):"",...goods,
       routes.length?title("Top routes · margin"):"",...routes,
-      hint("Margins exclude tolls, crew, fuel, leases and bonuses. Company totals start with the first recorded activity."));
+      hint("Margins exclude fuel, tolls, crew, leases and bonuses. Company totals start with the first recorded activity."));
   }
   return {dashboard,status};
 }

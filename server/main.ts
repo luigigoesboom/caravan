@@ -92,7 +92,7 @@ function state(now: number) {
     wages: Object.fromEntries([...new Set(c.carts.flatMap(k => [...(k.town ? roadsFrom(k.town) : []), ...(k.driver ? [k.driver.road] : [])]))]
       .map(r => [r, driverWage(world, r, now, SPEED)])),
     now, speed: SPEED, season: season(world, now, SPEED), here,
-    company: { ...c, carts: c.carts.map(k => ({ ...k, name: shipName(k) })) },
+    company: { ...c, carts: c.carts.map(k => ({ ...k, name: shipName(k), type: k.type ?? content.economy.startShip })) },
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
     // Canal crises are world news: everyone sees them, and route times include them.
     crises: world.events.filter(e => e.route && e.until > now).map(e => ({ route: e.route, slow: e.slow, until: e.until, text: e.text })),
@@ -104,6 +104,7 @@ const publicContent = {
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
   orders: content.orders, start: content.economy.startTown,
+  shipTypes: content.shipTypes, startShip: content.economy.startShip,
   map: content.map, goods: content.goods, seasons: content.seasons,
   // Each port with its normal stock level, so the browser can show shortages and surpluses.
   towns: Object.fromEntries(Object.entries(content.towns).map(([id, t]) => [id, { ...t, target: stockTarget(id) }])),

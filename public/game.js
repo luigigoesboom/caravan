@@ -70,6 +70,17 @@ function roadMinutes(road) {
   return r.minutes * (r.kind === "pass" && winter ? C.seasons.passSlowdownInWinter : 1) * (crisis?.slow ?? 1);
 }
 
+// Ship types: what a ship can carry, how fast it goes, what it burns.
+const typeOf = cart => C.shipTypes?.[cart?.type ?? C.startShip];
+const canCarry = (cart, g) => !typeOf(cart)?.cargo || typeOf(cart).cargo.includes(g);
+const unitWord = cart => typeOf(cart)?.unit ?? "containers";
+const shipSpeed = cart => typeOf(cart)?.speed ?? 1;
+const fuelFor = (cart, road) => Math.round((C.roads[road].km ?? 0) * (typeOf(cart)?.fuelPerKm ?? 0));
+const tollFor = road => C.roads[road].toll ?? 0;
+const costFor = (cart, road) => fuelFor(cart, road) + tollFor(road);
+// Which types carry a good, for "you need a tanker" style hints.
+const carriers = g => Object.values(C.shipTypes ?? {}).filter(t => !t.cargo || t.cargo.includes(g)).map(t => t.name.toLowerCase());
+
 function dangerWord(d) {
   return d === 0 ? "safe" : d < 0.1 ? "some risk" : "dangerous";
 }
@@ -246,7 +257,9 @@ function renderGuild(c, cart) {
   const job = st.offers[cart.id]?.job;
   const left = qty - sold - carts.reduce((n,k) => n + k.sealed, 0);
   let next = "";
-  if (cart.town && job?.qty) {
+  if (C.shipTypes && !canCarry(cart, good) && !cart.sealed) {
+    next = el("div", { className: "wanted" }, `${cart.name} can't carry ${good}: this contract needs a ${carriers(good).join(" or a ")}. Buy one in the shipyard.`);
+  } else if (cart.town && job?.qty) {
     const verb = job.type === "buy" ? "Buy" : "Sell";
     next = button(`${verb} ${job.qty} ${good} for ${usd(job.total)}`,
       () => trade(cart, good, job.type, job), { className: "next" });
@@ -352,10 +365,10 @@ function renderLedger(cart) {
   for (const deal of st.offers[cart.id].deals) {
     const roads = bestRoute(from, deal.to, roadMinutes);
     if (!roads) continue;
-    const fee = roads.reduce((n,r) => n + (C.roads[r].toll ?? 0), 0);
+    const fee = roads.reduce((n,r) => n + costFor(cart, r), 0);
     const gain = deal.cost === null ? null : deal.gross - deal.cost - fee;
     if (!deal.held && gain <= 0) continue;
-    const minutes = roads.reduce((n,r) => n + roadMinutes(r), 0);
+    const minutes = roads.reduce((n,r) => n + roadMinutes(r), 0) / shipSpeed(cart);
     const risk = 1 - roads.reduce((p,r) => p * (1-C.roads[r].danger), 1);
     deals.push({ ...deal, roads, fee, gain, minutes, risk });
   }
@@ -367,7 +380,7 @@ function renderLedger(cart) {
     el("div",{className:"batch"},"Rank by",
       ...[["rate","$ per minute"],["gain","Voyage profit"]].map(([key,label]) =>
         button(label,()=>{ ledgerSort=key; render(); },{className:ledgerSort===key?"selected":""}))),
-    el("div", { className:"muted" }, "Fastest routes · estimates include canal tolls and your cargo’s effect on prices. Older quotes assume markets gradually recover. Risk excludes events."),
+    el("div", { className:"muted" }, "Fastest routes · estimates include fuel, canal tolls and your cargo’s effect on prices. Older quotes assume markets gradually recover. Risk excludes events."),
     ...deals.map(({good,to,held,qty,cost,gross,roads,fee,gain,minutes,risk}) => {
       const live = st.here[to];
       const rivals = st.traders.filter(t=>t.trip?.to===to).length;
@@ -376,7 +389,7 @@ function renderLedger(cart) {
         el("div", { className:"spread" },
           el("strong", {}, qty+" ", goodLink(good), " → ", button(townName(to), () => openTownPanel(to), {className:"link town-link"})),
           el("strong", {className:gain>0?"made":"muted"}, gain===null?"Cost unknown":`${gain>0?"+":""}${usd(gain)} est.`)),
-        el("div", {}, `${held?"Aboard":"Buy"} ${cost === null || cost === undefined ? "?" : usd(cost)} · Sell ~${usd(gross)} · Toll ${usd(fee)}`),
+        el("div", {}, `${held?"Aboard":"Buy"} ${cost === null || cost === undefined ? "?" : usd(cost)} · Sell ~${usd(gross)} · Fuel and tolls ${usd(fee)}`),
         el("div", {className:"muted"}, gain===null?"":`${usd(gain/minutes)}/min · `,
           `${clock(minutes*60000/st.speed)} · ${Math.round(risk*100)}% risk · `, heardSpan(live ?? st.company.known[to],!!live)),
         rivals ? el("div",{className:"wanted"},`${rivals} rival ${rivals===1?"ship":"ships"} heading there`) : "",
@@ -512,7 +525,7 @@ function renderCart(cart) {
       const unit = st.here[cart.town][type][g];
       const text = qty ? `${qty} · ${usdShort(total)}` : `— ${usdShort(unit)}`;
       const title = qty ? `${type} ${qty} ${g} for ${usd(total)}` :
-        type === "sell" ? "None aboard" : load(cart) >= cart.capacity ? "Hold full" :
+        type === "sell" ? "None aboard" : !canCarry(cart, g) ? `A ${typeOf(cart).name.toLowerCase()} can't carry ${g}` : load(cart) >= cart.capacity ? "Hold full" :
         st.company.coins < unit ? "Not enough cash" : "Out of stock";
       return el("td", {}, button(text, () => trade(cart,g,type,offer),
         { disabled: !qty, title, className: type, ariaLabel: title }));
@@ -523,7 +536,8 @@ function renderCart(cart) {
   });
 
   panel.replaceChildren(
-    el("h2", {}, `${cart.name} in ${town.name} · ${load(cart)}/${cart.capacity} containers `, renameButton(cart)),
+    el("h2", {}, `${cart.name} in ${town.name} · ${load(cart)}/${cart.capacity} ${unitWord(cart)} `, renameButton(cart)),
+    typeOf(cart) ? el("p", { className: "muted ship-type" }, `${typeOf(cart).name} · carries ${typeOf(cart).cargo?.join(", ") ?? "anything"}`) : "",
     el("p", { className: "legend" }, el("span", { className: "made", textContent: "made here" }), " · ", el("span", { className: "wanted", textContent: "wanted here" })),
     el("div", { className: "batch" }, "Quantity",
       ...["1","5","Max"].map((n,i) => button(n, () => { batch = i; renderCart(cart); },
@@ -531,10 +545,10 @@ function renderCart(cart) {
     el("table", { className: "market" },
       el("tr", {}, ...["good", "held", "buy", "sell"].map(h => el("th", { textContent: h }))),
       ...rows),
-    el("p", { className: "muted hint" }, "Containers · total price. Grey prices are per container. ↑ Shortage · ↓ Surplus. Click a good to compare ports, or a port on the map to sail there."),
+    el("p", { className: "muted hint" }, "Quantity · total price. Grey prices are per unit. ↑ Shortage · ↓ Surplus. Click a good to compare ports, or a port on the map to sail there."),
     el("div", { className: "row" },
-      button(`Buy a ship · ${usd(C.prices.cart)}`, () => act({ type: "buyCart", cartId: id }), { disabled: st.company.coins < C.prices.cart }),
-      button(`Refit +10 containers · ${usd(C.prices.upgrade)}`, () => act({ type: "upgrade", cartId: id }), { disabled: st.company.coins < C.prices.upgrade })),
+      button(`Refit +10 ${unitWord(cart)} · ${usd(C.prices.upgrade)}`, () => act({ type: "upgrade", cartId: id }), { disabled: st.company.coins < C.prices.upgrade })),
+    shipyard(cart),
   );
 }
 
@@ -548,6 +562,18 @@ function renderCrises() {
     el("strong", {}, "⚠ "), k.text, " ",
     el("span", { className: "muted" }, "Clears in ", el("span", { className: "eta", dataset: { arrive: k.until } })))));
   updateClocks();   // fill the countdown now, not on the next clock tick
+}
+
+// The shipyard: every ship type with what it costs, carries and burns.
+function shipyard(cart) {
+  if (!C.shipTypes) return button(`Buy a ship · ${usd(C.prices.cart)}`, () => act({ type: "buyCart", cartId: cart.id }), { disabled: st.company.coins < C.prices.cart });
+  return el("details", { className: "shipyard" }, el("summary", {}, "Shipyard"),
+    ...Object.entries(C.shipTypes).map(([id, t]) => el("div", { className: "yard-row" },
+      el("div", {}, el("strong", {}, t.name), el("span", { className: "muted" },
+        ` · ${t.capacity} ${t.unit} · speed ${t.speed}x · fuel $${t.fuelPerKm.toFixed(t.fuelPerKm % 1 ? 2 : 0)}/km`),
+        el("div", { className: "muted" }, `Carries ${t.cargo?.join(", ") ?? "anything"}`)),
+      button(`Buy · ${usdShort(t.price)}`, () => act({ type: "buyCart", cartId: cart.id, shipType: id }),
+        { disabled: st.company.coins < t.price, title: `Buy a ${t.name.toLowerCase()} for ${usd(t.price)}` }))));
 }
 
 // Rename a ship (or, with no cart, the company) with an inline text box.
@@ -649,16 +675,18 @@ function bestRoute(from, to, cost) {
   return [lanes.reduce((x, y) => (cost(y) < cost(x) ? y : x))];
 }
 
-function routeSummary(from, roads) {
+function routeSummary(from, roads, cart) {
   let at = from;
   const stops = roads.map(r => (at = otherEnd(r, at)));
-  const minutes = roads.reduce((s, r) => s + roadMinutes(r), 0);
-  const tolls = roads.reduce((s, r) => s + (C.roads[r].toll ?? 0), 0);
+  const minutes = roads.reduce((s, r) => s + roadMinutes(r), 0) / shipSpeed(cart);
+  const tolls = roads.reduce((s, r) => s + tollFor(r), 0);
+  const fuel = cart ? roads.reduce((s, r) => s + fuelFor(cart, r), 0) : 0;
   const danger = Math.max(...roads.map(r => C.roads[r].danger));
   const snow = C.seasons.names[st.season] === "winter" && roads.some(r => C.roads[r].kind === "pass");
   const way = roads.length === 1 ? `by ${C.roads[roads[0]].name}` : `via ${stops.slice(0, -1).map(townName).join(", ")}`;
   const bits = [way, clock((minutes * 60000) / st.speed), dangerWord(danger)];
-  if (tolls) bits.push(`toll ${usd(tolls)}`);
+  if (fuel) bits.push(`fuel ${usdShort(fuel)}`);
+  if (tolls) bits.push(`toll ${usdShort(tolls)}`);
   if (snow) bits.push("snow");
   if (roads.some(r => st.crises?.some(k => k.route === C.roads[r].name))) bits.push("⚠ canal queue");
   return bits.join(" · ");
@@ -672,11 +700,13 @@ function travelOptions(cart, id) {
   if (!fastest) return [el("p", { className: "muted", textContent: "No sea route leads there." })];
   // Safest: avoid danger first, time breaks ties.
   const safest = bestRoute(cart.town, id, r => roadMinutes(r) + C.roads[r].danger * 10000);
+  const cheapest = bestRoute(cart.town, id, r => costFor(cart, r) + roadMinutes(r) * 0.01);
   const options = [["Fastest", fastest]];
   if (safest.join() !== fastest.join()) options.push(["Safest", safest]);
+  if (cheapest && cheapest.join() !== fastest.join() && cheapest.join() !== safest.join()) options.push(["Cheapest", cheapest]);
   else options[0][0] = "Go";
   return [el("div", { className: "roads" }, ...options.map(([name, roads]) =>
-    button(`${name} · ${routeSummary(cart.town, roads)}`, () => act({ type: "send", cartId: cart.id, roads }), { className: "road" })))];
+    button(`${name} · ${routeSummary(cart.town, roads, cart)}`, () => act({ type: "send", cartId: cart.id, roads }), { className: "road" })))];
 }
 
 function heardSpan(s, live) {
@@ -788,7 +818,71 @@ function shipPosition(ship, t) {
   let i = 1;
   while (i < cum.length - 1 && cum[i] < d) i++;
   const k = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
-  return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+  const heading = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]);
+  return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k, heading];
+}
+
+// Ships keep facing where they last sailed while they wait in port.
+const lastHeading = new Map();
+const RIVAL_LOOKS = ["feeder", "bulk", "tanker", "boxship", "bulk", "feeder"];
+
+// A ship seen from above, bow pointing along +x before rotating:
+// hull, a white bridge at the stern, and deck detail by type.
+const LOOKS = {
+  feeder:  { length: 17, beam: 6 },
+  boxship: { length: 24, beam: 8 },
+  tanker:  { length: 22, beam: 7 },
+  bulk:    { length: 21, beam: 7 },
+};
+const BOX_COLORS = ["#e05a4a", "#f2c46d", "#60c0e0", "#6fd3b0", "#c060a0"];
+function drawShip(x, y, angle, look, hull, deck, moving) {
+  const { length: L, beam: B } = LOOKS[look] ?? LOOKS.feeder;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(1.4, 1.4);   // a touch bigger than life on the map, so the deck detail reads
+  if (moving) {   // a short wake trailing from the stern
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-L / 2 - 1, -B / 4); ctx.lineTo(-L / 2 - 9, -B / 2 - 2);
+    ctx.moveTo(-L / 2 - 1, B / 4); ctx.lineTo(-L / 2 - 9, B / 2 + 2); ctx.stroke();
+  }
+  // Hull: square stern, pointed bow.
+  ctx.beginPath();
+  ctx.moveTo(L / 2, 0);
+  ctx.lineTo(L / 2 - B * 0.8, -B / 2);
+  ctx.lineTo(-L / 2, -B / 2);
+  ctx.lineTo(-L / 2, B / 2);
+  ctx.lineTo(L / 2 - B * 0.8, B / 2);
+  ctx.closePath();
+  ctx.fillStyle = hull;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#07111d";
+  ctx.stroke();
+  // Deck detail.
+  const deckStart = -L / 2 + 5, deckEnd = L / 2 - B * 0.8;
+  if (look === "boxship" || look === "feeder") {
+    const rows = look === "boxship" ? 2 : 1, cols = Math.floor((deckEnd - deckStart) / 3.2);
+    for (let c = 0; c < cols; c++)
+      for (let r = 0; r < rows; r++) {
+        ctx.fillStyle = deck ?? BOX_COLORS[(c * 3 + r) % BOX_COLORS.length];
+        const h = (B - 2) / rows;
+        ctx.fillRect(deckStart + c * 3.2, -B / 2 + 1 + r * h, 2.6, h - 0.6);
+      }
+  } else if (look === "tanker") {
+    ctx.strokeStyle = deck ?? "#f3f6fa"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(deckStart, 0); ctx.lineTo(deckEnd, 0); ctx.stroke();
+    ctx.fillStyle = deck ?? "#c9d2dc";
+    for (let px = deckStart + 2; px < deckEnd - 1; px += 4.5) { ctx.beginPath(); ctx.arc(px, 0, 1.6, 0, 7); ctx.fill(); }
+  } else if (look === "bulk") {
+    ctx.fillStyle = deck ?? "#8a6a4a";
+    for (let px = deckStart; px < deckEnd - 2; px += 4) ctx.fillRect(px, -B / 2 + 1.5, 3, B - 3);
+  }
+  // Bridge at the stern.
+  ctx.fillStyle = "#f3f6fa";
+  ctx.fillRect(-L / 2 + 1, -B / 2 + 1, 3, B - 2);
+  ctx.restore();
 }
 
 const mapWidth = () => innerWidth > 900 ? innerWidth - 404 : innerWidth;
@@ -939,21 +1033,29 @@ function draw() {
       if (!pos) continue;   // its lane shape is still loading
       const top = GOODS.filter(g => cart.cargo[g]).sort((a, b) => cart.cargo[b] - cart.cargo[a])[0];
       const tint = cart.id === selected ? SELECTED_COLOR : top ? C.goods[top].color : EMPTY_COLOR;
+      const heading = pos[2] ?? lastHeading.get(`c${cart.id}`) ?? 0;
+      if (pos[2] !== undefined) lastHeading.set(`c${cart.id}`, pos[2]);
       for (const [x, y] of screenPoints(pos)) {
-        drawTile(ctx, "boat", Math.round(x + dx - SHIP / 2), Math.round(y + dy - SHIP / 2), SHIP, tint);
+        if (cart.id === selected) {   // a soft halo marks the selected ship
+          ctx.fillStyle = "rgba(242, 196, 109, 0.28)";
+          ctx.beginPath(); ctx.arc(x + dx, y + dy, 19, 0, 7); ctx.fill();
+        }
+        drawShip(x + dx, y + dy, heading, typeOf(cart)?.look ?? "feeder", tint, top ? C.goods[top].color : null, !cart.town);
         cartSpots.push({ id: cart.id, x: x + dx, y: y + dy });
       }
     }
     for (const trader of st.traders) {
       const pos = place(trader), [dx, dy] = ringOffset(trader);
       if (!pos) continue;   // its lane shape is still loading
+      const heading = pos[2] ?? lastHeading.get(`t${trader.id}`) ?? Math.PI;
+      if (pos[2] !== undefined) lastHeading.set(`t${trader.id}`, pos[2]);
       for (const [x, y] of screenPoints(pos)) {
         if (trader.id === openTrader) {
           ctx.strokeStyle = SELECTED_COLOR;
           ctx.lineWidth = 2;
-          ctx.strokeRect(Math.round(x + dx - SHIP / 2) - 2, Math.round(y + dy - SHIP / 2) - 2, SHIP + 4, SHIP + 4);
+          ctx.beginPath(); ctx.arc(x + dx, y + dy, 19, 0, 7); ctx.stroke();
         }
-        drawTile(ctx, "boat", Math.round(x + dx - SHIP / 2), Math.round(y + dy - SHIP / 2), SHIP, TRADER_COLOR);
+        drawShip(x + dx, y + dy, heading, RIVAL_LOOKS[trader.id % RIVAL_LOOKS.length], TRADER_COLOR, "#8f86b0", !trader.town);
         traderSpots.push({ id: trader.id, x: x + dx, y: y + dy });
       }
     }

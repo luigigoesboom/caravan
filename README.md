@@ -129,6 +129,25 @@ SQLite save alone:
 CARAVAN_CONTENT=test/fixture node --test test/*.test.ts
 ```
 
+## Ships and fuel
+
+Four ship types, bought in the shipyard (bottom of the Cargo tab):
+
+| Type | Price | Capacity | Speed | Fuel | Carries |
+|---|---|---|---|---|---|
+| Feeder | $250,000 | 10 containers | 1x | $2/km | textiles, electronics, coffee, spice, wine, cars, steel |
+| Bulk carrier | $400,000 | 30 holds | 0.8x | $3/km | grain, coal, ore, timber, steel |
+| Tanker | $450,000 | 25 tanks | 0.85x | $3.50/km | oil |
+| Container ship | $900,000 | 40 containers | 1.2x | $5/km | the feeder's goods |
+
+You start with a feeder; the oil, ore and coal contracts need a tanker or a bulk
+carrier. Fuel is paid at departure by distance and shows on every route button. When
+fuel and tolls make a different way round cheaper, the port panel offers a
+**Cheapest** route next to Fastest and Safest: a feeder saves money going round the
+Cape instead of paying the Suez toll, a big container ship does not. Types live in
+`shipTypes` in `content/world.json`. Ships are drawn as hulls by type (containers,
+tank deck, bulk hatches), turned to their heading, with a wake while sailing.
+
 ## Canal crises
 
 Now and then a ship grounds in the Suez Canal or drought limits the Panama Canal
@@ -154,9 +173,12 @@ in `content/ports.json`. Tiers are estimates from published port throughput rank
 bigger ports stock more and move more goods, so one load moves their prices less.
 
 What each port makes and wants comes from real 2022 trade figures (UN Comtrade):
-each country's exports and imports of the twelve goods, split over its ports by size,
-become a signal per good from -1 (big importer) to +1 (big exporter) that sets the
-port's price level and production. Ports share their country's profile. Six countries
+each country's exports and imports of the twelve goods, split over its ports, become a
+signal per good from -1 (big importer) to +1 (big exporter) that sets the port's price
+level and production. The split is port by port: ports in `content/ports.json` list
+the goods they are known for (Houston oil and grain, Port Hedland ore, Norfolk coal),
+and a port takes a far bigger share of its country's trade in its focus goods. With no
+focus in a country for a good, port size decides. Six countries
 that did not report for 2022 (Russia, Algeria, Bangladesh, Venezuela, Libya, Sudan)
 use rough estimates, marked as such in `content/ports.json`.
 
