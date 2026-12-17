@@ -1,4 +1,12 @@
-const signed = n => (n>0?"+":"")+n+"c";
+// Dollars: full amounts ("$71,570") and a short form for tight buttons ("$71.6k").
+export const usd = n => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+export const usdShort = n => {
+  const a = Math.abs(n), sign = n < 0 ? "-" : "";
+  if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(a >= 1e7 ? 0 : 1)}M`;
+  if (a >= 1e4) return `${sign}$${(a / 1e3).toFixed(a >= 1e5 ? 0 : 1)}k`;
+  return usd(n);
+};
+const signed = n => (n > 0 ? "+" : "") + usd(n);
 const day = t => new Date(t).toISOString().slice(0,10);
 let returnNote = "";
 let firstVisit = true;
@@ -15,7 +23,7 @@ export function checkReturn(st) {
     if ((firstVisit || returning) && prev?.epoch===st.epoch && st.now-prev.at>=60000) {
       const paused = st.company.carts.filter(k=>k.driver?.paused).length;
       const count = trips-prev.trips;
-      returnNote = `While away · ${count} arrival${count===1?"":"s"} · ${signed(profit-prev.profit)} profit` +
+      returnNote = `While you were away · ${count} ship${count===1?"":"s"} docked · ${signed(profit-prev.profit)} profit` +
         (paused ? ` · ${paused} paused` : "");
       const note = document.getElementById("away");
       note.textContent = returnNote;
@@ -38,20 +46,20 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     const d = cart.driver;
     const cargo = Object.entries(cart.cargo).filter(([,n])=>n).map(([g,n])=>n+" "+g).join(", ");
     const away = otherEnd(d.road,d.home);
-    const rule = r=>r?`${r.qty} ${r.good} · buy ≤${r.maxBuy}c · sell ≥${r.minSell}c`:"Empty return";
+    const rule = r=>r?`${r.qty} ${r.good} · buy ≤${usd(r.maxBuy)} · sell ≥${usd(r.minSell)}`:"Return empty";
     const place = cart.trip ? el("p",{},`To ${C.towns[cart.trip.to].name} in `,
       el("span",{className:"eta",dataset:{arrive:cart.trip.arriveAt}})) : C.towns[cart.town].name;
     panel.replaceChildren(el("div",{className:"driver"},
-      title(`Cart ${cart.id} · ${d.paused?"Paused":"Driver on duty"}`),
+      title(`${cart.name} · ${d.paused?"Service paused":"Liner service running"}`),
       el("strong",{},C.towns[d.home].name+" ⇄ "+C.towns[away].name),
       el("p",{},rule(d.out)),el("p",{},rule(d.back)),
       place, el("p",{},`Aboard · ${cargo||"empty"}`),
-      hint(`${d.legs} departures · Current wage ${st.wages[d.road]}c per leg plus tolls.`),
+      hint(`${d.legs} sailings · Crew and fuel ${usd(st.wages[d.road] ?? 0)} per sailing, plus tolls.`),
       d.paused ? el("p",{className:"wanted"},d.paused) : "",
       el("div",{className:"row"},
         d.paused ? button("Retry now",()=>act({type:"resume",cartId:cart.id})) : "",
-        button("Release driver",()=>act({type:"release",cartId:cart.id}))),
-      hint("Releasing stops further orders. A trip already underway finishes with its cargo.")));
+        button("End service",()=>act({type:"release",cartId:cart.id}))),
+      hint("Ending the service stops new sailings. A voyage already under way finishes with its cargo.")));
   }
 
   function setup(st,C,cart) {
@@ -65,9 +73,9 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     const select = options=>el("select",{},...options.map(([value,text])=>el("option",{value},text)));
     const road = select(Object.keys(C.roads).filter(id=>roadEnds(id).includes(here))
       .map(id=>[id,name(otherEnd(id,here))+" · "+C.roads[id].name]));
-    road.ariaLabel="Road";
+    road.ariaLabel="Route";
     const details = el("p",{}), estimate = el("p",{}), rules = el("div",{});
-    const hire = el("button",{type:"submit",className:"primary"},"Hire and start");
+    const hire = el("button",{type:"submit",className:"primary"},"Start liner service");
     let out, back, state = st;
     function fields(from,to,optional) {
       const options = Object.keys(C.goods).map(g=>[g,C.goods[g].name]);
@@ -75,19 +83,20 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       const good = select(options);
       good.value = C.towns[from].makes[0];
       const input = max=>el("input",{type:"number",min:1,max,required:true});
-      const qty=input(Math.min(1000,cart.capacity)), buy=input(9999), sell=input(9999);
+      const qty=input(Math.min(1000,cart.capacity)), buy=input(9999999), sell=input(9999999);
       qty.value = Math.min(5,cart.capacity);
       const label = (text,node)=>el("label",{},text,node);
       rules.append(title(name(from)+" → "+name(to)),el("div",{className:"rules"},
-        label("Cargo",good),label("Units",qty),label("Buy ≤",buy),label("Sell ≥",sell)));
+        label("Cargo",good),label("Containers",qty),label("Buy ≤ $",buy),label("Sell ≥ $",sell)));
       function defaults() {
         for (const field of [qty,buy,sell]) field.disabled=!good.value;
         if (!good.value) return;
         const known = id=>state.here[id] ?? state.company.known[id];
         const g=good.value;
         const cost=known(from)?.buy[g] ?? C.goods[g].price;
-        buy.value = cost+1;
-        sell.value = Math.max(cost+2,(known(to)?.sell[g] ?? cost+3)-1);
+        // Start with a little room either side of the last known prices.
+        buy.value = Math.round(cost*1.05);
+        sell.value = Math.max(Math.round(cost*1.1),Math.round((known(to)?.sell[g] ?? cost*1.2)*0.97));
       }
       good.onchange=()=>{defaults();update(state);};
       defaults();
@@ -96,11 +105,11 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     function update(latest) {
       state=latest;
       const wage=state.wages[road.value], toll=C.roads[road.value].toll ?? 0;
-      details.textContent=routeSummary(here,[road.value])+" · wage "+wage+"c each way";
+      details.textContent=routeSummary(here,[road.value])+" · crew and fuel "+usd(wage ?? 0)+" each way";
       const edge = r=>r?(r.minSell-r.maxBuy)*r.qty:0;
       const net=edge(out())+edge(back())-2*(wage+toll);
       estimate.className=net<=0?"wanted":"made";
-      estimate.textContent="At your limits · "+signed(net)+" per completed round trip";
+      estimate.textContent="At your limits · "+signed(net)+" per round voyage";
     }
     function rebuild() {
       const there=otherEnd(road.value,here);
@@ -110,9 +119,9 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       update(state);
     }
     road.onchange=rebuild;
-    const form=el("form",{className:"driver"},title("Repeat route · Cart "+cart.id),road,details,rules,estimate,
-      hint("Limits apply to every unit. A failed limit, insufficient funds or lost cargo pause the driver. Empty returns still cost wages and tolls."),
-      hint("Runs while away, even if your limits allow a loss. The estimate assumes no losses or wage changes and excludes bonuses."),
+    const form=el("form",{className:"driver"},title("Liner service · "+cart.name),road,details,rules,estimate,
+      hint("The ship sails this route back and forth on its own. Limits apply to every container; a failed limit, too little cash or lost cargo pauses the service. Empty legs still cost crew, fuel and tolls."),
+      hint("Keeps running while you are away, even if your limits allow a loss. The estimate assumes no losses or cost changes and excludes contract bonuses."),
       hire,el("div",{className:"row"},button("Cancel",()=>{editor=null;switchView("company");},{type:"button"})));
     form.oninput=()=>update(state);
     form.onsubmit=e=>{
@@ -143,8 +152,8 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     if (cart.driver) status(st,C,cart,driver);
     else {
       const ready=cart.town && !Object.values(cart.cargo).some(Boolean);
-      driver.append(button("Set up driver · Cart "+cart.id,()=>setup(st,C,cart),{className:"primary",disabled:!ready}));
-      if (!ready) driver.append(hint("Start with an empty cart parked in town."));
+      driver.append(button("Start a liner service · "+cart.name,()=>setup(st,C,cart),{className:"primary",disabled:!ready}));
+      if (!ready) driver.append(hint("Start with an empty ship in port."));
     }
     const best = (values,format)=>Object.entries(values??{}).sort((a,b)=>b[1]-a[1]).slice(0,3)
       .map(([k,n])=>row(format(k),amount(n)));
@@ -153,22 +162,22 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     const assets=st.assets;
     book.replaceChildren(el("h2",{},"Company"),
       returnNote?hint(returnNote):"",
-      row("Company value",el("strong",{className:"money"},assets.value+"c")),
-      hint(`Cash ${st.company.coins}c · Goods at cost ${assets.stock}c · Fleet ${assets.equipment}c`),
+      row("Company value",el("strong",{className:"money"},usd(assets.value))),
+      hint(`Cash ${usd(st.company.coins)} · Cargo at cost ${usd(assets.stock)} · Fleet ${usd(assets.equipment)}`),
       row("Today · UTC",amount(today.profit??0)),
       row("Profit since tracking began",amount(t?.profit??0)),
       driver,
       title("Daily profit · 7 days"),chart,
       title("Today’s accounts"),
-      ...[["Sales","sales"],["Cost of goods sold","cost"],["Guild bonuses","bonuses"],["Tolls","tolls"],
-        ["Driver wages","wages"],["Storage rent","rent"],["Goods lost","losses"]].map(([label,key])=>row(label,(today[key]??0)+"c")),
-      hint(`Invested today · Stock ${today.purchases??0}c · Fleet ${today.equipment??0}c. Purchases count as costs only when sold or lost.`),
-      assets.unknown || t?.unpriced ? hint(`${assets.unknown} units with unknown cost excluded from value. Sales without costs (${t?.unpriced??0}c) excluded from profit.`) : "",
-      title("Cart earnings · all time"),
-      ...st.company.carts.map(k=>row("Cart "+k.id+" · "+(a?.carts[k.id]?.trips??0)+" arrivals",amount(a?.carts[k.id]?.profit??0))),
+      ...[["Sales","sales"],["Cost of cargo sold","cost"],["Contract bonuses","bonuses"],["Canal tolls","tolls"],
+        ["Crew and fuel","wages"],["Terminal leases","rent"],["Cargo lost at sea","losses"]].map(([label,key])=>row(label,usd(today[key]??0))),
+      hint(`Invested today · Cargo ${usd(today.purchases??0)} · Fleet ${usd(today.equipment??0)}. Cargo counts as a cost only when sold or lost.`),
+      assets.unknown || t?.unpriced ? hint(`${assets.unknown} containers with unknown cost excluded from value. Sales without costs (${usd(t?.unpriced??0)}) excluded from profit.`) : "",
+      title("Ship earnings · all time"),
+      ...st.company.carts.map(k=>row(k.name+" · "+(a?.carts[k.id]?.trips??0)+" voyages",amount(a?.carts[k.id]?.profit??0))),
       goods.length?title("Top goods · margin"):"",...goods,
-      routes.length?title("Top journeys · trade margin"):"",...routes,
-      hint("Margins exclude tolls, wages, rent and bonuses. Company totals start with the first recorded activity."));
+      routes.length?title("Top routes · margin"):"",...routes,
+      hint("Margins exclude tolls, crew, fuel, leases and bonuses. Company totals start with the first recorded activity."));
   }
   return {dashboard,status};
 }

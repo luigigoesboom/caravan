@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Caravan</title>
+  <title>Caravan Shipping</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="map"></canvas>
   <nav class="map-tools" aria-label="Map controls">
     <button id="out" aria-label="Zoom out">−</button>
-    <button id="fit">Fit map</button>
+    <button id="fit">Whole world</button>
     <button id="in" aria-label="Zoom in">+</button>
     <button id="style" aria-pressed="true" title="Switch between satellite imagery and the pixel map">Satellite</button>
   </nav>
@@ -23,7 +23,7 @@
 
   <section class="hud left">
     <details class="panel">
-      <summary>Travel journal</summary>
+      <summary>Ship's log</summary>
       <ol id="log"></ol>
     </details>
   </section>
@@ -34,21 +34,24 @@
   </div>
   <section class="hud right">
     <div class="panel header">
-      <b>Caravan</b>
+      <div class="brand">
+        <span class="flag" aria-hidden="true"></span>
+        <b>Caravan Shipping</b>
+      </div>
       <span id="season" class="muted"></span>
-      <span><img src="coin.png" class="icon" alt=""> <strong id="coins">0</strong> coins</span>
+      <span class="cash" title="Cash"><strong id="coins">$0</strong></span>
     </div>
-    <nav id="desk" aria-label="Trading">
-      <button data-view="market">Market</button>
-      <button data-view="ledger">Ledger</button>
+    <nav id="desk" aria-label="Company desk">
+      <button data-view="market">Cargo</button>
+      <button data-view="ledger">Freight</button>
       <button data-view="history">Prices</button>
-      <button data-view="storage">Storage</button>
+      <button data-view="storage">Terminals</button>
       <button data-view="company">Company</button>
     </nav>
     <button id="away" hidden></button>
     <div class="panel" id="guild"></div>
     <div class="panel">
-      <h2>Carts</h2>
+      <h2>Fleet</h2>
       <div id="carts"></div>
     </div>
     <div class="panel" id="cart-panel"></div>

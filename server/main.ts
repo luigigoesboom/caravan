@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { join, normalize, extname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
-  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, roadsFrom, ActionError, CART_PRICE, UPGRADE_PRICE,
+  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, roadsFrom, shipName, ActionError, CART_PRICE, UPGRADE_PRICE,
   type World, type Action, type Sighting,
 } from "./world.ts";
 import { content } from "./content.ts";
@@ -89,7 +89,8 @@ function state(now: number) {
     // Wages only for lanes this player could use now: from ports with a ship, and driver routes.
     wages: Object.fromEntries([...new Set(c.carts.flatMap(k => [...(k.town ? roadsFrom(k.town) : []), ...(k.driver ? [k.driver.road] : [])]))]
       .map(r => [r, driverWage(world, r, now, SPEED)])),
-    now, speed: SPEED, season: season(world, now, SPEED), here, company: c,
+    now, speed: SPEED, season: season(world, now, SPEED), here,
+    company: { ...c, carts: c.carts.map(k => ({ ...k, name: shipName(k) })) },
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
   };
 }

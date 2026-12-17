@@ -2,8 +2,8 @@
   "_comment": "Points are [lat, lon]. Channels are carved into the sea grid because they are narrower than a grid cell (about 28 km); a toll makes ships pay when their lane uses it. Zones raise the chance of losing cargo on lanes that cross them. Landmarks name lanes ('the Suez route'). Rebuild with scripts/build-map.ts after editing.",
 
   "channels": [
-    { "name": "the Suez Canal", "toll": 20, "path": [[31.30, 32.32], [30.85, 32.31], [30.55, 32.27], [30.20, 32.45], [29.92, 32.55], [29.60, 32.65], [29.10, 32.80], [28.50, 33.10], [27.90, 33.60], [27.50, 34.00]] },
-    { "name": "the Panama Canal", "toll": 18, "path": [[9.45, -79.92], [9.27, -79.91], [9.10, -79.68], [8.95, -79.55], [8.80, -79.50]] },
+    { "name": "the Suez Canal", "toll": 20000, "path": [[31.30, 32.32], [30.85, 32.31], [30.55, 32.27], [30.20, 32.45], [29.92, 32.55], [29.60, 32.65], [29.10, 32.80], [28.50, 33.10], [27.90, 33.60], [27.50, 34.00]] },
+    { "name": "the Panama Canal", "toll": 18000, "path": [[9.45, -79.92], [9.27, -79.91], [9.10, -79.68], [8.95, -79.55], [8.80, -79.50]] },
     { "name": "the Bosporus", "path": [[41.30, 29.15], [41.12, 29.06], [41.00, 28.99], [40.93, 28.90]] },
     { "name": "the Dardanelles", "path": [[40.70, 27.25], [40.50, 26.85], [40.35, 26.60], [40.15, 26.35], [39.95, 26.10]] },
     { "name": "the Sound", "path": [[56.20, 12.55], [55.90, 12.70], [55.60, 12.75], [55.30, 12.85]] },

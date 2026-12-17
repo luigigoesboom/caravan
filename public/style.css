@@ -1,5 +1,5 @@
 :root {
-  --bg: #1b1d1f; --panel: #232629; --line: #34383c; --text: #d6d3cc; --muted: #8c8a84;
+  --bg: #0a1624; --panel: #102236; --line: #2a4563; --text: #d6d3cc; --muted: #8c8a84;
   --accent: #d9b45a; --bad: #d76b5a; --good: #8fbf6a;
   color-scheme: dark;
 }
@@ -29,12 +29,12 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-a
 button.link:hover { text-decoration: underline; border: none; }
 button.link.made { color: var(--good); }
 button.link.wanted { color: var(--accent); }
-.panel { background: rgba(35, 38, 41, 0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+.panel { background: rgba(16, 34, 54, 0.94); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
   backdrop-filter: blur(3px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
 summary { cursor: pointer; font-size: 12px; color: var(--muted); text-transform: lowercase; }
 details[open] summary { margin-bottom: 6px; }
 #error:empty { display: none; }
-#error { background: rgba(35, 38, 41, 0.9); padding: 4px 10px; border-radius: 4px; }
+#error { background: rgba(16, 34, 54, 0.94); padding: 4px 10px; border-radius: 4px; }
 .header { display: flex; justify-content: space-between; align-items: baseline; }
 .header strong { color: var(--accent); font-size: 18px; }
 h2 { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); text-transform: lowercase; }
@@ -42,7 +42,7 @@ table { width: 100%; border-collapse: collapse; }
 td, th { padding: 2px 4px; text-align: right; font-weight: 400; }
 td:first-child, th:first-child { text-align: left; }
 th { color: var(--muted); }
-button { font: inherit; color: var(--text); background: #2d3135; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; cursor: pointer; }
+button { font: inherit; color: var(--text); background: #1a3552; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; cursor: pointer; }
 button:hover { border-color: var(--muted); }
 button.selected { border-color: var(--accent); color: var(--accent); }
 .cart-row { display: block; width: 100%; text-align: left; margin-bottom: 4px; }
@@ -63,24 +63,24 @@ td.made, td.wanted { white-space: nowrap; }
 #log time { color: var(--muted); margin-right: 8px; }
 #error { color: var(--bad); min-height: 1.5em; margin: 0; }
 @media (max-width: 900px) { .hud.left { display: none; } .hud.town { width: calc(100vw - 24px); max-height: 40vh; } .hud.right { width: calc(100vw - 24px); max-height: 55vh; top: auto; bottom: 12px; } }
-button.link.town-link { color: #ece4cf; text-decoration: underline dotted; }
+button.link.town-link { color: #e9eef4; text-decoration: underline dotted; }
 
 :root {
-  --panel: #192f2c; --line: #40564c; --text: #f0ead7; --muted: #afc1af;
-  --accent: #ffce75; --good: #99dbac;
+  --panel: #102236; --line: #2a4563; --text: #e9eef4; --muted: #93a9bf;
+  --accent: #f2c46d; --good: #6fd3b0;
 }
 .panel, #error { background: var(--panel); border-color: var(--line); padding: 10px 12px; }
-.header b, #guild strong { font: bold 19px Georgia, serif; color: #fff0cb; }
+.header b, #guild strong { font: bold 19px Georgia, serif; color: #fdf1d6; }
 .header b { font-size: 24px; }
 #season { text-transform: capitalize; }
-#guild { border-left: 3px solid var(--accent); background: #28382f; }
+#guild { border-left: 3px solid var(--accent); background: #15304a; }
 #guild h2 { display: flex; justify-content: space-between; }
 #guild div { margin-top: 4px; }
 progress { accent-color: var(--accent); width: 60%; height: 9px; }
 h2, summary { text-transform: uppercase; letter-spacing: 1.4px; font-size: 11px; font-weight: bold; }
-button { background: #25423b; }
-button.selected, button.road { background: #394537; color: var(--accent); }
-tr + tr { border-top: 1px solid #304740; }
+button { background: #1a3552; }
+button.selected, button.road { background: #243f5e; color: var(--accent); }
+tr + tr { border-top: 1px solid #20384f; }
 
 
 @media (max-width: 430px) {
@@ -91,7 +91,7 @@ tr + tr { border-top: 1px solid #304740; }
 .map-tools { position: fixed; right: 404px; bottom: 12px; display: flex; gap: 4px; }
 .map-tools button { min-width: 36px; height: 38px; }
 .map-tools button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.credit { position: fixed; left: 380px; bottom: 14px; font-size: 10px; color: rgba(255, 243, 212, 0.55); pointer-events: none; text-shadow: 0 1px 2px #000; }
+.credit { position: fixed; left: 380px; bottom: 14px; font-size: 10px; color: rgba(233, 238, 244, 0.6); pointer-events: none; text-shadow: 0 1px 2px #000; }
 .hud.left { width: min(520px, calc(100vw - 600px)); }
 @media (max-width: 900px) {
   .map-tools { right: 12px; bottom: calc(55vh + 14px); }
@@ -114,9 +114,9 @@ tr + tr { border-top: 1px solid #304740; }
 .market .sell { color: var(--accent); }
 button:disabled { background: transparent; color: var(--muted) !important; border-color: transparent; cursor: default; }
 #guild .next, #guild .road { width: 100%; padding: 6px; margin-top: 4px; }
-#guild .next { background: var(--accent); color: #202a25; font-weight: bold; }
-#guild .next:hover { background: #ffe4a3; }
-#receipt { font-size: 12px; color: var(--good); background: #162d29; padding: 5px 10px; }
+#guild .next { background: var(--accent); color: #0d1b2a; font-weight: bold; }
+#guild .next:hover { background: #f8d896; }
+#receipt { font-size: 12px; color: var(--good); background: #0f2a3d; padding: 5px 10px; }
 .market td:not(:first-child), .market th:not(:first-child) { text-align: center; }
 .market td:nth-child(2) { min-width: 36px; }
 #desk { display: flex; gap: 4px; background: var(--bg); padding: 3px; position: sticky; top: 0; z-index: 1; }
@@ -133,7 +133,7 @@ button:disabled { background: transparent; color: var(--muted) !important; borde
 .rules input { width: 100%; min-width: 0; padding: 6px 1px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .rules label { color: var(--muted); font-size: 12px; }
 .rules label > * { display: block; margin-top: 3px; }
-#book .negative { color: #ff9983; }
+#book .negative { color: #ff8f80; }
 .earnings { height: 74px; display: flex; gap: 5px; border-bottom: 1px solid var(--line); margin: 10px 0; }
 .earnings div { flex: 1; position: relative; text-align: center; font-size: 11px; }
 .earnings i { position: absolute; width: 75%; left: 12%; }
@@ -142,7 +142,7 @@ button:disabled { background: transparent; color: var(--muted) !important; borde
 #book select { flex: 1; font: inherit; background: var(--bg); padding: 6px; color: var(--text); }
 #book .deal { padding: 10px 0; margin-top: 6px; border-top: 1px solid var(--line); }
 #book .spread { display: flex; justify-content: space-between; align-items: baseline; }
-#book .chart { width: 100%; background: #10201f; }
+#book .chart { width: 100%; background: #0b1a2a; }
 #book .muted { font-size: 12px; }
 #book .row button { padding: 4px 8px; }
 #receipt:empty { display: none; }
@@ -157,3 +157,23 @@ button:disabled { background: transparent; color: var(--muted) !important; borde
   .market { font-size: 12px; }
   .market button.buy, .market button.sell { min-width: 58px; }
 }
+
+/* --- Shipping company theme: navy panels, brass accents, sea-green for good news. */
+.brand { display: flex; align-items: center; gap: 8px; }
+/* The company's house flag: a swallow-tailed pennant in the brand colours. */
+.flag { width: 22px; height: 14px; background: linear-gradient(180deg, var(--accent) 0 50%, #2f6fa3 50% 100%);
+  clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%); box-shadow: inset 3px 0 0 #0d1b2a; }
+.cash strong { font: bold 19px Georgia, serif; color: var(--accent); font-variant-numeric: tabular-nums; }
+.panel { background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px); background-size: 24px 24px; }
+#guild { border-left: 3px solid var(--accent); background-color: #14304b; }
+#desk { border-radius: 4px; }
+#desk button { letter-spacing: .3px; }
+td, th { font-variant-numeric: tabular-nums; }
+.cart-row.selected { background: #1d3a5c; }
+/* Header: one-line title with the season under it, cash on the right. */
+.header { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.header .brand b { font-size: 19px; white-space: nowrap; }
+.header #season { grid-column: 1; font-size: 11px; margin-left: 30px; }
+.header .cash { grid-column: 2; grid-row: 1 / span 2; }
+.header .cash strong { font-size: 21px; }

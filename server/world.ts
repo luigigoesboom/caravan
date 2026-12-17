@@ -7,6 +7,16 @@ import { record, type Accounts } from "./accounts.ts";
 export type GoodId = string;
 export const GOODS: GoodId[] = Object.keys(content.goods);
 const E = content.economy;
+// Money is stored as whole dollars. The test world uses small numbers (scale 1);
+// the real world sets economy.moneyScale so fixed costs below match its prices.
+const MONEY = E.moneyScale ?? 1;
+export const usd = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+
+// Ships are still called "carts" in the save format; players only see ship names.
+const SHIP_NAMES = ["Aurora", "Northern Star", "Kestrel", "Meridian", "Albatross", "Halcyon", "Sea Lark", "Corsair", "Bluefin",
+  "Westwind", "Polaris", "Tradewind", "Marlin", "Cormorant", "Seahorse", "Endeavour", "Pelican", "Orion", "Selkie", "Gannet"];
+export const shipName = (cart: { id: number; name?: string }) => cart.name
+  ?? `MV ${SHIP_NAMES[(cart.id - 1) % SHIP_NAMES.length]}${cart.id > SHIP_NAMES.length ? ` ${Math.ceil(cart.id / SHIP_NAMES.length)}` : ""}`;
 
 export interface Market {
   elasticity?: number;
@@ -31,6 +41,7 @@ export interface Trip {
 }
 
 export interface Cart {
+  name?: string;         // the ship's name; older saves fall back to shipName()
   origins?: Record<GoodId,string>;
   driver?: Driver;
   costs?: Record<GoodId, number>; // acquisition cost of remaining cargo
@@ -44,6 +55,7 @@ export interface Cart {
 }
 
 const MAX_PLAN = 12;
+const PRICE_TOLERANCE = 0.01;   // how much worse than the quoted total a trade may settle
 
 interface LoadRule { good: GoodId; qty: number; maxBuy: number; minSell: number }
 interface Driver {
@@ -56,7 +68,7 @@ interface Driver {
 }
 
 export function driverWage(w: World, road: string, now: number, speed: number) {
-  return 2 + Math.ceil(roadMinutes(w,road,now,speed)/3);
+  return MONEY * (2 + Math.ceil(roadMinutes(w,road,now,speed)/3));
 }
 
 export interface Sighting {
@@ -124,6 +136,7 @@ export interface World {
   nextTraderId: number;
   events: WorldEvent[];
   nextEventId: number;
+  moneyScale?: number;   // dollars per old coin when this world was made (absent = 1)
 }
 
 export const VERSION = 4;
@@ -139,10 +152,10 @@ const STEP_MIN = 5;            // long catch-ups are simulated in steps of this 
 const LOG_LIMIT = 60;
 const TRADER_COUNT = Math.min(80, Math.max(6, Math.round(Object.keys(content.towns).length * 0.75)));   // about three for every four ports, at most 80
 const TRADER_CAPACITY = 8;
-const TRADER_START_COINS = 300;
+const TRADER_START_COINS = 300 * MONEY;
 const TRADER_REST_MIN = 3;
-const TRADER_BROKE = 15;
-const TRADER_WAGES_PER_MIN = 2.5;   // drivers and fodder: money has to leave the world somewhere
+const TRADER_BROKE = 15 * MONEY;
+const TRADER_WAGES_PER_MIN = 2.5 * MONEY;   // crews and fuel: money has to leave the world somewhere
 const EVENT_CHANCE_PER_MIN = 1 / 16;
 const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara", "Piet", "Maud", "Ansel", "Brin", "Odo", "Sefa", "Wenna", "Kofi", "Ines", "Ravi", "Mei", "Tomás", "Aiko", "Lars", "Nadia", "Joon", "Amara", "Olu", "Freya", "Hamid", "Lucía", "Sven", "Thandi", "Kenji", "Rosa", "Dmitri", "Leilani", "Omar", "Ingrid", "Chidi", "Paulo", "Sakura", "Yusuf", "Elin", "Matteo", "Zara", "Bao", "Inti", "Noor", "Kai", "Esther", "Ruslan", "Ayla", "Teo", "Mira", "Jonas", "Sione", "Farah", "Lena", "Andrés", "Priya", "Wiremu", "Halima", "Erik", "Soraya", "Akin", "Valentina", "Hugo", "Nalani", "Bram", "Suki", "Idris", "Clara", "Tariq", "Maren", "Kwame", "Ilona", "Rafael", "Yuki", "Dagny", "Anouk", "Selim", "Pita"];
 
@@ -160,12 +173,13 @@ interface EventKind {
 
 const EVENT_KINDS: EventKind[] = [
   { kind: "rush", goods: ["grain","wine","tools","cloth","spice","iron","salt"], where: "any",
-    needMul: 2, minutes: [15,30], text: "A buying rush in {town} has emptied the {good} stalls." },
+    needMul: 2, minutes: [15,30], text: "A buying rush in {town} has emptied the {good} warehouses." },
   { kind: "harvest_failure", goods: ["grain"], where: "maker", makeMul: 0, minutes: [40, 90], text: "The harvest failed around {town}." },
   { kind: "bumper_harvest", goods: ["grain"], where: "maker", makeMul: 3, minutes: [30, 60], text: "A bumper harvest in {town}: grain is everywhere." },
-  { kind: "mine_collapse", goods: ["salt", "iron"], where: "maker", makeMul: 0, minutes: [40, 90], text: "A mine collapsed near {town}." },
-  { kind: "festival", goods: ["wine", "grain", "spice"], where: "any", needMul: 3, minutes: [20, 45], text: "{town} holds a festival: wine, bread and spice run short." },
-  { kind: "fashion", goods: ["cloth"], where: "any", needMul: 3, minutes: [30, 60], text: "Everyone in {town} wants new clothes." },
+  { kind: "mine_collapse", goods: ["coal", "ore", "salt", "iron"], where: "maker", makeMul: 0, minutes: [40, 90], text: "A mine collapse near {town} has stopped ore and coal trains." },
+  { kind: "festival", goods: ["wine", "grain", "spice"], where: "any", needMul: 3, minutes: [20, 45], text: "{town} is celebrating: wine, bread and spice run short." },
+  { kind: "fashion", goods: ["textiles", "cloth"], where: "any", needMul: 3, minutes: [30, 60], text: "A clothing boom in {town}: retailers want textiles." },
+  { kind: "strike", goods: ["cars", "electronics", "steel"], where: "any", makeMul: 0, minutes: [20, 45], text: "Dock workers in {town} are on strike: factory goods are piling up inland." },
   { kind: "bandits", goods: [], where: "road", danger: 0.35, minutes: [30, 60], text: "Pirates are working {road} near {town}." },
 ];
 
@@ -222,7 +236,7 @@ function newTrader(w: World, town: string, now: number, rng: () => number): Trad
 export function newWorld(now: number, rng: () => number = Math.random): World {
   const w: World = {
     version: VERSION, epoch: now, lastTick: now, towns: freshTowns(), companies: {},
-    traders: [], nextTraderId: 1, events: [], nextEventId: 1,
+    traders: [], nextTraderId: 1, events: [], nextEventId: 1, moneyScale: MONEY,
   };
   const townIds = Object.keys(w.towns);
   for (let i = 0; i < TRADER_COUNT; i++) w.traders.push(newTrader(w, townIds[i % townIds.length], now, rng));
@@ -235,6 +249,8 @@ export function migrate(w: World, now: number): World {
   // can't be carried over: its towns, goods and roads don't exist here. Start fresh.
   const saved = Object.keys(w.towns ?? {}), here = Object.keys(content.towns);
   if (w.version >= 3 && (saved.length !== here.length || saved.some(id => !content.towns[id]))) return newWorld(now);
+  // Prices and cash saved in a different currency scale (coins before dollars) start fresh too.
+  if ((w.moneyScale ?? 1) !== MONEY) return newWorld(now);
   if (w.version < 3) {
     // Version 3 replaced the three-town map. Keep each company's coins, carts and
     // cargo; land travelling carts where they were going; rebuild the rest.
@@ -248,7 +264,7 @@ export function migrate(w: World, now: number): World {
       }
       c.known = Object.fromEntries(Object.entries(c.known).filter(([id]) => content.towns[id]));
       c.heard = [];
-      log(c, now, "The map grew: new towns, goods and roads.");
+      log(c, now, "The map grew: new ports, goods and routes.");
       fresh.companies[c.id] = c;
     }
     return fresh;
@@ -386,11 +402,12 @@ export function getCompany(w: World, id: string, now: number): Company {
     };
     // The innkeeper's tip: the best place nearby to sell what this town makes.
     const made = content.towns[start].makes[0];
-    const tips = roadsFrom(start).map(r => otherEnd(r, start)).filter(t => content.towns[t].needs.includes(made));
-    let text = `You arrive in ${content.towns[start].name} with a cart and ${E.startCoins} coins.`;
+    const tips = roadsFrom(start).filter(r => content.towns[otherEnd(r, start)].needs.includes(made))
+      .sort((a, b) => content.roads[a].minutes - content.roads[b].minutes).map(r => otherEnd(r, start));
+    let text = `Your shipping company opens in ${content.towns[start].name} with ${shipName({ id: 1 })} and ${usd(E.startCoins)}.`;
     if (made && tips.length) {
       c.known[tips[0]] = sight(w.towns[tips[0]], now);
-      text += ` The innkeeper says ${content.towns[tips[0]].name} pays well for ${made}.`;
+      text += ` The harbour master says ${content.towns[tips[0]].name} pays well for ${made}.`;
     }
     log(c, now, text);
     w.companies[id] = c;
@@ -504,7 +521,7 @@ function arriveCart(w: World, c: Company, cart: Cart, speed: number, rng: () => 
   const next = cart.plan?.shift();
   if (!next) {
     delete cart.plan;
-    log(c, trip.arriveAt, `Cart ${cart.id} arrived in ${to.name}.${note}`);
+    log(c, trip.arriveAt, `${shipName(cart)} docked in ${to.name}.${note}`);
     if (cart.driver && !cart.driver.paused) {
       if (note) pauseDriver(c,cart,trip.arriveAt,"Bandit losses. Check cargo before continuing.");
       else drive(w,c,cart,trip.arriveAt,speed);
@@ -514,7 +531,7 @@ function arriveCart(w: World, c: Company, cart: Cart, speed: number, rng: () => 
   const fee = toll(next);
   if (c.coins < fee) {
     delete cart.plan;
-    log(c, trip.arriveAt, `Cart ${cart.id} stopped in ${to.name}: can't pay the ${fee} toll on ${content.roads[next].name}.${note}`);
+    log(c, trip.arriveAt, `${shipName(cart)} stopped in ${to.name}: can't pay the ${usd(fee)} toll on ${content.roads[next].name}.${note}`);
     return;
   }
   c.coins -= fee;
@@ -522,7 +539,7 @@ function arriveCart(w: World, c: Company, cart: Cart, speed: number, rng: () => 
   cart.trip = startTrip(w, next, to.id, trip.arriveAt, speed);
   cart.town = null;
   if (!cart.plan!.length) delete cart.plan;
-  log(c, trip.arriveAt, `Cart ${cart.id} passed through ${to.name}, on to ${w.towns[cart.trip.to].name}.${fee ? ` Toll ${fee}.` : ""}${note}`);
+  log(c, trip.arriveAt, `${shipName(cart)} called at ${to.name}, on to ${w.towns[cart.trip.to].name}.${fee ? ` Toll ${usd(fee)}.` : ""}${note}`);
 }
 
 // Sell one unit at a time so each sale moves the price.
@@ -569,8 +586,8 @@ function traderTurn(w: World, t: Trader & { town: string }, i: number, now: numb
   if (!best || qty === 0) {
     if (t.coins < TRADER_BROKE) {
       const fresh = newTrader(w, pick(Object.keys(w.towns), rng), now, rng);
-      tell(w, t.town, now, `${t.name} went broke in ${here.name} and sold the wagon.`);
-      tell(w, fresh.town!, now, `A new merchant, ${fresh.name}, sets up in ${content.towns[fresh.town!].name}.`);
+      tell(w, t.town, now, `${t.name} Lines went bankrupt in ${here.name} and sold its ship.`);
+      tell(w, fresh.town!, now, `A new shipping line, ${fresh.name} Lines, opens an office in ${content.towns[fresh.town!].name}.`);
       w.traders[i] = fresh;
     } else {
       t.restUntil = now + (TRADER_REST_MIN * 60000) / speed;
@@ -643,8 +660,8 @@ export class ActionError extends Error {}
 
 function cartIn(c: Company, id: number): Cart & { town: string } {
   const cart = c.carts.find(k => k.id === id);
-  if (!cart) throw new ActionError("No such cart.");
-  if (!cart.town) throw new ActionError("That cart is on the road.");
+  if (!cart) throw new ActionError("No such ship.");
+  if (!cart.town) throw new ActionError("That ship is at sea.");
   return cart as Cart & { town: string };
 }
 
@@ -765,7 +782,7 @@ function guildTrade(c: Company, cart: Cart, good: GoodId, buying: boolean, qty: 
   guild.completed++;
   guild.sold = 0;
   for (const k of c.carts) delete k.sealed;
-  log(c, now, `Guild · ${order.title} complete! Earned ${order.bonus} extra coins.`);
+  log(c, now, `Contract · ${order.title} complete! Bonus ${usd(order.bonus)}.`);
 }
 
 function transfer(from: Cart | Warehouse, to: Cart | Warehouse, g: GoodId, qty: number) {
@@ -782,7 +799,7 @@ function transfer(from: Cart | Warehouse, to: Cart | Warehouse, g: GoodId, qty: 
 
 function pauseDriver(c: Company, cart: Cart, now: number, reason: string) {
   cart.driver!.paused = reason;
-  log(c,now,`Cart ${cart.id} paused. ${reason}`);
+  log(c,now,`${shipName(cart)}'s liner service paused. ${reason}`);
 }
 
 function drive(w: World, c: Company, cart: Cart, now: number, speed: number) {
@@ -799,19 +816,19 @@ function drive(w: World, c: Company, cart: Cart, now: number, speed: number) {
     const market = {...town.market[good]};
     const qty = cart.cargo[good];
     market.stock += qty - 1;
-    if (sellPrice(market) < minSell) return pause(`Cannot sell all ${good} at ${minSell}c or more.`);
+    if (sellPrice(market) < minSell) return pause(`Cannot sell all ${good} at ${usd(minSell)} or more.`);
     execute(w,c,{type:"sell",cartId,good,qty},now,speed);
   }
   const wage = driverWage(w,d.road,now,speed);
   const travel = wage + toll(d.road);
-  if (c.coins < travel) return pause("Not enough coins for the wage and toll.");
+  if (c.coins < travel) return pause("Not enough cash for crew, fuel and tolls.");
   if (outgoing) {
     const {good,qty,maxBuy} = outgoing;
     const market = town.market[good];
     const last = {...market,stock:market.stock-qty+1};
-    if (last.stock <= 2 || buyPrice(last)>maxBuy) return pause(`Cannot buy ${qty} ${good} at ${maxBuy}c or less.`);
+    if (last.stock <= 2 || buyPrice(last)>maxBuy) return pause(`Cannot buy ${qty} ${good} at ${usd(maxBuy)} or less.`);
     const quote = quoteTrade(market,c,cart,good,true,qty);
-    if (quote.qty !== qty || quote.total + travel > c.coins) return pause("Not enough coins for cargo, wage and toll.");
+    if (quote.qty !== qty || quote.total + travel > c.coins) return pause("Not enough cash for cargo, crew, fuel and tolls.");
     execute(w,c,{type:"buy",cartId,good,qty},now,speed);
   }
   c.coins -= wage;
@@ -822,22 +839,22 @@ function drive(w: World, c: Company, cart: Cart, now: number, speed: number) {
 
 export function act(w: World, c: Company, a: Action, now: number, speed: number): void {
   const cart = c.carts.find(k=>k.id===a.cartId);
-  if (!cart) throw new ActionError("No such cart.");
+  if (!cart) throw new ActionError("No such ship.");
   if (a.type==="release") {
-    if (!cart.driver) throw new ActionError("No driver assigned.");
+    if (!cart.driver) throw new ActionError("This ship has no liner service.");
     delete cart.driver;
-    log(c,now,`Cart ${cart.id} back under manual control.`);
+    log(c,now,`${shipName(cart)} is back under your orders.`);
     return;
   }
   if (a.type==="resume") {
-    if (!cart.driver?.paused || !cart.town) throw new ActionError("Driver is not paused.");
+    if (!cart.driver?.paused || !cart.town) throw new ActionError("The liner service is not paused.");
     delete cart.driver.paused;
     return drive(w,c,cart,now,speed);
   }
-  if (cart.driver) throw new ActionError("Release the driver before taking manual control.");
+  if (cart.driver) throw new ActionError("End the liner service before giving this ship orders.");
   if (a.type==="hire") {
-    if (!cart.town || load(cart)) throw new ActionError("Start with an empty cart in town.");
-    if (!roadsFrom(cart.town).includes(a.road)) throw new ActionError("Choose a road from here.");
+    if (!cart.town || load(cart)) throw new ActionError("Start with an empty ship in port.");
+    if (!roadsFrom(cart.town).includes(a.road)) throw new ActionError("Choose a route from this port.");
     function rule(r: LoadRule): LoadRule {
       if (!r || !GOODS.includes(r.good) || !Number.isInteger(r.qty) || r.qty < 1 ||
           r.qty > Math.min(1000,cart!.capacity) || ![r.maxBuy,r.minSell].every(n=>Number.isSafeInteger(n) && n>0))
@@ -853,10 +870,10 @@ export function act(w: World, c: Company, a: Action, now: number, speed: number)
 function execute(w: World, c: Company, a: Action, now: number, speed: number): void {
   if (a.type === "stop") {
     const cart = c.carts.find(k => k.id === a.cartId);
-    if (!cart?.trip) throw new ActionError("That cart isn't travelling.");
-    if (!cart.plan) throw new ActionError("It's already stopping at the next town.");
+    if (!cart?.trip) throw new ActionError("That ship isn't at sea.");
+    if (!cart.plan) throw new ActionError("It's already stopping at the next port.");
     delete cart.plan;
-    log(c, now, `Cart ${cart.id} will stop in ${w.towns[cart.trip.to].name}.`);
+    log(c, now, `${shipName(cart)} will stop in ${w.towns[cart.trip.to].name}.`);
     return;
   }
   const cart = cartIn(c, a.cartId);
@@ -865,31 +882,31 @@ function execute(w: World, c: Company, a: Action, now: number, speed: number): v
   if (a.type === "rent") {
     const old = c.warehouses?.[town.id];
     if (old && old.until > now) throw new ActionError("This lease is still active.");
-    if (c.coins < E.warehouseRent) throw new ActionError("Not enough coins to rent storage.");
+    if (c.coins < E.warehouseRent) throw new ActionError("Not enough cash to lease terminal space.");
     const until = now + content.seasons.minutes * 60000 / speed;
     (c.warehouses ??= {})[town.id] = { cargo: emptyCargo(), ...old, until };
     c.coins -= E.warehouseRent;
     record(c,cart,now,{rent:E.warehouseRent});
-    log(c,now,`Rented storage in ${town.name} for ${E.warehouseRent} coins.`);
+    log(c,now,`Leased terminal space in ${town.name} for ${usd(E.warehouseRent)}.`);
     return;
   }
   if (a.type === "store" || a.type === "withdraw") {
     const wh = c.warehouses?.[town.id];
-    if (!wh) throw new ActionError("No warehouse here.");
+    if (!wh) throw new ActionError("No terminal space leased here.");
     const { good: g, qty } = a;
     if (!GOODS.includes(g) || !Number.isSafeInteger(qty) || qty < 1) throw new ActionError("Invalid transfer.");
     if (a.type === "store") {
       if (wh.until <= now) throw new ActionError("Renew before depositing goods.");
       const sealed = content.orders[c.guild?.completed ?? 0]?.good === g ? cart.sealed ?? 0 : 0;
-      if (cart.cargo[g] - sealed < qty) throw new ActionError("Only unsealed cargo can be stored.");
-      if (load(wh) + qty > E.warehouseCapacity) throw new ActionError("Warehouse full.");
+      if (cart.cargo[g] - sealed < qty) throw new ActionError("Contract cargo can't be stored.");
+      if (load(wh) + qty > E.warehouseCapacity) throw new ActionError("Terminal space full.");
       transfer(cart, wh, g, qty);
     } else {
-      if (wh.cargo[g] < qty || load(cart) + qty > cart.capacity) throw new ActionError("Check stock and cart space.");
+      if (wh.cargo[g] < qty || load(cart) + qty > cart.capacity) throw new ActionError("Check stock and space aboard.");
       transfer(wh, cart, g, qty);
       if (cart.origins) delete cart.origins[g];
     }
-    log(c,now,`${a.type === "store" ? "Stored" : "Withdrew"} ${qty} ${g} in ${town.name}.`);
+    log(c,now,`${a.type === "store" ? "Landed" : "Loaded"} ${qty} ${g} ${a.type === "store" ? "into" : "from"} the terminal in ${town.name}.`);
     return;
   }
   if (a.type === "buy" || a.type === "sell") {
@@ -897,13 +914,20 @@ function execute(w: World, c: Company, a: Action, now: number, speed: number): v
     if (!Number.isInteger(a.qty) || a.qty < 1 || a.qty > 1000) throw new ActionError("Bad amount.");
     const m = town.market[a.good];
     const { qty, total } = quoteTrade(m, c, cart, a.good, a.type === "buy", a.qty);
-    if (a.expectedTotal !== undefined && (a.expectedTotal !== total || a.qty !== qty))
-      throw new ActionError("Offer changed. Check the updated price and try again.");
+    // Prices drift a little between the browser's last poll and the click as stock
+    // recovers. Trade at today's price if it is at most 1% worse than what the player
+    // saw (a better price is always fine); a bigger move or a different quantity
+    // asks them to look again.
+    if (a.expectedTotal !== undefined) {
+      const worse = a.type === "buy" ? total - a.expectedTotal : a.expectedTotal - total;
+      if (a.qty !== qty || worse > Math.abs(a.expectedTotal) * PRICE_TOLERANCE)
+        throw new ActionError("Offer changed. Check the updated price and try again.");
+    }
     const held = cart.cargo[a.good];
     const cost = cart.costs?.[a.good];
     let margin = "";
     if (a.type === "buy") {
-      if (!qty) throw new ActionError("Check stock, coins and cart space.");
+      if (!qty) throw new ActionError("Check stock, cash and space aboard.");
       if (!held || cost !== undefined) (cart.costs ??= {})[a.good] = (cost ?? 0) + total;
       m.stock -= qty;
       c.coins -= total;
@@ -917,13 +941,13 @@ function execute(w: World, c: Company, a: Action, now: number, speed: number): v
         cart.costs[a.good] -= basis;
         const gain = total - basis;
         record(c,cart,now,{sales:total,cost:basis},a.good);
-        margin = ` Trade margin ${gain >= 0 ? "+" : ""}${gain}.`;
+        margin = ` Margin ${gain >= 0 ? "+" : "-"}${usd(Math.abs(gain))}.`;
       } else record(c,cart,now,{sales:total,unpriced:total});
       m.stock += qty;
       c.coins += total;
       cart.cargo[a.good] -= qty;
     }
-    log(c, now, `${a.type === "buy" ? "Bought" : "Sold"} ${qty} ${a.good} in ${town.name} for ${total}.${margin}`);
+    log(c, now, `${shipName(cart)} ${a.type === "buy" ? "loaded" : "sold"} ${qty} ${a.good} in ${town.name} for ${usd(total)}.${margin}`);
     guildTrade(c, cart, a.good, a.type === "buy", qty, now);
   } else if (a.type === "send") {
     const roads = a.roads;
@@ -936,27 +960,28 @@ function execute(w: World, c: Company, a: Action, now: number, speed: number): v
     }
     const [first, ...rest] = roads;
     const fee = toll(first);
-    if (c.coins < fee) throw new ActionError(`The toll is ${fee}.`);
+    if (c.coins < fee) throw new ActionError(`The toll is ${usd(fee)}.`);
     c.coins -= fee;
     cart.origins = Object.fromEntries(GOODS.filter(g=>cart.cargo[g]).map(g=>[g,cart.town]));
     record(c,cart,now,{tolls:fee});
     cart.trip = startTrip(w, first, cart.town, now, speed);
     if (rest.length) cart.plan = rest; else delete cart.plan;
     const goal = rest.length ? ` (route to ${w.towns[at].name})` : "";
-    log(c, now, `Cart ${cart.id} left ${town.name} for ${w.towns[cart.trip.to].name} by ${content.roads[first].name}${goal}.${fee ? ` Toll ${fee}.` : ""}`);
+    log(c, now, `${shipName(cart)} sailed from ${town.name} for ${w.towns[cart.trip.to].name} by ${content.roads[first].name}${goal}.${fee ? ` Toll ${usd(fee)}.` : ""}`);
     cart.town = null;
   } else if (a.type === "buyCart") {
-    if (c.coins < CART_PRICE) throw new ActionError(`A cart costs ${CART_PRICE}.`);
+    if (c.coins < CART_PRICE) throw new ActionError(`A ship costs ${usd(CART_PRICE)}.`);
     c.coins -= CART_PRICE;
     record(c,cart,now,{equipment:CART_PRICE});
-    c.carts.push({ id: c.nextCartId++, town: cart.town, trip: null, capacity: 10, cargo: emptyCargo() });
-    log(c, now, `Bought a new cart in ${town.name}.`);
+    const ship = { id: c.nextCartId++, town: cart.town, trip: null, capacity: 10, cargo: emptyCargo() };
+    c.carts.push(ship);
+    log(c, now, `Bought ${shipName(ship)} in ${town.name}.`);
   } else if (a.type === "upgrade") {
-    if (c.coins < UPGRADE_PRICE) throw new ActionError(`An upgrade costs ${UPGRADE_PRICE}.`);
+    if (c.coins < UPGRADE_PRICE) throw new ActionError(`A refit costs ${usd(UPGRADE_PRICE)}.`);
     c.coins -= UPGRADE_PRICE;
     record(c,cart,now,{equipment:UPGRADE_PRICE});
     cart.capacity += E.upgradeCapacity;
-    log(c, now, `Cart ${cart.id} now carries ${cart.capacity}.`);
+    log(c, now, `${shipName(cart)} was refitted to carry ${cart.capacity} containers.`);
   }
   observe(c, town, now, speed);
 }

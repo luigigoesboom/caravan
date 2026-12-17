@@ -50,7 +50,7 @@ test("a delivery accounts for actual batch cost, partial sales and guild bonus",
   }
   assert.equal(company.coins, before - buy.total + revenue + 20);
   assert.equal(company.carts[0].costs?.salt,0);
-  assert.equal(company.log.filter(e => e.text.includes("Trade margin")).length,2);
+  assert.equal(company.log.filter(e => e.text.includes(" Margin ")).length,2);
 });
 
 test("a guild seal survives a save and cannot be replaced by local purchases", () => {

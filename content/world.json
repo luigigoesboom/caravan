@@ -2,73 +2,73 @@
   "goods": {
     "grain": {
       "name": "grain",
-      "price": 5,
+      "price": 5000,
       "icon": "grain",
       "color": "#c8e070"
     },
     "coal": {
       "name": "coal",
-      "price": 6,
+      "price": 6000,
       "icon": "coal",
       "color": "#7a7480"
     },
     "ore": {
       "name": "ore",
-      "price": 7,
+      "price": 7000,
       "icon": "iron",
       "color": "#c07850"
     },
     "timber": {
       "name": "timber",
-      "price": 8,
+      "price": 8000,
       "icon": "timber",
       "color": "#a0703c"
     },
     "oil": {
       "name": "oil",
-      "price": 12,
+      "price": 12000,
       "icon": "oil",
       "color": "#5a5068"
     },
     "textiles": {
       "name": "textiles",
-      "price": 12,
+      "price": 12000,
       "icon": "cloth",
       "color": "#e0a070"
     },
     "steel": {
       "name": "steel",
-      "price": 14,
+      "price": 14000,
       "icon": "tools",
       "color": "#b8b8c8"
     },
     "coffee": {
       "name": "coffee",
-      "price": 16,
+      "price": 16000,
       "icon": "coffee",
       "color": "#8a5a3a"
     },
     "wine": {
       "name": "wine",
-      "price": 18,
+      "price": 18000,
       "icon": "wine",
       "color": "#c060a0"
     },
     "spice": {
       "name": "spice",
-      "price": 22,
+      "price": 22000,
       "icon": "spice",
       "color": "#f0b040"
     },
     "cars": {
       "name": "cars",
-      "price": 30,
+      "price": 30000,
       "icon": "car",
       "color": "#e05a4a"
     },
     "electronics": {
       "name": "electronics",
-      "price": 34,
+      "price": 34000,
       "icon": "chip",
       "color": "#60c0e0"
     }
@@ -5142,7 +5142,7 @@
       "to": "gdansk",
       "good": "steel",
       "qty": 5,
-      "bonus": 40
+      "bonus": 40000
     },
     {
       "title": "New cars for Dublin",
@@ -5150,7 +5150,7 @@
       "to": "dublin",
       "good": "cars",
       "qty": 5,
-      "bonus": 60
+      "bonus": 60000
     },
     {
       "title": "A vintage for Malta",
@@ -5158,7 +5158,7 @@
       "to": "valletta",
       "good": "wine",
       "qty": 8,
-      "bonus": 70
+      "bonus": 70000
     },
     {
       "title": "Café for Buenos Aires",
@@ -5166,7 +5166,7 @@
       "to": "buenosaires",
       "good": "coffee",
       "qty": 10,
-      "bonus": 110
+      "bonus": 110000
     },
     {
       "title": "Crude for the Mumbai refineries",
@@ -5174,7 +5174,7 @@
       "to": "nhavasheva",
       "good": "oil",
       "qty": 12,
-      "bonus": 130
+      "bonus": 130000
     },
     {
       "title": "Ore for the Pearl River mills",
@@ -5182,7 +5182,7 @@
       "to": "shenzhen",
       "good": "ore",
       "qty": 15,
-      "bonus": 150
+      "bonus": 150000
     },
     {
       "title": "Coal for Yokohama",
@@ -5190,7 +5190,7 @@
       "to": "yokohama",
       "good": "coal",
       "qty": 15,
-      "bonus": 170
+      "bonus": 170000
     },
     {
       "title": "Chips for India",
@@ -5198,19 +5198,19 @@
       "to": "nhavasheva",
       "good": "electronics",
       "qty": 10,
-      "bonus": 260
+      "bonus": 260000
     }
   ],
   "economy": {
     "_kmPerMinute": "Lane time in game minutes = portMinutes + km / kmPerMinute. Rotterdam to Shanghai via Suez is about 80 minutes.",
     "kmPerMinute": 250,
     "portMinutes": 2,
-    "warehouseRent": 12,
+    "warehouseRent": 12000,
     "warehouseCapacity": 80,
-    "startCoins": 200,
+    "startCoins": 200000,
     "startTown": "rotterdam",
-    "cartPrice": 250,
-    "upgradePrice": 150,
+    "cartPrice": 250000,
+    "upgradePrice": 150000,
     "upgradeCapacity": 10,
     "makerPrice": 0.55,
     "needPrice": 1.35,
@@ -5227,6 +5227,7 @@
     },
     "makeRate": 0.6,
     "needRate": 0.35,
-    "targetStock": 50
+    "targetStock": 50,
+    "moneyScale": 1000
   }
 }

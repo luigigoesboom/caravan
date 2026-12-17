@@ -1,4 +1,14 @@
-# Caravan
+# Caravan Shipping
+
+You run a shipping company: buy cargo where it is cheap, sail it between real ports,
+sell where it is wanted, take on contracts, set ships on liner services, lease terminal
+space, and grow the fleet. Money is in US dollars.
+
+The code still uses its original names, which are also in the save format: a ship is a
+"cart", a port a "town", a sea lane a "road", a liner service a "driver", a contract a
+"guild order", terminal space a "warehouse", and cash is `coins` (in dollars).
+`economy.moneyScale` in `content/world.json` (1000) scales the rules' fixed costs to
+dollars; the seven-town test world keeps scale 1.
 
 A small browser trading game to play in a work tab, on the real world map. Buy
 goods where they are cheap, ship them between 160 real ports, sell where they are

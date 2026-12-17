@@ -43,6 +43,7 @@ export interface Content {
   roads: Record<string, RoadDef>;
   seasons: { names: string[]; minutes: number; passSlowdownInWinter: number };
   economy: {
+    moneyScale?: number;   // fixed costs in the rules are multiplied by this (dollars per old coin)
     kmPerMinute: number; portMinutes: number;
     warehouseRent: number; warehouseCapacity: number;
     tradeGoodsMakerPrice: number; tradeGoodsNeedPrice: number;

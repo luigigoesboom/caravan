@@ -122,7 +122,7 @@ test("storage rejects sealed, invalid, excess and remote transfers", () => {
   run({type:"buy",cartId:1,qty:8,good:"salt"});
   assert.equal(c.carts[0].sealed,5);
   const store = (qty:number)=>run({type:"store",cartId:1,qty,good:"salt"});
-  assert.throws(()=>store(4),/unsealed/);
+  assert.throws(()=>store(4),/Contract cargo/);
   assert.throws(()=>store(-1),/Invalid/);
   const wh = c.warehouses!.varn;
   wh.cargo.wine = content.economy.warehouseCapacity;
@@ -133,7 +133,7 @@ test("storage rejects sealed, invalid, excess and remote transfers", () => {
   run({type:"send",cartId:1,roads:["varn-oskel"]});
   assert.throws(()=>store(1));
   tick(w,3*minute,1,quiet);
-  assert.throws(()=>run({type:"withdraw",cartId:1,qty:1,good:"salt"}),/No warehouse/);
+  assert.throws(()=>run({type:"withdraw",cartId:1,qty:1,good:"salt"}),/No terminal space/);
   assert.equal(wh.cargo.salt,3);
 });
 
@@ -165,4 +165,35 @@ test("buying rush creates a shortage and nearby competitors respond", () => {
   assert.ok(c.log.some(e=>e.text.includes("rush")));
   assert.equal(trader.trip?.to,"varn");
   assert.equal(trader.good,"grain");
+});
+
+test("a quote that drifted slightly still trades at today's price; a real price change is refused", () => {
+  const {w,c,run} = setup();
+  const m = w.towns.varn.market.salt;
+  m.eq = 5000;                      // dollar-sized prices, so 1% is many dollars
+  c.coins = 1_000_000;
+  run({type:"buy",cartId:1,good:"salt",qty:6});
+  const quote = () => marketOffers(w,c)[1].goods.salt[0].sell;   // the "1" button
+  // 1. The market drifts a little between the poll and the click: the sale goes ahead at today's price.
+  const seen = quote();
+  m.stock += 0.2;
+  const today = quote();
+  assert.ok(today.total < seen.total && today.total >= seen.total * 0.99, "the drift is small");
+  let before = c.coins;
+  run({type:"sell",cartId:1,good:"salt",qty:seen.qty,expectedTotal:seen.total});
+  assert.equal(c.coins, before + today.total);
+  // 2. A real move against the seller (over 1%) is refused and changes nothing.
+  const quoted = quote();
+  m.stock += 40;
+  const saved = JSON.stringify(w);
+  assert.throws(() => run({type:"sell",cartId:1,good:"salt",qty:quoted.qty,expectedTotal:quoted.total}), /Offer changed/);
+  assert.equal(JSON.stringify(w), saved);
+  // 3. A better price than quoted goes through, at the better price.
+  const old = quote();
+  m.stock -= 60;
+  const better = quote();
+  assert.ok(better.total > old.total);
+  before = c.coins;
+  run({type:"sell",cartId:1,good:"salt",qty:old.qty,expectedTotal:old.total});
+  assert.equal(c.coins, before + better.total);
 });
