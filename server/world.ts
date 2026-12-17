@@ -85,6 +85,7 @@ interface Warehouse {
 }
 
 export interface Company {
+  name?: string;         // the company's name, chosen by the player
   accounts?: Accounts;
   warehouses?: Record<string, Warehouse>;
   history?: Record<string, Sighting[]>;
@@ -124,6 +125,8 @@ export interface WorldEvent {
   danger: number;
   until: number;
   text: string;
+  route?: string;        // a canal crisis: every lane with this name is slowed
+  slow?: number;         // ... by this factor while it lasts
 }
 
 export interface World {
@@ -163,7 +166,10 @@ const TRADER_NAMES = ["Hadda", "Orm", "Ilse", "Bekk", "Tamsin", "Corwen", "Yara"
 interface EventKind {
   kind: string;
   goods: GoodId[];
-  where: "maker" | "any" | "road";
+  where: "maker" | "any" | "road" | "canal";
+  weight?: number;       // how often, relative to 1
+  route?: string;        // canal crises: the lane name they slow down
+  slow?: number;
   makeMul?: number;
   needMul?: number;
   danger?: number;
@@ -180,12 +186,23 @@ const EVENT_KINDS: EventKind[] = [
   { kind: "festival", goods: ["wine", "grain", "spice"], where: "any", needMul: 3, minutes: [20, 45], text: "{town} is celebrating: wine, bread and spice run short." },
   { kind: "fashion", goods: ["textiles", "cloth"], where: "any", needMul: 3, minutes: [30, 60], text: "A clothing boom in {town}: retailers want textiles." },
   { kind: "strike", goods: ["cars", "electronics", "steel"], where: "any", makeMul: 0, minutes: [20, 45], text: "Dock workers in {town} are on strike: factory goods are piling up inland." },
+  // Canal crises: rare, world news, and every route through the canal is slowed.
+  { kind: "suez_blocked", goods: [], where: "canal", weight: 0.12, route: "the Suez route", slow: 2.5, minutes: [40, 90],
+    text: "A grounded container ship has blocked the Suez Canal. Ships on the Suez route are queueing for days." },
+  { kind: "panama_drought", goods: [], where: "canal", weight: 0.12, route: "the Panama route", slow: 1.8, minutes: [60, 120],
+    text: "Drought in Panama: the canal is limiting crossings, and ships on the Panama route wait in line." },
   { kind: "bandits", goods: [], where: "road", danger: 0.35, minutes: [30, 60], text: "Pirates are working {road} near {town}." },
 ];
 
 // --- Building the world
 
 const TIER_SIZE: Record<string, number> = { hub: 3, large: 2, medium: 1.3, small: 0.8 };
+
+// A port's normal stock of each good: bigger ports hold more.
+export function stockTarget(townId: string): number {
+  const tier = content.towns[townId].tier;
+  return Math.round(E.targetStock * (tier ? TIER_SIZE[tier] ?? 1 : 1));
+}
 
 function freshMarkets(townId: string): Record<GoodId, Market> {
   const def = content.towns[townId];
@@ -345,7 +362,9 @@ function otherEnd(road: string, town: string): string {
 export function roadMinutes(w: World, road: string, now: number, speed: number): number {
   const r = content.roads[road];
   const slow = r.kind === "pass" && season(w, now, speed) === WINTER ? content.seasons.passSlowdownInWinter : 1;
-  return r.minutes * slow;
+  // A canal crisis slows every lane through that canal.
+  const crisis = w.events.find(e => e.route && e.route === r.name && e.until > now);
+  return r.minutes * slow * (crisis?.slow ?? 1);
 }
 
 export function roadDanger(w: World, road: string): number {
@@ -382,7 +401,7 @@ function tell(w: World, town: string, now: number, text: string): void {
 
 function tellEvent(w: World, e: WorldEvent, now: number): void {
   for (const c of Object.values(w.companies))
-    if (c.carts.some(k => k.town === e.town)) hear(c, e, now);
+    if (e.route || c.carts.some(k => k.town === e.town)) hear(c, e, now);
 }
 
 // --- Companies
@@ -449,9 +468,15 @@ function stepMarkets(w: World, minutes: number, now: number, speed: number): voi
 
 function maybeStartEvent(w: World, now: number, minutes: number, speed: number, rng: () => number): void {
   if (rng() >= 1 - Math.pow(1 - EVENT_CHANCE_PER_MIN, minutes)) return;
-  const kind = pick(EVENT_KINDS, rng);
+  // Weighted: canal crises are much rarer than local events.
+  let roll = rng() * EVENT_KINDS.reduce((s, k) => s + (k.weight ?? 1), 0), kind = EVENT_KINDS[0];
+  for (const k of EVENT_KINDS) { roll -= k.weight ?? 1; if (roll < 0) { kind = k; break; } }
   let town: string, road: string | null = null;
-  if (kind.where === "road") {
+  if (kind.where === "canal") {
+    const lanes = Object.keys(content.roads).filter(r => content.roads[r].name === kind.route);
+    if (!lanes.length || w.events.some(e => e.kind === kind.kind)) return;
+    town = roadEnds(lanes[0])[0];   // only needed for bookkeeping: everyone hears canal news
+  } else if (kind.where === "road") {
     road = pick(Object.keys(content.roads), rng);
     town = pick(roadEnds(road), rng);
   } else {
@@ -469,7 +494,8 @@ function maybeStartEvent(w: World, now: number, minutes: number, speed: number, 
     m.stock = Math.max(2, Math.min(m.stock * .4, m.target * .35));
     // Word reaches idle competitors one road away. They must still buy
     // the goods, pay the toll and reach the market before prices recover.
-    const nearby = roadsFrom(town).map(r => otherEnd(r,town));
+    // With a whole world of ports, "nearby" means a short hop away.
+    const nearby = roadsFrom(town).filter(r => content.roads[r].minutes <= 15).map(r => otherEnd(r,town));
     for (const trader of w.traders) {
       if (trader.town && nearby.includes(trader.town)) {
         trader.known[town] = sight(w.towns[town],now);
@@ -482,6 +508,7 @@ function maybeStartEvent(w: World, now: number, minutes: number, speed: number, 
     .replace("{road}", road ? content.roads[road].name : "");
   const e: WorldEvent = {
     id: w.nextEventId++, kind: kind.kind, town, road, goods,
+    ...(kind.route ? { route: kind.route, slow: kind.slow } : {}),
     makeMul: kind.makeMul ?? 1, needMul: kind.needMul ?? 1, danger: kind.danger ?? 0,
     until: now + (length * 60000) / speed, text,
   };
@@ -653,6 +680,7 @@ export type Action =
   | { type: "buy" | "sell"; cartId: number; good: GoodId; qty: number; expectedTotal?: number }
   | { type: "send"; cartId: number; roads: string[] }   // one road, or a chain of them
   | { type: "stop"; cartId: number }                     // drop the rest of the route
+  | { type: "rename"; cartId?: number; name: string }    // a ship, or the company when there is no cartId
   | { type: "buyCart"; cartId: number }
   | { type: "upgrade"; cartId: number };
 
@@ -837,7 +865,29 @@ function drive(w: World, c: Company, cart: Cart, now: number, speed: number) {
   execute(w,c,{type:"send",cartId,roads:[d.road]},now,speed);
 }
 
+// Names: trimmed, single spaces, printable, 1 to 30 characters.
+function cleanName(raw: unknown): string {
+  if (typeof raw !== "string") throw new ActionError("Choose a name.");
+  const name = raw.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  if (!name || name.length > 30) throw new ActionError("Names are 1 to 30 characters.");
+  return name;
+}
+
 export function act(w: World, c: Company, a: Action, now: number, speed: number): void {
+  if (a.type === "rename") {
+    const name = cleanName(a.name);
+    if (a.cartId === undefined) {
+      c.name = name;
+      log(c, now, `The company is now called ${name}.`);
+      return;
+    }
+    const ship = c.carts.find(k => k.id === a.cartId);
+    if (!ship) throw new ActionError("No such ship.");
+    const old = shipName(ship);
+    ship.name = name;
+    log(c, now, `${old} was renamed ${name}.`);
+    return;
+  }
   const cart = c.carts.find(k=>k.id===a.cartId);
   if (!cart) throw new ActionError("No such ship.");
   if (a.type==="release") {

@@ -5,10 +5,10 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { readFile } from "node:fs/promises";
 import { mkdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { join, normalize, extname } from "node:path";
+import { join, normalize, extname, dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
-  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, roadsFrom, shipName, ActionError, CART_PRICE, UPGRADE_PRICE,
+  newWorld, migrate, tick, act, getCompany, sight, season, marketOffers, driverWage, roadsFrom, shipName, stockTarget, ActionError, CART_PRICE, UPGRADE_PRICE,
   type World, type Action, type Sighting,
 } from "./world.ts";
 import { content } from "./content.ts";
@@ -24,8 +24,10 @@ const PLAYER = "local";                          // single player until accounts
 const MAX_BODY = 4096;
 
 // --- Persistence: the whole world as one JSON row. Fine for a handful of players.
-mkdirSync(join(ROOT, "data"), { recursive: true });
-const db = new DatabaseSync(join(ROOT, "data", "world.db"));
+// CARAVAN_DB picks another save file, e.g. to play-test without touching the real world.
+const DB_FILE = process.env.CARAVAN_DB ?? join(ROOT, "data", "world.db");
+mkdirSync(dirname(DB_FILE), { recursive: true });
+const db = new DatabaseSync(DB_FILE);
 db.exec("CREATE TABLE IF NOT EXISTS world (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)");
 
 function load(): World {
@@ -92,6 +94,8 @@ function state(now: number) {
     now, speed: SPEED, season: season(world, now, SPEED), here,
     company: { ...c, carts: c.carts.map(k => ({ ...k, name: shipName(k) })) },
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
+    // Canal crises are world news: everyone sees them, and route times include them.
+    crises: world.events.filter(e => e.route && e.until > now).map(e => ({ route: e.route, slow: e.slow, until: e.until, text: e.text })),
   };
 }
 
@@ -100,7 +104,9 @@ const publicContent = {
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
   orders: content.orders, start: content.economy.startTown,
-  map: content.map, goods: content.goods, towns: content.towns, seasons: content.seasons,
+  map: content.map, goods: content.goods, seasons: content.seasons,
+  // Each port with its normal stock level, so the browser can show shortages and surpluses.
+  towns: Object.fromEntries(Object.entries(content.towns).map(([id, t]) => [id, { ...t, target: stockTarget(id) }])),
   // Lane facts without their shapes; the browser fetches a shape from /api/lane when a ship sails it.
   roads: Object.fromEntries(Object.entries(content.roads).map(([id, { path, hazards, ...r }]) => [id, r])),
   prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },

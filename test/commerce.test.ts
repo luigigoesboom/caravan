@@ -197,3 +197,18 @@ test("a quote that drifted slightly still trades at today's price; a real price 
   run({type:"sell",cartId:1,good:"salt",qty:old.qty,expectedTotal:old.total});
   assert.equal(c.coins, before + better.total);
 });
+
+test("ships and the company can be renamed; names are cleaned and checked", () => {
+  const {c,run} = setup();
+  run({type:"rename",cartId:1,name:"  Sea   Witch  "} as Action);
+  assert.equal(c.carts[0].name,"Sea Witch");
+  run({type:"rename",name:"Northwind & Daughters"} as Action);
+  assert.equal(c.name,"Northwind & Daughters");
+  assert.throws(()=>run({type:"rename",cartId:1,name:"   "} as Action),/1 to 30/);
+  assert.throws(()=>run({type:"rename",cartId:1,name:"x".repeat(31)} as Action),/1 to 30/);
+  assert.throws(()=>run({type:"rename",cartId:9,name:"Ghost"} as Action),/No such ship/);
+  // A ship at sea can still be renamed.
+  run({type:"send",cartId:1,roads:["varn-oskel"]});
+  run({type:"rename",cartId:1,name:"Sea Witch II"} as Action);
+  assert.equal(c.carts[0].name,"Sea Witch II");
+});

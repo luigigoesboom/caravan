@@ -35,7 +35,7 @@ export function checkReturn(st) {
   } catch { /* Private browsing may disable storage. */ }
 }
 
-export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary}) {
+export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton}) {
   const title = text=>el("h2",{className:"sub"},text);
   const hint = text=>el("p",{className:"muted"},text);
   const row = (label,value)=>el("div",{className:"spread"},el("span",{},label),value);
@@ -160,7 +160,7 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     const goods=best(a?.goods,k=>C.goods[k].name);
     const routes=best(a?.routes,k=>k.split(" → ").map(id=>C.towns[id].name).join(" → "));
     const assets=st.assets;
-    book.replaceChildren(el("h2",{},"Company"),
+    book.replaceChildren(el("h2",{},st.company.name ?? "Caravan Shipping"," ",renameButton(null)),
       returnNote?hint(returnNote):"",
       row("Company value",el("strong",{className:"money"},usd(assets.value))),
       hint(`Cash ${usd(st.company.coins)} · Cargo at cost ${usd(assets.stock)} · Fleet ${usd(assets.equipment)}`),

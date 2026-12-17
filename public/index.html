@@ -8,6 +8,7 @@
 </head>
 <body>
   <canvas id="map"></canvas>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
   <nav class="map-tools" aria-label="Map controls">
     <button id="out" aria-label="Zoom out">−</button>
     <button id="fit">Whole world</button>
@@ -29,6 +30,7 @@
   </section>
 
   <div class="feedback">
+    <div id="crisis" class="crisis" role="status" hidden></div>
     <p id="error" role="alert"></p>
     <div id="receipt" role="status"></div>
   </div>
@@ -36,7 +38,7 @@
     <div class="panel header">
       <div class="brand">
         <span class="flag" aria-hidden="true"></span>
-        <b>Caravan Shipping</b>
+        <b id="company-name">Caravan Shipping</b>
       </div>
       <span id="season" class="muted"></span>
       <span class="cash" title="Cash"><strong id="coins">$0</strong></span>

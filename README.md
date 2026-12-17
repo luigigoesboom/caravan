@@ -129,6 +129,24 @@ SQLite save alone:
 CARAVAN_CONTENT=test/fixture node --test test/*.test.ts
 ```
 
+## Canal crises
+
+Now and then a ship grounds in the Suez Canal or drought limits the Panama Canal
+(about once every eight game hours, for one to two hours). It is world news: everyone
+hears it and a banner shows over the map. Every route through that canal takes 2.5x
+(Suez) or 1.8x (Panama) as long while it lasts, so the pathfound alternatives, round
+the Cape or across the other canal, often become the fastest way. Route buttons mark
+affected routes with "canal queue".
+
+## Your company
+
+Rename your ships (the pencil next to a ship's name) and your company (the pencil in
+the Company tab). Hover over a port or ship on the map for a quick summary: country,
+size, what a port makes and wants, where a ship is bound.
+
+To play-test without touching your real save, point the server at another file:
+`CARAVAN_DB=/tmp/test.db PORT=8138 node server/main.ts`.
+
 ## Ports and real trade data
 
 160 real ports in 83 countries, listed with a size tier (hub, large, medium, small)

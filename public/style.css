@@ -177,3 +177,20 @@ td, th { font-variant-numeric: tabular-nums; }
 .header #season { grid-column: 1; font-size: 11px; margin-left: 30px; }
 .header .cash { grid-column: 2; grid-row: 1 / span 2; }
 .header .cash strong { font-size: 21px; }
+
+/* Canal crisis banner: world news over the map. */
+.crisis { background: #4a2418; color: #ffd9c7; border: 1px solid #a8573a !important; padding: 6px 10px; text-align: left; font-size: 12px; }
+.crisis[hidden] { display: none; }
+.crisis div + div { margin-top: 4px; }
+.crisis strong { color: #ffb08f; }
+.port-meta { margin: -2px 0 6px; font-size: 11px; }
+
+/* Map tooltip and rename controls. */
+.tip { position: fixed; z-index: 3; pointer-events: none; white-space: pre-line; max-width: 280px;
+  background: rgba(10, 22, 36, 0.95); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; font-size: 12px; }
+.tip[hidden] { display: none; }
+.rename-button { margin-left: 4px; color: var(--muted); }
+.rename-form { display: flex; gap: 4px; margin-bottom: 6px; }
+.rename-form input { flex: 1; min-width: 0; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); padding: 3px 6px; }
+.header .brand { cursor: default; }
+.rename-button { font-size: 15px; padding: 2px 6px !important; line-height: 1; }

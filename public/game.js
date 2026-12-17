@@ -66,7 +66,8 @@ function routeOf(trip) {
 function roadMinutes(road) {
   const r = C.roads[road];
   const winter = C.seasons.names[st.season] === "winter";
-  return r.minutes * (r.kind === "pass" && winter ? C.seasons.passSlowdownInWinter : 1);
+  const crisis = st.crises?.find(k => k.route === r.name);
+  return r.minutes * (r.kind === "pass" && winter ? C.seasons.passSlowdownInWinter : 1) * (crisis?.slow ?? 1);
 }
 
 function dangerWord(d) {
@@ -78,22 +79,45 @@ function dangerWord(d) {
 const now = () => Date.now() + clockOffset;
 
 let lastShown = "";
+let shownPrices = null;   // the prices on screen, to judge when they moved enough to redraw
+let deferred = 0;         // polls a redraw has waited for the pointer to leave
 
-function accept(state) {
+function accept(state, force = false) {
   if (state.season !== st?.season)
     drawWorld(base, C.map, LAND, C.seasons.names[state.season]);
   st = state;
+  renderCrises();
   checkReturn(state);
   clockOffset = state.now - Date.now();
   if (!st.company.carts.some(c => c.id === selected)) selected = st.company.carts[0].id;
   // Rebuilding the panels replaces their buttons, which can swallow a click
   // in progress, so only rebuild when something visible changed.
-  const quotes = Object.entries(st.here).map(([town, q]) => [town, q.buy, q.sell, Object.values(q.stock).map(Math.floor)]);
+  // Stock only matters to the screen through the shortage and surplus arrows.
+  const quotes = Object.entries(st.here).map(([town, q]) => {
+    const target = C.towns[town]?.target ?? C.targetStock;
+    return [town, q.buy, q.sell, Object.values(q.stock).map(n => (n < target * .5 ? -1 : n > target * 1.35 ? 1 : 0))];
+  });
   const expired = Object.values(st.company.warehouses ?? {}).map(wh => wh.until <= st.now);
   const rivals = view === "ledger" ? st.traders.map(t => t.trip?.to) : [];
-  const shown = JSON.stringify([st.company, quotes, st.season, st.offers, expired, rivals, Math.floor(st.now/86400000)]);
-  if (shown !== lastShown) { render(); lastShown = shown; }
-  else if (openTrader) renderTown();   // merchants move even when nothing of yours changed
+  // Prices drift by a few dollars on almost every poll. Rebuild when the layout or
+  // anything else changes, or when a price moved more than 0.5% from what is on
+  // screen; trades still settle within 1% of the price on the button.
+  const prices = [];
+  const shape = JSON.stringify([st.company, quotes, st.season, st.offers, expired, rivals, Math.floor(st.now/86400000)],
+    (k, v) => (typeof v === "number" && Math.abs(v) >= 1000 && k !== "coins" && k !== "id" ? (prices.push(v), 0) : v));
+  const moved = !shownPrices || shownPrices.length !== prices.length
+    || prices.some((p, i) => Math.abs(p - shownPrices[i]) > Math.abs(shownPrices[i]) * 0.005);
+  // While the pointer is over a panel the player may be about to click, wait up to two
+  // polls before replacing its buttons. A click on a stale price that moved too far is
+  // refused by the server, and the panel refreshes straight away.
+  const typing = document.activeElement?.closest?.(".rename-form");   // never wipe a name being typed
+  const aiming = !force && (typing || (document.querySelector(".hud.right:hover, .hud.town:hover") && deferred < 2));
+  if ((shape !== lastShown || moved) && aiming) deferred++;
+  else if (shape !== lastShown || moved) { render(); lastShown = shape; shownPrices = prices; deferred = 0; }
+  else {
+    document.getElementById("coins").textContent = usd(st.company.coins);   // cash has no buttons
+    if (openTrader) renderTown();   // merchants move even when nothing of yours changed
+  }
 }
 
 // Returns [ok, body], or null if the server could not be reached.
@@ -135,12 +159,12 @@ async function act(action) {
     if (!r[0]) {
       showError(r[1].error);
       const latest = await request("/api/state");
-      if (latest?.[0]) accept(latest[1]);
+      if (latest?.[0]) accept(latest[1], true);   // show the new price straight away
       return;
     }
     const before = st.company;
     if (action.type === "send") openTown = openGood = openTrader = null;
-    accept(r[1]);
+    accept(r[1], true);   // the player just acted: always show the result
     const bonus = (st.company.guild?.completed ?? 0) > (before.guild?.completed ?? 0);
     const entries = st.company.log.slice(0, bonus ? 2 : 1);
     const receipt = document.getElementById("receipt");
@@ -245,7 +269,7 @@ let batch = 0;
 let view = "market", chartTown = "", chartGood = "", storageBatch = 1000;
 const book = document.getElementById("book");
 const desk = document.getElementById("desk");
-const companyUI = buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary});
+const companyUI = buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton});
 document.getElementById("away").onclick = () => switchView("company");
 function switchView(name) {
   if (name === "company") document.getElementById("away").hidden = true;
@@ -267,6 +291,7 @@ function render() {
   book.hidden = view === "market";
   document.getElementById("carts").parentElement.hidden = c.carts.length === 1;
   document.getElementById("coins").textContent = usd(c.coins);
+  document.getElementById("company-name").textContent = c.name ?? "Caravan Shipping";
   document.getElementById("season").textContent = C.seasons.names[st.season];
 
   document.getElementById("carts").replaceChildren(...c.carts.map(cart => {
@@ -464,7 +489,7 @@ function renderCart(cart) {
     let at = cart.trip.to;
     const later = (cart.plan ?? []).map(r => townName(at = otherEnd(r, at)));
     panel.replaceChildren(
-      el("h2", { textContent: `${cart.name} at sea · ${C.roads[cart.trip.road].name}` }),
+      el("h2", {}, `${cart.name} at sea · ${C.roads[cart.trip.road].name} `, renameButton(cart)),
       el("p", {}, `Bound for ${townName(cart.trip.to)}, docks in `, el("span", { className: "eta", dataset: { arrive: cart.trip.arriveAt } }), "."),
       later.length ? el("p", {}, `Then on to ${later.join(" → ")}.`) : "",
       el("p", { className: "muted", textContent: `Carrying: ${cargo}` }),
@@ -489,12 +514,12 @@ function renderCart(cart) {
         { disabled: !qty, title, className: type, ariaLabel: title }));
     }
     return el("tr", {},
-      el("td", {}, goodLink(g, goodKind(town, g)), supplyFlag(st.here[cart.town],g)),
+      el("td", {}, goodLink(g, goodKind(town, g)), supplyFlag(st.here[cart.town],g,cart.town)),
       el("td", { textContent: cart.cargo[g] || "–" }), cell("buy"), cell("sell"));
   });
 
   panel.replaceChildren(
-    el("h2", { textContent: `${cart.name} in ${town.name} · ${load(cart)}/${cart.capacity} containers` }),
+    el("h2", {}, `${cart.name} in ${town.name} · ${load(cart)}/${cart.capacity} containers `, renameButton(cart)),
     el("p", { className: "legend" }, el("span", { className: "made", textContent: "made here" }), " · ", el("span", { className: "wanted", textContent: "wanted here" })),
     el("div", { className: "batch" }, "Quantity",
       ...["1","5","Max"].map((n,i) => button(n, () => { batch = i; renderCart(cart); },
@@ -509,10 +534,36 @@ function renderCart(cart) {
   );
 }
 
-function supplyFlag(q,g) {
-  const n = q.stock?.[g];
-  if (n < C.targetStock*.5) return el("span",{className:"wanted",title:"Shortage · low stock"}," ↑");
-  if (n > C.targetStock*1.35) return el("span",{className:"made",title:"Surplus · high stock"}," ↓");
+// Compared with the port's own normal stock: a hub holds far more than a small harbour.
+// Canal crises are world news: a banner over the map while one lasts.
+function renderCrises() {
+  const box = document.getElementById("crisis");
+  const list = st.crises ?? [];
+  box.hidden = !list.length;
+  box.replaceChildren(...list.map(k => el("div", {},
+    el("strong", {}, "⚠ "), k.text, " ",
+    el("span", { className: "muted" }, "Clears in ", el("span", { className: "eta", dataset: { arrive: k.until } })))));
+  updateClocks();   // fill the countdown now, not on the next clock tick
+}
+
+// Rename a ship (or, with no cart, the company) with an inline text box.
+function renameButton(cart) {
+  return button("✎", (e) => {
+    const holder = e.currentTarget.parentElement;
+    const input = el("input", { value: cart?.name ?? st.company.name ?? "Caravan Shipping", maxLength: 30, className: "rename" });
+    const form = el("form", { className: "rename-form" }, input, button("Save", null, { type: "submit" }),
+      button("Cancel", () => render(), { type: "button" }));
+    form.onsubmit = ev => { ev.preventDefault(); act({ type: "rename", ...(cart ? { cartId: cart.id } : {}), name: input.value }); };
+    holder.replaceWith(form);
+    input.focus();
+    input.select();
+  }, { className: "link rename-button", title: cart ? `Rename ${cart.name}` : "Rename your company" });
+}
+
+function supplyFlag(q,g,town) {
+  const n = q.stock?.[g], target = C.towns[town]?.target ?? C.targetStock;
+  if (n < target*.5) return el("span",{className:"wanted",title:"Shortage · low stock"}," ↑");
+  if (n > target*1.35) return el("span",{className:"made",title:"Surplus · high stock"}," ↓");
   return "";
 }
 
@@ -605,6 +656,7 @@ function routeSummary(from, roads) {
   const bits = [way, clock((minutes * 60000) / st.speed), dangerWord(danger)];
   if (tolls) bits.push(`toll ${usd(tolls)}`);
   if (snow) bits.push("snow");
+  if (roads.some(r => st.crises?.some(k => k.route === C.roads[r].name))) bits.push("⚠ canal queue");
   return bits.join(" · ");
 }
 
@@ -654,6 +706,7 @@ function renderTown() {
     el("div", { className: "title" },
       el("strong", { textContent: town.name }),
       button("×", () => openTownPanel(null), { className: "close", title: "Close" })),
+    town.country ? el("p", { className: "muted port-meta", textContent: `${town.country} · ${{ hub: "major hub", large: "large port", medium: "port", small: "small harbour" }[town.tier] ?? "port"}` }) : "",
     goodsLine("makes ", town.makes, "made"),
     goodsLine("wants ", town.needs, "wanted"),
     el("h2", { className: "sub" }, "prices · ", s ? heardSpan(s, live) : "unknown"),
@@ -716,7 +769,8 @@ let LAND = null;                       // decoded land grid
 const cam = { x: 0, y: 0, z: 1 };      // view's top-left in base pixels; z = screen px per base px
 let dpr = 1;
 let satellite = localStorage.getItem("caravan.map") !== "pixel";   // which map style the player picked
-const SHIP = 22;                       // ship icon size on screen
+const SHIP = 22;
+const PORT_DOT = { hub: 5, large: 4, medium: 3.3, small: 2.6 };   // port dot radius by size                       // ship icon size on screen
 const portSpots = [];                  // where ports and their labels were drawn, for clicking
 
 // Where a ship is, in grid cells. At sea it moves along its lane at an even speed.
@@ -848,10 +902,16 @@ function draw() {
   portSpots.length = 0;
   for (const [id, t] of Object.entries(C.towns))
     for (const [x, y] of screenPoints(t.pos)) {
+      // Size shows how big the port is; hubs get a brass ring.
+      const r = PORT_DOT[t.tier] ?? 3.5;
       ctx.fillStyle = "#0d1b2a";
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, 7); ctx.fill();
       ctx.fillStyle = id === openTown ? SELECTED_COLOR : "#f3f6fa";
-      ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      if (t.tier === "hub") {
+        ctx.strokeStyle = "#f2c46d"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, 7); ctx.stroke();
+      }
       portSpots.push({ id, x, y, box: null });
     }
 
@@ -899,14 +959,16 @@ function draw() {
   const order = C.orders[st?.company.guild?.completed ?? 0];
   const goal = sel?.sealed || sel?.town === order?.from ? order?.to : order?.from;
   const mine = new Set(st?.company.carts.flatMap(k => [k.town, k.trip?.to]).filter(Boolean));
-  const rank = id => (id === goal ? 0 : id === openTown ? 1 : mine.has(id) ? 2 : 3);
+  // Goal, open port and your ports first; then the biggest ports, so hubs keep their names when crowded.
+  const TIER_RANK = { hub: 0, large: 1, medium: 2, small: 3 };
+  const rank = id => (id === goal ? 0 : id === openTown ? 1 : mine.has(id) ? 2 : 3 + (TIER_RANK[C.towns[id].tier] ?? 2) / 10);
   const placed = [];
   for (const spot of portSpots.slice().sort((a, b) => rank(a.id) - rank(b.id))) {
     ctx.font = "bold 13px Georgia, serif";
     const name = (spot.id === goal ? "◆ " : "") + C.towns[spot.id].name;
     const w = Math.ceil(ctx.measureText(name).width / 2) + 6;
     const box = [spot.x - w, spot.y + 8, spot.x + w, spot.y + 28];
-    if (rank(spot.id) === 3 && placed.some(b => overlaps(b, box))) continue;
+    if (rank(spot.id) >= 3 && placed.some(b => overlaps(b, box))) continue;
     spot.box = boxText(name, spot.x, spot.y + 22, spot.id === goal);
     placed.push(spot.box);
   }
@@ -923,7 +985,13 @@ canvas.addEventListener("pointerdown", e => {
 });
 
 canvas.addEventListener("pointermove", e => {
-  if (!press) { canvas.style.cursor = hitAt(e.clientX, e.clientY) ? "pointer" : ""; return; }
+  if (!press) {
+    const hit = hitAt(e.clientX, e.clientY);
+    canvas.style.cursor = hit ? "pointer" : "";
+    showTip(hit, e.clientX, e.clientY);
+    return;
+  }
+  showTip(null);
   const dx = e.clientX - press.x, dy = e.clientY - press.y;
   if (!press.dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
   press.dragging = true;
@@ -943,6 +1011,29 @@ canvas.addEventListener("pointerup", e => {
   else if (hit?.trader) openTraderPanel(hit.trader);
   else openTownPanel(hit?.town ?? null);   // clicking empty map closes the panel
 });
+
+const tip = document.getElementById("tip");
+const SIZE_WORD = { hub: "major hub", large: "large port", medium: "port", small: "small harbour" };
+function showTip(hit, x, y) {
+  let text = "";
+  if (hit?.town) {
+    const t = C.towns[hit.town];
+    text = `${t.name} · ${t.country} · ${SIZE_WORD[t.tier] ?? "port"}` +
+      (t.makes.length ? `\nmakes ${t.makes.join(", ")}` : "") + (t.needs.length ? `\nwants ${t.needs.join(", ")}` : "");
+  } else if (hit?.cart) {
+    const k = st.company.carts.find(c => c.id === hit.cart);
+    text = k ? `${k.name} · ${k.town ? `in ${townName(k.town)}` : `bound for ${townName(k.trip.to)}`} · ${load(k)}/${k.capacity} containers` : "";
+  } else if (hit?.trader) {
+    const t = st.traders.find(k => k.id === hit.trader);
+    text = t ? `${t.name} Lines · ${t.town ? `in ${townName(t.town)}` : `bound for ${townName(t.trip.to)}`}` : "";
+  }
+  tip.hidden = !text;
+  if (!text) return;
+  tip.textContent = text;
+  tip.style.left = `${x + 14}px`;
+  tip.style.top = `${y + 14}px`;
+}
+canvas.addEventListener("pointerleave", () => showTip(null));
 
 // Your ships first, then other merchants, then ports (dot or label).
 function hitAt(clientX, clientY) {
