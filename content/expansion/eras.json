@@ -1,0 +1,9 @@
+{
+  "start": {"name":"Independent operator","value":0,"description":"Local exports, discovery and coastal vessels"},
+  "regional": {"name":"Regional carrier","value":1000000,"description":"Specialist holds, chilled freight and overseas agencies"},
+  "international": {"name":"International shipping","value":5000000,"description":"Gas, chemicals and heavy cargo"},
+  "industrial": {"name":"Industrial logistics","value":25000000,"description":"Industrial concessions and deep-sea fleets"},
+  "conglomerate": {"name":"Shipping conglomerate","value":100000000,"description":"Private infrastructure and new propulsion"},
+  "global": {"name":"Global corporation","value":500000000,"description":"Autonomous carriers and large construction"},
+  "empire": {"name":"Maritime empire","value":1000000000,"description":"Flagship engineering and the final world projects"}
+}

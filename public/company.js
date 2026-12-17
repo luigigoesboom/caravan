@@ -17,13 +17,15 @@ document.addEventListener("visibilitychange",()=>{ if (document.hidden) returnin
 export function checkReturn(st) {
   if (document.hidden) return;
   const {profit=0,trips=0} = st.company.accounts?.total ?? {};
+  const laps=st.company.career?.laps??0;
   const key = "caravan.lastSeen";
   try {
     const prev = JSON.parse(localStorage.getItem(key) || "null");
     if ((firstVisit || returning) && prev?.epoch===st.epoch && st.now-prev.at>=60000) {
-      const paused = st.company.carts.filter(k=>k.driver?.paused).length;
+      const paused = st.company.carts.filter(k=>k.driver?.paused || k.loop?.wait).length;
       const count = trips-prev.trips;
-      returnNote = `While you were away · ${count} ship${count===1?"":"s"} docked · ${signed(profit-prev.profit)} profit` +
+      returnNote = `While you were away · ${count} arrival${count===1?"":"s"} · ${signed(profit-prev.profit)} profit` +
+        (laps>(prev.laps??laps) ? " · "+(laps-prev.laps)+" circuits" : "") +
         (paused ? ` · ${paused} paused` : "");
       const note = document.getElementById("away");
       note.textContent = returnNote;
@@ -31,11 +33,11 @@ export function checkReturn(st) {
     }
     firstVisit=returning=false;
     if (!prev || prev.epoch!==st.epoch || st.now-prev.at>=5000 || prev.profit!==profit || prev.trips!==trips)
-      localStorage.setItem(key,JSON.stringify({epoch:st.epoch,at:st.now,profit,trips}));
+      localStorage.setItem(key,JSON.stringify({epoch:st.epoch,at:st.now,profit,trips,laps}));
   } catch { /* Private browsing may disable storage. */ }
 }
 
-export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton}) {
+export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton,fuelFor}) {
   const title = text=>el("h2",{className:"sub"},text);
   const hint = text=>el("p",{className:"muted"},text);
   const row = (label,value)=>el("div",{className:"spread"},el("span",{},label),value);
@@ -79,10 +81,10 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     let out, back, state = st;
     function fields(from,to,optional) {
       const carries = C.shipTypes?.[cart.type ?? C.startShip]?.cargo;
-      const options = Object.keys(C.goods).filter(g=>!carries || carries.includes(g)).map(g=>[g,C.goods[g].name]);
+      const options = Object.keys(C.goods).filter(g=>(!carries || carries.includes(g)) && (!C.pack?.goods[g]?.requires || cart.certificates?.includes(C.pack.goods[g].requires))).map(g=>[g,C.goods[g].name]);
       if (optional) options.unshift(["","Empty"]);
       const good = select(options);
-      good.value = C.towns[from].makes.find(g=>!carries || carries.includes(g)) ?? options[0]?.[0] ?? "";
+      good.value = C.towns[from].makes.find(g=>options.some(([id])=>id===g)) ?? options[0]?.[0] ?? "";
       const input = max=>el("input",{type:"number",min:1,max,required:true});
       const qty=input(Math.min(1000,cart.capacity)), buy=input(9999999), sell=input(9999999);
       qty.value = Math.min(5,cart.capacity);
@@ -108,7 +110,7 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       const wage=state.wages[road.value], toll=C.roads[road.value].toll ?? 0;
       details.textContent=routeSummary(here,[road.value],cart)+" · crew "+usd(wage ?? 0)+" each way";
       const edge = r=>r?(r.minSell-r.maxBuy)*r.qty:0;
-      const fuel=Math.round((C.roads[road.value].km ?? 0)*(C.shipTypes?.[cart.type ?? C.startShip]?.fuelPerKm ?? 0));
+      const fuel=fuelFor(cart,road.value);
       const net=edge(out())+edge(back())-2*(wage+toll+fuel);
       estimate.className=net<=0?"wanted":"made";
       estimate.textContent="At your limits · "+signed(net)+" per round voyage";
@@ -151,7 +153,10 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
       return el("div",{title:d+" · "+signed(n)},d.slice(5),bar);
     }));
     const driver=el("div",{className:"deal"});
-    if (cart.driver) status(st,C,cart,driver);
+    if (cart.loop) driver.append(button("Manage circuit",()=>switchView("routes")));
+    else if (cart.driver) status(st,C,cart,driver);
+    else if (cart.job) driver.append(button("Manage contract",()=>switchView("contracts")));
+    else if (st.company.career && st.company.career.rep<10) driver.append(hint("Fixed liner services unlock at 10 reputation."));
     else {
       const ready=cart.town && !Object.values(cart.cargo).some(Boolean);
       driver.append(button("Start a liner service · "+cart.name,()=>setup(st,C,cart),{className:"primary",disabled:!ready}));
@@ -165,14 +170,14 @@ export function buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,ro
     book.replaceChildren(el("h2",{},st.company.name ?? "Caravan Shipping"," ",renameButton(null)),
       returnNote?hint(returnNote):"",
       row("Company value",el("strong",{className:"money"},usd(assets.value))),
-      hint(`Cash ${usd(st.company.coins)} · Cargo at cost ${usd(assets.stock)} · Fleet ${usd(assets.equipment)}`),
+      hint(`Cash ${usd(st.company.coins)} · Cargo at cost ${usd(assets.stock)} · Fleet ${usd(assets.equipment)} · Bonds ${usd(assets.bonds??0)}`),
       row("Today · UTC",amount(today.profit??0)),
       row("Profit since tracking began",amount(t?.profit??0)),
       driver,
       title("Daily profit · 7 days"),chart,
       title("Today’s accounts"),
-      ...[["Sales","sales"],["Cost of cargo sold","cost"],["Contract bonuses","bonuses"],["Canal tolls","tolls"],["Fuel","fuel"],
-        ["Crew","wages"],["Terminal leases","rent"],["Cargo lost at sea","losses"]].map(([label,key])=>row(label,usd(today[key]??0))),
+      ...[["Sales","sales"],["Cost of cargo sold","cost"],["Contract bonuses","bonuses"],["Canal tolls","tolls"],["Running costs","fuel"],["Engineering","service"],["Expansion income","earnings"],["Development & donations","investment"],
+        ["Crew","wages"],["Terminal leases","rent"],["Uninsured losses & bonds","losses"]].map(([label,key])=>row(label,usd(today[key]??0))),
       hint(`Invested today · Cargo ${usd(today.purchases??0)} · Fleet ${usd(today.equipment??0)}. Cargo counts as a cost only when sold or lost.`),
       assets.unknown || t?.unpriced ? hint(`${assets.unknown} containers with unknown cost excluded from value. Sales without costs (${usd(t?.unpriced??0)}) excluded from profit.`) : "",
       title("Ship earnings · all time"),

@@ -16,15 +16,87 @@ wanted. Prices move when you trade
 and recover over time; prices in other towns are only known as of the last time
 you heard.
 
-## Guild commissions
+## Bridge controls
 
-Follow eight optional orders around the world, starting with five steel from
-Rotterdam to Istanbul. Click either town in the order to inspect it or plan travel.
-The gold diamond marks the destination. Buy at the named source while the
-order is active to seal goods, then sell at the destination for normal market
-prices. The guild pays a one-time bonus when the full quantity arrives and
-sells. Multiple carts and trips count together. Cargo bought before the order
-started remains ordinary stock. Free trading continues after the final order.
+Hover over a port to preview the fastest lane. Click to keep it selected as
+you switch tabs. When Freight has a matching opportunity, the port panel
+shows the estimated return for one load, including fuel and tolls. **Load &
+sail** buys that quantity and departs together. If the quote is stale or
+the voyage is unaffordable, neither action happens. Selling on arrival is
+still up to you. The fleet card keeps the departure estimate for this page
+session. Profit comes from the accounts, and distance counts completed
+legs since distance tracking was added.
+
+**Ship & flag** changes the selected ship’s hull and the company pennant.
+**Follow** tracks the selected ship until you pan or fit the world. Cyan
+rings show ports with multiple ships docked or inbound. Night shading
+uses approximate local solar time and has no effect on travel. **Sound**
+is optional and pauses in hidden tabs.
+
+On narrow screens drag the ship summary up or down, or tap it to cycle
+between collapsed, half-height and expanded panels.
+
+## Campaign and idle play
+
+A fresh company starts with ten nearby market reports and a temporary surplus
+of electronics and spice. Compare **Freight** with the two optional guided
+jobs (Rotterdam–Gdańsk steel and Hamburg–Dublin cars). Their bonuses are
+$6,000 and $9,000. Finish both for the rotating **Contracts** board.
+Previously started deliveries with sealed cargo or partial sales can finish.
+
+The board changes every 30 game minutes. Each ship can take one job, up
+to two at once across the fleet (four at 20 reputation). Buy on the selected
+ship after accepting, then sell at the destination. Procurement allows any
+source. Supply and exclusive jobs may take several trips. Charters supply
+the load and sail immediately. Express and relief jobs have tight deadlines.
+Bonds stay on the balance sheet until refunded or forfeited. Late delivery
+pays 40% and costs the bond and one reputation point. At twice the deadline
+the job expires. Cancel in port for the same penalty without payment.
+A rival delivery can clear an unaccepted offer.
+
+### Building an automated network
+
+| Reputation | Unlock |
+| --- | --- |
+| 4 | Run a two- or three-port circuit once |
+| 10 | Fixed liner services and terminal orders |
+| 20 | Automatic round trips, exclusive jobs and four job slots |
+| 40 | Automatic triangles |
+| 80 | Maritime group rank |
+
+Automatic circuits also require a completed trial and eight visited ports.
+**Routes** compares suggested itineraries and lets you quote custom stops.
+The first estimate uses surveyed prices and available cash. Dispatch checks
+your cash reserve and minimum profit again. A circuit sells the incoming
+load and chooses an affordable cargo for each leg, including sailing empty
+when that improves the whole route. A trial returns home even if prices fall,
+subject to the reserve. Permanent services refresh their port reports and
+retry every five game minutes when projected margins fall short. Taking
+control mid-leg keeps the current voyage and its cargo. Choose **Repeat
+circuit** on a qualifying trial to keep sailing or **Stop after lap**
+to finish at home. Routes lists any unmet requirements.
+
+During a Suez closure, ships approaching the crossing wait there until
+reopening. Ships already through or arriving after reopening are unaffected.
+**Show canal** centres the map on the queue. Automatic circuits compare
+available detours at departure. Ships at sea keep their current lane.
+
+The simulation runs with the tab closed and catches up on server restart.
+There is no idle upkeep. Voyages pay for fuel, handling and maintenance,
+plus optional cover for 80% of lost cargo basis. Wear increases burn until
+a scheduled overhaul every 30,000 km. Service early or buy an efficient engine
+in Cargo. Fixed lines and circuits pay crew on every departure.
+
+**World** tracks forecasts, events, rivals, market share and milestones.
+Visit new ports, complete jobs and profit on circuits to earn reputation.
+Outsell the leading rival with at least 100 units in a region for a 20%
+circuit crew discount there. Market leader requires 500 units, 15% worldwide
+share and first place for four seasons. Play continues afterwards. Extend
+the milestone list in `server/campaign.ts` with stable names so existing
+saves keep earned awards.
+
+Run `node --test test/campaign.test.ts` against the real shipping map without
+a CARAVAN_CONTENT override. These tests use isolated worlds in memory.
 
 Drag to pan, use the wheel or zoom buttons, and choose Fit map to reset.
 The travel journal records trades, guild rewards and news.
@@ -49,9 +121,11 @@ older saves without cost data shows no margin until sold through.
   parked every five game minutes, on visits and when trading. Rapid changes
   are grouped. Charts space observations evenly and leave unseen markets
   frozen at the last quote. A warehouse alone gives no new price information.
-- **Storage** costs 12 coins for 80 spaces for one season's length (120 game
+- **Terminals** costs $12,000 for 80 spaces for one season's length (120 game
   minutes). A cart in town can deposit unsealed goods or collect them.
-  Expired leases allow free withdrawals and never renew automatically.
+  Expired leases allow free withdrawals. Terminal orders can optionally renew
+  a lease and trade up to five units every three game minutes within price,
+  inventory and cash limits. A sell-only rule uses a zero buy threshold.
   Stored goods retain their purchase cost. Only the quantity still needed for
   a guild order is sealed.
 
@@ -72,11 +146,11 @@ Journey margins group sales by the last dispatched origin and destination.
 Tracking starts with the first recorded activity. Unpriced legacy inventory
 and the proceeds from selling it are excluded from value and profit respectively.
 
-Park an empty cart and choose **Company → Set up driver**. Pick one road,
+Park an empty ship and choose **Company → Start a liner service**. Pick one road,
 an outbound load and a return load (or Empty). Limits apply to every unit,
 including the last one after the price moves. **Hire and start** puts that
-cart on repeat immediately. Each departure costs 2 coins plus 1 per three
-game minutes rounded up, plus any toll. Winter pass delays affect wages.
+cart on repeat immediately. Each departure costs $2,000 plus $1,000 per three
+game minutes rounded up, plus running costs and any toll. Winter pass delays affect wages.
 The driver follows your limits even if you set a loss-making route.
 
 A failed limit, insufficient coins, short supply or a bandit strike pauses
@@ -244,3 +318,7 @@ Tiles: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
   and only receives what the player is allowed to know (live prices only where
   they have a cart).
 - One system at a time, and play it before adding the next.
+
+## World Atlas
+
+See the [content guide](content/expansion/README.md) to add cargo, ships, port specialties, production, campaigns, technologies, encounters, eras and projects or adjust discovery rewards.

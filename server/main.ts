@@ -1,3 +1,5 @@
+import {auction} from "./expansion.ts";
+import {passages,canalPosition,SUEZ} from "./suez.ts";
 // HTTP server: serves public/, exposes the JSON API, ticks and saves the world.
 // Run with: node server/main.ts   (Node 22.18+, no npm packages needed)
 
@@ -12,6 +14,7 @@ import {
   type World, type Action, type Sighting,
 } from "./world.ts";
 import { content } from "./content.ts";
+import { dashboard, plans, region, hasFeed } from "./campaign.ts";
 import { assets } from "./accounts.ts";
 
 const PORT = Number(process.env.PORT ?? 8080);
@@ -84,8 +87,11 @@ function readBody(req: IncomingMessage): Promise<string> {
 function state(now: number) {
   const c = getCompany(world, PLAYER, now);
   const here: Record<string, Sighting> = {};
+  if(c.progress) for(const id of Object.keys(content.towns)) if(hasFeed(c,id)) here[id]=sight(world.towns[id],now);
   for (const cart of c.carts) if (cart.town) here[cart.town] = sight(world.towns[cart.town], now);
   return {
+    campaign:dashboard(world,c,now,SPEED),
+    auction:auction(world,c,now,SPEED),
     offers: marketOffers(world, c, SPEED),
     assets: assets(c), epoch: world.epoch,
     // Wages only for lanes this player could use now: from ports with a ship, and driver routes.
@@ -95,21 +101,22 @@ function state(now: number) {
     company: { ...c, carts: c.carts.map(k => ({ ...k, name: shipName(k), type: k.type ?? content.economy.startShip })) },
     traders: world.traders.map(t => ({ id: t.id, name: t.name, town: t.town, trip: t.trip })),
     // Canal crises are world news: everyone sees them, and route times include them.
-    crises: world.events.filter(e => e.route && e.until > now).map(e => ({ route: e.route, slow: e.slow, until: e.until, text: e.text })),
+    crises: world.events.filter(e => e.route && e.until > now).map(e => ({ route: e.route, slow: e.route===SUEZ?1:e.slow, until:e.until, text:e.route===SUEZ?"Suez Canal closed after a grounding.":e.text, suez:e.route===SUEZ?canalPosition:undefined })),
   };
 }
 
 // The fixed map and rules the browser needs to draw and explain things.
 const publicContent = {
+  pack:content.pack,
   targetStock: content.economy.targetStock,
   warehouse: { rent: content.economy.warehouseRent, capacity: content.economy.warehouseCapacity },
   orders: content.orders, start: content.economy.startTown,
   shipTypes: content.shipTypes, startShip: content.economy.startShip,
   map: content.map, goods: content.goods, seasons: content.seasons,
   // Each port with its normal stock level, so the browser can show shortages and surpluses.
-  towns: Object.fromEntries(Object.entries(content.towns).map(([id, t]) => [id, { ...t, target: stockTarget(id) }])),
+  towns: Object.fromEntries(Object.entries(content.towns).map(([id, t]) => [id, { ...t, area:content.pack?region(id):undefined, target: stockTarget(id) }])),
   // Lane facts without their shapes; the browser fetches a shape from /api/lane when a ship sails it.
-  roads: Object.fromEntries(Object.entries(content.roads).map(([id, { path, hazards, ...r }]) => [id, r])),
+  roads: Object.fromEntries(Object.entries(content.roads).map(([id, { path, hazards, ...r }]) => [id, {...r,suez:passages[id]}])),
   prices: { cart: CART_PRICE, upgrade: UPGRADE_PRICE },
 };
 const publicContentJson = JSON.stringify(publicContent);
@@ -142,6 +149,12 @@ createServer(async (req, res) => {
       const lane = content.roads[url.searchParams.get("id") ?? ""];
       if (!lane?.path) return sendJson(res, 404, { error: "No such lane." });
       return sendJson(res, 200, lane.path, gz, "max-age=3600");
+    }
+    if (url.pathname === "/api/circuits" && req.method==="GET") {
+      tick(world,now,SPEED);
+      const company=getCompany(world,PLAYER,now);
+      const ship=company.carts.find(k=>k.id===Number(url.searchParams.get("ship")));
+      return sendJson(res,200,ship && company.career ? plans(world,company,ship,SPEED,url.searchParams.getAll("via")) : [],gz);
     }
     if (url.pathname === "/api/state" && req.method === "GET") {
       tick(world, now, SPEED);

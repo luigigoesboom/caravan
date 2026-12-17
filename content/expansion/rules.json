@@ -1,0 +1,25 @@
+{
+  "trade": {
+    "levels": [
+      {"units":0,"name":"Visitor","premium":0},
+      {"units":10,"name":"Regular","premium":1},
+      {"units":30,"name":"Partner","premium":2},
+      {"units":75,"name":"Preferred carrier","premium":3},
+      {"units":150,"name":"Local agent","premium":4},
+      {"units":300,"name":"Port leader","premium":5}
+    ],
+    "reportCost":1800,"officeCost":240000,"officeLevel":2,"liveLevel":4,
+    "symbols":{"dry":"▲","box":"▣","luxury":"♦","cold":"❄","chemical":"⚗","heavy":"⚙","liquid":"◉","gas":"♨","vehicle":"⚒"},
+    "shortage":0.75,"surplus":1.25,"busy":3,
+    "uncertainty":{"base":2,"ageMinutes":5,"rival":4,"maximum":35},
+    "cards":5,
+    "priorities":{"mission":"Campaign delivery","aboard":"Already aboard","partner":"Port milestone","discovery":"New port","demand":"Local demand","safe":"Lower exposure","profit":"Trading margin"}
+  },
+  "charter": {"rates":[100,50,15,0],"sharedPercent":65},
+  "baseGroups": {"dry":["ore","coal","timber","grain","steel"],"box":["textiles","steel","coffee","wine","spice","electronics"],"liquid":["oil"],"vehicle":["cars"]},
+  "extend": {"feeder":["box"],"bulk":["dry"],"tanker":["liquid"],"boxship":["box","luxury"]},
+  "auction": {"minutes":45,"discount":[15,22,28,35]},
+  "encounter": {"chance":0.33,"cooldown":15},
+  "discovery": {"every":10,"reward":15000},
+  "projectInstallment": 1000000
+}

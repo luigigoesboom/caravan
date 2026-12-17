@@ -9,11 +9,23 @@
 <body>
   <canvas id="map"></canvas>
   <div id="tip" class="tip" role="tooltip" hidden></div>
+  <aside id="layers" hidden aria-label="Map layers">
+    <select aria-label="Map layer" id="layer">
+      <option value="base">Map layers</option><option value="demand">Demand</option>
+      <option value="price">Sale prices</option><option value="industry">Industries</option>
+      <option value="traffic">Congestion</option><option value="flows">Trade flows</option>
+      <option value="rivals">Rival lanes</option><option value="standing">Relationships</option>
+    </select>
+    <select aria-label="Map commodity" id="layer-good" hidden></select>
+    <small id="layer-key"></small>
+  </aside>
   <nav class="map-tools" aria-label="Map controls">
     <button id="out" aria-label="Zoom out">−</button>
     <button id="fit">Whole world</button>
     <button id="in" aria-label="Zoom in">+</button>
     <button id="style" aria-pressed="true" title="Switch between satellite imagery and the pixel map">Satellite</button>
+    <button id="follow" aria-pressed="false">Follow</button>
+    <button id="sound" aria-pressed="false">Sound</button>
   </nav>
   <small class="credit" id="credit">Imagery: NASA Blue Marble · Coastlines: Natural Earth · Trade: UN Comtrade 2022</small>
 
@@ -30,11 +42,13 @@
   </section>
 
   <div class="feedback">
+    <section id="campaign-focus" aria-label="Main campaign" aria-live="polite" hidden></section>
     <div id="crisis" class="crisis" role="status" hidden></div>
     <p id="error" role="alert"></p>
     <div id="receipt" role="status"></div>
   </div>
   <section class="hud right">
+    <button id="handle" aria-label="Change panel height"></button>
     <div class="panel header">
       <div class="brand">
         <span class="flag" aria-hidden="true"></span>
@@ -48,18 +62,39 @@
       <button data-view="ledger">Freight</button>
       <button data-view="history">Prices</button>
       <button data-view="storage">Terminals</button>
+      <button data-view="contracts">Contracts</button>
+      <button data-view="routes">Routes</button>
+      <button data-view="world">World</button>
       <button data-view="company">Company</button>
     </nav>
+    <button id="atlas-open" hidden></button>
     <button id="away" hidden></button>
     <div class="panel" id="guild"></div>
-    <div class="panel">
-      <h2>Fleet</h2>
+    <div id="fleet" class="panel">
+      <div id="fleet-picker" hidden></div>
+      <div class="spread"><h2>Fleet</h2><button id="paint">Ship &amp; flag</button></div>
       <div id="carts"></div>
     </div>
     <div class="panel" id="cart-panel"></div>
     <div class="panel" id="book" hidden></div>
   </section>
 
+  <dialog id="atlas" aria-labelledby="atlas-heading">
+    <header><div><h1 id="atlas-heading">Company atlas</h1><div id="atlas-balance"></div></div>
+      <button id="atlas-close" aria-label="Close atlas">×</button></header>
+    <nav id="atlas-tabs" aria-label="Atlas sections"></nav>
+    <div id="atlas-tools"><input id="atlas-search" type="search" placeholder="Search this section" aria-label="Search this section"><span id="atlas-count"></span></div>
+    <div id="atlas-result" role="status"></div>
+    <div id="atlas-list"></div>
+  </dialog>
+  <dialog id="livery">
+    <form method="dialog">
+      <h2>Shipping colours</h2>
+      <label>Selected hull <input type="color" id="hull"></label>
+      <label>Company flag <input type="color" id="flag"></label>
+      <div class="spread"><button value="cancel">Cancel</button><button class="primary" value="save">Apply</button></div>
+    </form>
+  </dialog>
   <script type="module" src="game.js"></script>
 </body>
 </html>

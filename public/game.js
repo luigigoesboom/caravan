@@ -1,6 +1,10 @@
+import {assistant,estimate,intelligence} from "./trade.js";
+import {buildAtlas,harbour} from "./atlas.js";
+import {networkUI} from "./network.js";
 // Browser side: polls the server for state, draws the map, sends actions.
 // All rules live on the server; this file only shows things and asks.
 
+import { cashTo, celebrate, chime, paintShip, reduced, showSheet, toggle } from "./bridge.js";
 import { loadTiles, drawTile, iconCanvas, hasTile } from "./sprites.js";
 import { decodeLand, drawWorld } from "./worldmap.js";
 import { drawSatellite } from "./satellite.js";
@@ -8,7 +12,7 @@ import { buildCompany, checkReturn, usd, usdShort } from "./company.js";
 
 const PX = 1;                     // base map pixels per grid cell (0.25 degrees)
 const TRADER_COLOR = "#d2c2f5";   // rival shipping lines
-const SELECTED_COLOR = "#f0c850";
+const SELECTED_COLOR = "#69daef";
 const EMPTY_COLOR = "#c89060";
 
 let C = null;           // fixed content from the server: map, goods, towns, roads
@@ -63,19 +67,48 @@ function routeOf(trip) {
   return r;
 }
 
-function roadMinutes(road) {
+function suezWait(road,from,cart) {
+  const part=C.roads[road].suez;
+  if (part===undefined) return 0;
+  const event=st.crises?.find(e=>e.suez);
+  if (!event) return 0;
+  const approach=C.roads[road].minutes*(roadEnds(road)[0]===from?part:1-part)/shipSpeed(cart);
+  return Math.max(0,(event.until-st.now)*st.speed/60000-approach);
+}
+
+function roadMinutes(road,from,cart) {
   const r = C.roads[road];
   const winter = C.seasons.names[st.season] === "winter";
-  const crisis = st.crises?.find(k => k.route === r.name);
-  return r.minutes * (r.kind === "pass" && winter ? C.seasons.passSlowdownInWinter : 1) * (crisis?.slow ?? 1);
+  const crisis = st.crises?.find(k => !k.suez && k.route === r.name);
+  return r.minutes * (r.kind === "pass" && winter ? C.seasons.passSlowdownInWinter : 1)
+    * (crisis?.slow ?? 1)/shipSpeed(cart)+suezWait(road,from,cart);
+}
+
+function waiting(trip,t) {
+  return trip?.hold && t>=trip.hold.at && t<trip.hold.until;
+}
+
+function sailingProgress(trip,t) {
+  const {departAt,arriveAt,hold}=trip;
+  const pause=hold?hold.until-hold.at:0;
+  const elapsed=t-departAt-(hold?Math.min(pause,Math.max(0,t-hold.at)):0);
+  return Math.min(1,Math.max(0,elapsed/(arriveAt-departAt-pause)));
 }
 
 // Ship types: what a ship can carry, how fast it goes, what it burns.
 const typeOf = cart => C.shipTypes?.[cart?.type ?? C.startShip];
-const canCarry = (cart, g) => !typeOf(cart)?.cargo || typeOf(cart).cargo.includes(g);
+const canCarry = (cart,g) => {
+  const required=C.pack?.goods[g]?.requires;
+  return (!required || cart.certificates?.includes(required)) && (!typeOf(cart)?.cargo || typeOf(cart).cargo.includes(g));
+};
 const unitWord = cart => typeOf(cart)?.unit ?? "containers";
 const shipSpeed = cart => typeOf(cart)?.speed ?? 1;
-const fuelFor = (cart, road) => Math.round((C.roads[road].km ?? 0) * (typeOf(cart)?.fuelPerKm ?? 0));
+function fuelFor(cart,road) {
+  const km=C.roads[road].km??0,burn=km*(typeOf(cart)?.fuelPerKm??0);
+  if (!st?.campaign) return Math.round(burn);
+  return Math.round(burn*(1-(cart.fuelSaving??0)/100)*(cart.engine ? .8 : 1)*(1+(cart.wear??0)/150000)
+    + km*.18+200+(cart.cover?450+km*.1:0));
+}
 const tollFor = road => C.roads[road].toll ?? 0;
 const costFor = (cart, road) => fuelFor(cart, road) + tollFor(road);
 // Which types carry a good, for "you need a tanker" style hints.
@@ -96,6 +129,7 @@ let deferred = 0;         // polls a redraw has waited for the pointer to leave
 function accept(state, force = false) {
   if (state.season !== st?.season)
     drawWorld(base, C.map, LAND, C.seasons.names[state.season]);
+  if (st && state.company.carts.some(k => k.town && st.company.carts.find(old=>old.id===k.id)?.trip)) chime("port");
   st = state;
   renderCrises();
   checkReturn(state);
@@ -104,9 +138,11 @@ function accept(state, force = false) {
   // Rebuilding the panels replaces their buttons, which can swallow a click
   // in progress, so only rebuild when something visible changed.
   // Stock only matters to the screen through the shortage and surplus arrows.
+  atlas.sync(st,C,st.company.carts.find(k=>k.id===selected),force);
   const quotes = Object.entries(st.here).map(([town, q]) => {
     const target = C.towns[town]?.target ?? C.targetStock;
-    return [town, q.buy, q.sell, Object.values(q.stock).map(n => (n < target * .5 ? -1 : n > target * 1.35 ? 1 : 0))];
+    const rules=C.pack?.rules.trade;
+    return [town, q.buy, q.sell, Object.values(q.stock).map(n => (n < target*(rules?.shortage??.5) ? -1 : n > target*(rules?.surplus??1.35) ? 1 : 0))];
   });
   const expired = Object.values(st.company.warehouses ?? {}).map(wh => wh.until <= st.now);
   const rivals = view === "ledger" ? st.traders.map(t => t.trip?.to) : [];
@@ -114,19 +150,19 @@ function accept(state, force = false) {
   // anything else changes, or when a price moved more than 0.5% from what is on
   // screen; trades still settle within 1% of the price on the button.
   const prices = [];
-  const shape = JSON.stringify([st.company, quotes, st.season, st.offers, expired, rivals, Math.floor(st.now/86400000)],
+  const shape = JSON.stringify([st.company, quotes, st.season, st.offers, expired, rivals, st.crises, st.company.carts.map(k=>!!waiting(k.trip,st.now)), st.campaign?.forecast, st.campaign?.events, view==="contracts"?st.campaign?.board:null, Math.floor(st.now/86400000)],
     (k, v) => (typeof v === "number" && Math.abs(v) >= 1000 && k !== "coins" && k !== "id" ? (prices.push(v), 0) : v));
   const moved = !shownPrices || shownPrices.length !== prices.length
     || prices.some((p, i) => Math.abs(p - shownPrices[i]) > Math.abs(shownPrices[i]) * 0.005);
   // While the pointer is over a panel the player may be about to click, wait up to two
   // polls before replacing its buttons. A click on a stale price that moved too far is
   // refused by the server, and the panel refreshes straight away.
-  const typing = document.activeElement?.closest?.(".rename-form");   // never wipe a name being typed
+  const typing = document.activeElement?.closest?.(".rename-form, .voyage input, .voyage select");   // never wipe a name being typed
   const aiming = !force && (typing || (document.querySelector(".hud.right:hover, .hud.town:hover") && deferred < 2));
   if ((shape !== lastShown || moved) && aiming) deferred++;
   else if (shape !== lastShown || moved) { render(); lastShown = shape; shownPrices = prices; deferred = 0; }
   else {
-    document.getElementById("coins").textContent = usd(st.company.coins);   // cash has no buttons
+    cashTo(st.company.coins);   // cash has no buttons
     if (openTrader) renderTown();   // merchants move even when nothing of yours changed
   }
 }
@@ -155,8 +191,13 @@ function trade(cart, good, type, offer) {
   return act({ type, cartId: cart.id, good, qty: offer.qty, expectedTotal: offer.total });
 }
 
-async function act(action) {
+const estimates = new Map();
+async function act(action, estimate) {
   if (busy) return;
+  const loading = ["buy","loadSail"].includes(action.type) && action.cartId===selected;
+  const status = document.querySelector(".cart-row.selected .status");
+  const previous = status?.textContent;
+  if (loading && status) status.textContent = "Loading…";
   busy = true;
   revision++;
   showError("");
@@ -174,15 +215,34 @@ async function act(action) {
       return;
     }
     const before = st.company;
-    if (action.type === "send") openTown = openGood = openTrader = null;
+    const sailing = ["loadSail","send"].includes(action.type);
+    if (sailing) {
+      const ship = r[1].company.carts.find(k=>k.id===action.cartId);
+      if (estimate && ship?.trip) estimates.set(ship.id,{...estimate,depart:ship.trip.departAt});
+      openTown = openGood = openTrader = null;
+      showSheet(0);
+    }
     accept(r[1], true);   // the player just acted: always show the result
-    const bonus = (st.company.guild?.completed ?? 0) > (before.guild?.completed ?? 0);
-    const entries = st.company.log.slice(0, bonus ? 2 : 1);
+    const bonus = (st.company.career?.deliveries ?? st.company.guild?.completed ?? 0) > (before.career?.deliveries ?? before.guild?.completed ?? 0);
+    if (bonus || action.type === "buyCart") {
+      celebrate(bonus ? "Delivered" : st.company.carts.at(-1).name + " launched");
+      chime("award");
+    } else if (sailing) chime("port");
+    else if (["buy","sell"].includes(action.type)) chime("trade");
+    if (action.type === "sell") {
+      const profit = company => company.accounts?.carts[action.cartId]?.profit ?? 0;
+      const gain = profit(st.company)-profit(before);
+      const town = before.carts.find(k=>k.id===action.cartId)?.town;
+      const spot = portSpots.find(p=>p.id===town && p.x<mapWidth() && p.y<mapHeight());
+      if (gain>0) celebrate("+"+usd(gain),spot ?? {x:mapWidth()/2,y:mapHeight()/2});
+    }
+    const entries = st.company.log.slice(0, bonus || action.type==="loadSail" ? 2 : 1);
     const receipt = document.getElementById("receipt");
     receipt.textContent = entries.reverse().map(e => e.text).join(" ");
     clearTimeout(receiptTimer);
     receiptTimer = setTimeout(() => { receipt.textContent = ""; }, 6500);
   } finally {
+    if (loading && status?.isConnected) status.textContent = previous;
     busy = false;
   }
 }
@@ -246,7 +306,8 @@ const townName = id => C.towns[id].name;
 function renderGuild(c, cart) {
   const panel = document.getElementById("guild");
   const { completed = 0, sold = 0 } = c.guild ?? {};
-  const order = C.orders[completed];
+  const order = st.campaign ? st.campaign.tutorial : C.orders[completed];
+  if (st.campaign && !order) return network.summary(st,cart,panel);
   if (!order) {
     panel.replaceChildren(el("h2", {}, "★ Every contract delivered"), "Your line is the name on every quay. Keep trading freely.");
     return;
@@ -270,7 +331,7 @@ function renderGuild(c, cart) {
       : el("div", {}, `To ${townName(target)}`, ...travelOptions(cart, target));
   }
   panel.replaceChildren(
-    el("h2", {}, `Contract ${completed + 1} / ${C.orders.length}`, el("span", { className: "wanted" }, `+${usd(bonus)} bonus`)),
+    el("h2", {}, st.campaign ? (completed<2 ? `Intro ${completed+1} / 2` : "In progress") : `Contract ${completed + 1} / ${C.orders.length}`, el("span", { className: "wanted" }, `+${usd(bonus)} bonus`)),
     el("strong", {}, title),
     el("div", {}, `Buy ${qty} `, goodLink(good, "wanted"), " in ", place(from), " · Sell in ", place(to)),
     el("progress", { max: qty, value: sold }), ` ${sold}/${qty} sold`,
@@ -286,14 +347,20 @@ let batch = 0;
 let view = "market", chartTown = "", chartGood = "", storageBatch = 1000;
 const book = document.getElementById("book");
 const desk = document.getElementById("desk");
-const companyUI = buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton});
+const companyUI = buildCompany({el,button,act,switchView,book,roadEnds,otherEnd,routeSummary,renameButton,fuelFor});
+const atlas=buildAtlas({el,button,act,openTownPanel,openGoodPanel,onFocus:()=>render(),centre:id=>{
+  following=toggle("follow",false);
+  centreOn(C.towns[id].pos,Math.max(cam.z,4));
+}});
+const network=networkUI({el,button,act,switchView,book,townName,openTownPanel,clock,request,render,routeSummary});
 document.getElementById("away").onclick = () => switchView("company");
 function switchView(name) {
   if (name === "company") document.getElementById("away").hidden = true;
   view = name;
-  openTown = openGood = openTrader = null;
+  showSheet(name === "market" ? 1 : 2);
   render();
-  document.querySelector(".hud.right").scrollTop = 0;
+  const panel = document.querySelector(".hud.right");
+  panel.scrollTop = innerWidth<=900 && openTown ? document.querySelector(".hud.town").offsetHeight+6 : 0;
 }
 desk.onclick = e => {
   if (st && e.target.dataset.view) switchView(e.target.dataset.view);
@@ -302,27 +369,61 @@ desk.onclick = e => {
 function render() {
   const c = st.company;
   const selectedCart = c.carts.find(k => k.id === selected);
-  for (const b of desk.children) b.setAttribute("aria-pressed", b.dataset.view === view);
-  document.getElementById("guild").hidden = view !== "market" || !!selectedCart.driver;
+  atlas.sync(st,C,selectedCart,false);
+  refreshLayers();
+  for (const b of desk.children) {
+    b.hidden=!st.campaign && ["routes","contracts","world"].includes(b.dataset.view);
+    b.setAttribute("aria-pressed", b.dataset.view === view);
+  }
+  document.getElementById("guild").hidden = view !== "market" || !!selectedCart.driver || !!selectedCart.loop;
   document.getElementById("cart-panel").hidden = view !== "market";
   book.hidden = view === "market";
-  document.getElementById("carts").parentElement.hidden = c.carts.length === 1;
-  document.getElementById("coins").textContent = usd(c.coins);
+
+  cashTo(c.coins);
+  document.querySelector(".flag").style.setProperty("--flag",c.flag ?? "#f2c46d");
+  document.getElementById("paint").onclick = () => paintShip(selectedCart,c,act);
   document.getElementById("company-name").textContent = c.name ?? "Caravan Shipping";
   document.getElementById("season").textContent = C.seasons.names[st.season];
 
+  const fleet=document.getElementById("fleet"),picker=document.getElementById("fleet-picker");
+  const compact=view!=="market";
+  fleet.classList.toggle("compact",compact);
+  picker.hidden=!compact;
+  if(compact)picker.replaceChildren(choice("Active ship",c.carts.map(k=>[k.id,k.name+" · "+(k.town?townName(k.town):"→ "+townName(k.trip.to))+" · "+load(k)+"/"+k.capacity]),selected,id=>{selected=Number(id)}),button("Fleet ("+c.carts.length+")",()=>switchView("market")));
   document.getElementById("carts").replaceChildren(...c.carts.map(cart => {
-    const where = cart.town
-      ? townName(cart.town)
-      : el("span", {}, `to ${townName(cart.trip.to)} `, el("span", { className: "eta", dataset: { arrive: cart.trip.arriveAt } }));
-    return el("button", {
-      className: `cart-row${cart.id === selected ? " selected" : ""}`,
-      onclick: () => { selected = cart.id; render(); },
-    }, `${cart.name} · `, where, ` · ${load(cart)}/${cart.capacity}`,
-      cart.driver ? (cart.driver.paused ? " · Paused" : " · Auto") : "");
+    const trip = cart.trip;
+    const state = waiting(trip,st.now) ? "Waiting at Suez" : cart.loop ? (cart.loop.wait?"Standby":cart.loop.repeat?"Auto":"Trial") : cart.driver?.paused ? "Paused" : cart.driver ? "Auto" : trip ? "Sailing" : load(cart) ? "Loaded" : "Docked";
+    const row = button("", () => { selected = cart.id; render(); }, {
+      className: "cart-row"+(cart.id===selected ? " selected" : ""),
+      ariaPressed: String(cart.id===selected)
+    });
+    const ship = el("canvas",{width:56,height:30});
+    drawShip(28,15,0,typeOf(cart)?.look,cart.hull ?? SELECTED_COLOR,null,false,ship.getContext("2d"));
+    const cargo = [cart.job?.kind==="Charter"?"Charter · "+cart.job.good:"",
+      ...GOODS.filter(g=>cart.cargo[g]).map(g=>cart.cargo[g]+" "+g)].filter(Boolean).join(", ");
+    const stats = c.accounts?.carts[cart.id];
+    const estimate = estimates.get(cart.id);
+    row.append(ship,el("span",{className:"ship-info"},
+      el("span",{className:"spread"},el("strong",{},cart.name),el("span",{className:"status"},state)),
+      trip ? el("span",{},townName(trip.from)+" → "+townName(trip.to)+" ",
+        el("span",{className:"eta",dataset:{arrive:trip.arriveAt}}),
+        el("progress",{ariaLabel:"Voyage progress",max:1,dataset:{voyage:cart.id}}))
+        : townName(cart.town),
+      el("span",{className:"spread"},el("span",{},cargo || "Empty"),el("span",{},load(cart)+"/"+cart.capacity)),
+      el("progress",{ariaLabel:"Hold capacity",max:cart.capacity,value:load(cart)}),
+      trip && estimate?.depart===trip.departAt && estimate.gain!==null ?
+        el("span",{className:estimate.gain<0?"loss":"made"},estimate.good+" · "+usd(estimate.gain)+" est. at departure") : "",
+      cart.id===selected ? el("span",{className:"muted",title:"Distance since tracking began"},
+        usd(stats?.profit ?? 0)+" profit · "+Math.round(cart.distanceKm ?? 0).toLocaleString()+" km tracked") : ""));
+    return row;
   }));
 
-  if (view === "company") companyUI.dashboard(st,C,selectedCart);
+  if (view==="contracts" || view==="routes" || view==="world") network[view](st,C,selectedCart);
+  else if (view === "company") companyUI.dashboard(st,C,selectedCart);
+  else if (selectedCart.loop && view!=="history") {
+    const target=view==="market"?document.getElementById("cart-panel"):book;
+    target.replaceChildren(network.running(st,selectedCart));
+  }
   else if (selectedCart.driver && view !== "history") {
     companyUI.status(st,C,selectedCart,view==="market"?document.getElementById("cart-panel"):book);
   } else if (view === "market") {
@@ -344,7 +445,65 @@ function pricesAt(id, g) {
   switchView("history");
 }
 
-let ledgerSort = "rate";
+let ledgerSort = "gain",advanced=false;
+function freight(cart, destination) {
+  const from = cart.town;
+  const deals = [];
+  for (const deal of st.offers[cart.id].deals) {
+    if (destination && deal.to !== destination) continue;
+    const roads = bestRoute(from, deal.to, r=>roadMinutes(r,from,cart));
+    if (!roads) continue;
+    const fee = roads.reduce((n,r) => n + costFor(cart, r), 0);
+    const cold=C.pack?.goods[deal.good]?.life;
+    const limit=cold*(typeOf(cart)?.preservation??1)*(1+(st.company.progress?.benefits.preserve??0)/100);
+    const duration=roads.reduce((n,r)=>n+roadMinutes(r,from,cart),0);
+    const spoiled=cold?Math.min(deal.qty,Math.ceil(deal.qty*Math.max(0,duration/limit-1)*.5)):0;
+    const gross=Math.round(deal.gross*(1-spoiled/deal.qty));
+    const gain = deal.cost === null ? null : gross - deal.cost - fee;
+    const task=atlas.mission;
+    if (!deal.held && gain <= 0 && !(task?.port===deal.to&&task.good===deal.good)) continue;
+    const minutes = roads.reduce((n,r) => n + roadMinutes(r,from,cart), 0);
+    const risk = 1 - roads.reduce((p,r) => p * (1-C.roads[r].danger), 1);
+    deals.push({ ...deal, roads, fee, gain, minutes, risk, gross, spoiled });
+  }
+  return deals;
+}
+
+const previewLoads = new Map();
+function preview(cart,id) {
+  if (!cart.town || cart.driver || cart.loop || id===cart.town) return "";
+  const options = freight(cart,id).sort((a,b)=>(b.gain ?? -Infinity)-(a.gain ?? -Infinity));
+  if (!options.length) return "";
+  const box = el("div",{className:"preview"});
+  const key = cart.id+":"+id;
+  const current = options.find(d=>d.good===previewLoads.get(key)) ?? options[0];
+  const pick = choice("Load",options.map(d=>[d.good,d.qty+" "+d.good+(d.held?" aboard":"")]),current.good,
+    good=>previewLoads.set(key,good));
+  const line = (label,value,cls="")=>el("div",{className:"spread "+cls},label,el("strong",{},value));
+  function display({good,held,qty,cost,gross,fee,gain,roads,minutes,risk,spoiled}) {
+    const enough = st.company.coins >= fee+(held?0:cost);
+    const quote = st.here[id] ?? st.company.known[id];
+    const forecast=C.pack?.rules.trade?estimate(st,C,{to:id,good,gross,minutes,gain}):null;
+    box.replaceChildren(el("h2",{},townName(cart.town)+" → "+townName(id)),pick,
+      el("div",{className:"muted"},"Destination prices · ",heardSpan(quote,!!st.here[id])),
+      line(held?"Aboard at cost":"Purchase",cost===null?"Unknown":usd(cost)),
+      spoiled ? el("strong",{className:"loss"},spoiled+" units expected to spoil") : "",
+      line("Estimated sale",usd(gross)),line("Running costs",usd(fee)),
+      forecast?.bonus?line("Import perks","+"+forecast.bonus+"%"):"",
+      forecast?line("Est. margin",forecast.range):
+      line("Est. profit",gain===null?"Unknown":usd(gain),gain<0?"loss":"made"),
+      atlas.mission?.port===id&&atlas.mission.good===good?
+        el("div",{className:"wanted"},"◆ Sell "+atlas.mission.remaining+" imports for "+usd(atlas.mission.reward)+" separately"):"",
+      forecast?el("div",{className:"muted"},"Sale uncertainty ±"+Math.round(forecast.width)+"% · "+forecast.rivals+" rival arrivals expected"):"",
+      el("div",{className:"muted"},"Fastest · "+clock(minutes*60000/st.speed)+" · "+Math.round(risk*100)+"% risk · excludes mission rewards"),
+      button(held?"Set sail":"Load & sail",()=>act(held ? {type:"send",cartId:cart.id,roads} :
+        {type:"loadSail",cartId:cart.id,roads,good,qty,expectedTotal:cost},{good,gain}),{className:"primary",disabled:!enough}),
+      enough?"":"Insufficient cash for this voyage.");
+  }
+  display(current);
+  return box;
+}
+
 function renderLedger(cart) {
   if (!cart.town) {
     book.replaceChildren(el("h2", {}, "Freight ledger"),
@@ -361,26 +520,28 @@ function renderLedger(cart) {
       button(`Sell ${offer.qty} ${g} here · ${usd(offer.total)}`,()=>trade(cart,g,"sell",offer),{className:"selected"}),
       gain===null?"":el("span",{className:gain>0?"made":"muted"},`${gain>0?"+":""}${usd(gain)} margin`));
   });
-  const deals = [];
-  for (const deal of st.offers[cart.id].deals) {
-    const roads = bestRoute(from, deal.to, roadMinutes);
-    if (!roads) continue;
-    const fee = roads.reduce((n,r) => n + costFor(cart, r), 0);
-    const gain = deal.cost === null ? null : deal.gross - deal.cost - fee;
-    if (!deal.held && gain <= 0) continue;
-    const minutes = roads.reduce((n,r) => n + roadMinutes(r), 0) / shipSpeed(cart);
-    const risk = 1 - roads.reduce((p,r) => p * (1-C.roads[r].danger), 1);
-    deals.push({ ...deal, roads, fee, gain, minutes, risk });
+  const deals = freight(cart);
+  const modes=el("div",{className:"batch"},...["Opportunities","Advanced"].map((name,i)=>
+    button(name,()=>{advanced=!!i;render()},{className:advanced===!!i?"selected":"",ariaPressed:String(advanced===!!i)})));
+  if(C.pack?.rules.trade&&!advanced){
+    const open=(id,g)=>{
+      if(g)previewLoads.set(cart.id+":"+id,g);
+      following=toggle("follow",false);
+      centreOn(C.towns[id].pos,Math.max(cam.z,4));openTownPanel(id);
+    };
+    book.replaceChildren(modes,...sales,...assistant({st,C,k:cart,deals,mission:atlas.mission,el,button,open,clock,switchView,canCarry}));
+    return;
   }
+  if(C.pack?.rules.trade)for(const d of deals)d.gain=estimate(st,C,d).margin;
   const score = d => d.gain === null ? -Infinity : ledgerSort === "rate" ? d.gain/d.minutes : d.gain;
   deals.sort((a,b) => Number(b.held)-Number(a.held) || score(b)-score(a) || a.minutes-b.minutes);
-  book.replaceChildren(el("h2", {}, `Freight ledger · ${townName(from)}`),
+  book.replaceChildren(C.pack?.rules.trade?modes:"",el("h2", {}, `Freight ledger · ${townName(from)}`),
     ...sales,
     sales.length ? el("h2",{className:"sub"},"Other markets") : "",
     el("div",{className:"batch"},"Rank by",
       ...[["rate","$ per minute"],["gain","Voyage profit"]].map(([key,label]) =>
         button(label,()=>{ ledgerSort=key; render(); },{className:ledgerSort===key?"selected":""}))),
-    el("div", { className:"muted" }, "Fastest routes · estimates include fuel, canal tolls and your cargo’s effect on prices. Older quotes assume markets gradually recover. Risk excludes events."),
+    el("div", { className:"muted" }, "Fastest routes · estimates include fuel, canal tolls and your cargo’s effect on prices. Includes import perks. Older quotes assume markets gradually recover. Risk excludes events."),
     ...deals.map(({good,to,held,qty,cost,gross,roads,fee,gain,minutes,risk}) => {
       const live = st.here[to];
       const rivals = st.traders.filter(t=>t.trip?.to===to).length;
@@ -389,7 +550,7 @@ function renderLedger(cart) {
         el("div", { className:"spread" },
           el("strong", {}, qty+" ", goodLink(good), " → ", button(townName(to), () => openTownPanel(to), {className:"link town-link"})),
           el("strong", {className:gain>0?"made":"muted"}, gain===null?"Cost unknown":`${gain>0?"+":""}${usd(gain)} est.`)),
-        el("div", {}, `${held?"Aboard":"Buy"} ${cost === null || cost === undefined ? "?" : usd(cost)} · Sell ~${usd(gross)} · Fuel and tolls ${usd(fee)}`),
+        el("div", {}, `${held?"Aboard":"Buy"} ${cost === null || cost === undefined ? "?" : usd(cost)} · Sell ~${usd(gross)} · Running costs ${usd(fee)}`),
         el("div", {className:"muted"}, gain===null?"":`${usd(gain/minutes)}/min · `,
           `${clock(minutes*60000/st.speed)} · ${Math.round(risk*100)}% risk · `, heardSpan(live ?? st.company.known[to],!!live)),
         rivals ? el("div",{className:"wanted"},`${rivals} rival ${rivals===1?"ship":"ships"} heading there`) : "",
@@ -398,10 +559,10 @@ function renderLedger(cart) {
             ? act({ type:"send", cartId:cart.id, roads })
             : trade(cart,good,"buy",{qty,total:cost}), {disabled:!enough,className:"selected"}),
           button("Prices", () => pricesAt(to,good))),
-        enough ? "" : "Keep enough cash for canal tolls.");
+        enough ? "" : "Keep enough cash for running costs.");
     }),
     deals.length ? "" : el("p", {}, "No profitable loads known. Visit more ports, or check space aboard and cash."),
-    el("p",{className:"muted"}, "Estimates exclude contract bonuses. Prices elsewhere may have changed since you heard them. Choose Sail there after loading."));
+    el("p",{className:"muted"}, "Estimates exclude contract bonuses. Prices elsewhere may have changed since you heard them. Select a destination for Load & sail."));
 }
 
 function choice(label, options, value, change) {
@@ -416,6 +577,12 @@ function renderHistory(cart) {
   if (!ids.includes(chartTown)) chartTown = cart.town ?? ids[0];
   if (!chartGood) chartGood = C.towns[chartTown].makes[0] ?? GOODS[0];
   const g = chartGood, id = chartTown, live = st.here[id], q = live ?? st.company.known[id];
+  if (q.buy[g]===undefined) {
+    book.replaceChildren(el("h2",{},"Prices · "+townName(id)),el("p",{},"This report predates "+g+". Visit for a new quote."),
+      choice("Good",GOODS.filter(t=>q.buy[t]!==undefined).map(t=>[t,C.goods[t].name]),g,value=>chartGood=value),
+      button("Show grain",()=>{chartGood=GOODS[0];render();}));
+    return;
+  }
   const samples = [...(st.company.history?.[id] ?? [])].filter(p=>p.buy[g] !== undefined);
   if (samples.at(-1)?.at !== q.at) samples.push(q);
   const graph = el("canvas",{width:640,height:200,className:"chart"});
@@ -440,8 +607,8 @@ function renderHistory(cart) {
     pen.stroke();
   }
   const stock = q.stock?.[g];
-  const status = stock === undefined ? "Unknown stock" : stock < C.targetStock*.5 ? "Shortage" :
-    stock > C.targetStock*1.35 ? "Surplus" : "Normal supply";
+  const status = stock === undefined ? "Unknown stock" : stock < (C.towns[id]?.target??C.targetStock)*(C.pack?.rules.trade.shortage??.5) ? "Shortage" :
+    stock > (C.towns[id]?.target??C.targetStock)*(C.pack?.rules.trade.surplus??1.35) ? "Surplus" : "Normal supply";
   book.replaceChildren(el("h2", {}, "Price history"),
     el("div", {className:"row"},
       choice("Port",ids.map(k=>[k,townName(k)]),id,v=>chartTown=v),
@@ -462,7 +629,7 @@ function renderStorage(cart) {
   const id = cart.town, wh = stores[id];
   const active = wh && wh.until > st.now;
   const free = capacity - (wh ? load(wh) : 0);
-  const order = C.orders[st.company.guild?.completed ?? 0];
+  const order = st.campaign ? st.campaign.tutorial : C.orders[st.company.guild?.completed ?? 0];
   book.replaceChildren(el("h2", {}, id ? `Terminal · ${townName(id)}` : "Terminal space"),
     el("div",{className:"muted"}, `${capacity} containers · ${usd(rent)} per ${C.seasons.minutes} game minutes. No automatic renewal. Collect free even after the lease ends.`));
   if (id && !active) book.append(el("div",{className:"row"},
@@ -475,7 +642,7 @@ function renderStorage(cart) {
       },{className:storageBatch===n?"selected":""}))));
     for (const g of GOODS) {
       if (!wh.cargo[g] && !cart.cargo[g]) continue;
-      const sealed = order?.good === g ? cart.sealed ?? 0 : 0;
+      const sealed = cart.job?.good===g ? cart.job.loaded : order?.good === g ? cart.sealed ?? 0 : 0;
       const move = (type,n) => {
         const qty = Math.min(n,storageBatch);
         return button(`${type==="store"?"Land":"Load"} ${qty}`,()=>act({type,cartId:cart.id,good:g,qty}),{disabled:qty<=0});
@@ -489,6 +656,7 @@ function renderStorage(cart) {
     }
     if (!load(cart) && !load(wh)) book.append(el("p",{}, "Buy goods at the market, then store them here."));
   }
+  if (wh && st.campaign) book.append(network.terminal(st,C,cart,wh));
   if (!id) book.append(el("p",{}, "Dock in a port to lease terminal space or move cargo."));
   for (const [town,other] of Object.entries(stores)) {
     if (town===id) continue;
@@ -499,6 +667,7 @@ function renderStorage(cart) {
   }
 }
 
+let cargoFilter="compatible";
 function renderCart(cart) {
   const panel = document.getElementById("cart-panel");
   if (!cart.town) {
@@ -518,7 +687,11 @@ function renderCart(cart) {
   const town = C.towns[cart.town];
   const id = cart.id;
   const offers = st.offers[id].goods;
-  const rows = GOODS.map(g => {
+  const needed=atlas.mission?.good;
+  const visible=GOODS.filter(g=>g===needed||!C.pack || cargoFilter==="all" || cart.cargo[g] ||
+    (cargoFilter==="compatible" ? canCarry(cart,g) : town.makes.includes(g)||town.needs.includes(g)));
+  visible.sort((a,b)=>Number(b===needed)-Number(a===needed));
+  const rows = visible.map(g => {
     function cell(type) {
       const offer = offers[g][batch][type];
       const { qty, total } = offer;
@@ -531,17 +704,20 @@ function renderCart(cart) {
         { disabled: !qty, title, className: type, ariaLabel: title }));
     }
     return el("tr", {},
-      el("td", {}, goodLink(g, goodKind(town, g)), supplyFlag(st.here[cart.town],g,cart.town)),
+      el("td", {}, g===needed?"◆ ":"",goodLink(g, goodKind(town, g)), supplyFlag(st.here[cart.town],g,cart.town)),
       el("td", { textContent: cart.cargo[g] || "–" }), cell("buy"), cell("sell"));
   });
 
   panel.replaceChildren(
     el("h2", {}, `${cart.name} in ${town.name} · ${load(cart)}/${cart.capacity} ${unitWord(cart)} `, renameButton(cart)),
-    typeOf(cart) ? el("p", { className: "muted ship-type" }, `${typeOf(cart).name} · carries ${typeOf(cart).cargo?.join(", ") ?? "anything"}`) : "",
+    typeOf(cart)?el("details",{},el("summary",{},typeOf(cart).name+" · cargo compatibility"),typeOf(cart).cargo?.join(", ")??"Anything"):"",
     el("p", { className: "legend" }, el("span", { className: "made", textContent: "made here" }), " · ", el("span", { className: "wanted", textContent: "wanted here" })),
     el("div", { className: "batch" }, "Quantity",
       ...["1","5","Max"].map((n,i) => button(n, () => { batch = i; renderCart(cart); },
         { className: i === batch ? "selected" : "" }))),
+    C.pack ? el("div",{className:"batch"},...["compatible","local","all"].map((id,i)=>
+      button(["Can carry","Local trade","All goods"][i],()=>{cargoFilter=id;renderCart(cart);},{className:id===cargoFilter?"selected":""})),
+      button("Shipyard",()=>atlas.open("Shipyard"))) : "",
     el("table", { className: "market" },
       el("tr", {}, ...["good", "held", "buy", "sell"].map(h => el("th", { textContent: h }))),
       ...rows),
@@ -549,6 +725,7 @@ function renderCart(cart) {
     el("div", { className: "row" },
       button(`Refit +10 ${unitWord(cart)} · ${usd(C.prices.upgrade)}`, () => act({ type: "upgrade", cartId: id }), { disabled: st.company.coins < C.prices.upgrade })),
     shipyard(cart),
+    st.campaign && !cart.job ? network.yard(cart) : "",
   );
 }
 
@@ -558,14 +735,28 @@ function renderCrises() {
   const box = document.getElementById("crisis");
   const list = st.crises ?? [];
   box.hidden = !list.length;
-  box.replaceChildren(...list.map(k => el("div", {},
-    el("strong", {}, "⚠ "), k.text, " ",
-    el("span", { className: "muted" }, "Clears in ", el("span", { className: "eta", dataset: { arrive: k.until } })))));
+  box.replaceChildren(...list.map(k => {
+    const timer=el("span",{className:"eta",dataset:{arrive:k.until}});
+    if (!k.suez) return el("div",{},k.text," Clears in ",timer);
+    const affected=st.company.carts.filter(c=>c.trip?.hold?.until===k.until);
+    const queue=[...st.company.carts,...st.traders].filter(c=>waiting(c.trip,st.now)).length;
+    return el("div",{},
+      el("div",{className:"spread"},el("strong",{},"Suez closed · reopens in ",timer),
+        button("Show canal",()=>{
+          following=toggle("follow",false);
+          showSheet(0);
+          centreOn(k.suez,Math.max(cam.z,9));
+        })),
+      el("div",{},queue+" waiting · ",affected.length
+        ? affected.map(c=>c.name+" +"+clock(c.trip.hold.until-Math.max(st.now,c.trip.hold.at))).join(", ")
+        : "No current fleet delays"));
+  }));
   updateClocks();   // fill the countdown now, not on the next clock tick
 }
 
 // The shipyard: every ship type with what it costs, carries and burns.
 function shipyard(cart) {
+  if(C.pack) return button("Open shipyard",()=>atlas.open("Shipyard"));
   if (!C.shipTypes) return button(`Buy a ship · ${usd(C.prices.cart)}`, () => act({ type: "buyCart", cartId: cart.id }), { disabled: st.company.coins < C.prices.cart });
   return el("details", { className: "shipyard" }, el("summary", {}, "Shipyard"),
     ...Object.entries(C.shipTypes).map(([id, t]) => el("div", { className: "yard-row" },
@@ -592,8 +783,8 @@ function renameButton(cart) {
 
 function supplyFlag(q,g,town) {
   const n = q.stock?.[g], target = C.towns[town]?.target ?? C.targetStock;
-  if (n < target*.5) return el("span",{className:"wanted",title:"Shortage · low stock"}," ↑");
-  if (n > target*1.35) return el("span",{className:"made",title:"Surplus · high stock"}," ↓");
+  if (n < target*(C.pack?.rules.trade.shortage??.5)) return el("span",{className:"wanted",title:"Shortage · low stock"}," ↑");
+  if (n > target*(C.pack?.rules.trade.surplus??1.35)) return el("span",{className:"made",title:"Surplus · high stock"}," ↓");
   return "";
 }
 
@@ -606,16 +797,21 @@ let openGood = null;
 let openTrader = null;   // trader id
 
 function openTownPanel(id) {
+  showSheet();
+  document.querySelector(".hud.town").scrollTop = 0;
+  if(id&&innerWidth<=900)document.querySelector(".hud.right").scrollTop=0;
   openTown = id; openGood = null; openTrader = null;
   renderTown();
 }
 
 function openGoodPanel(g) {
+  showSheet();
   openGood = g; openTown = null; openTrader = null;
   renderTown();
 }
 
 function openTraderPanel(id) {
+  showSheet();
   openTrader = id; openTown = null; openGood = null;
   renderTown();
 }
@@ -678,33 +874,44 @@ function bestRoute(from, to, cost) {
 function routeSummary(from, roads, cart) {
   let at = from;
   const stops = roads.map(r => (at = otherEnd(r, at)));
-  const minutes = roads.reduce((s, r) => s + roadMinutes(r), 0) / shipSpeed(cart);
+  const minutes = roads.reduce((s, r) => s + roadMinutes(r,from,cart), 0);
   const tolls = roads.reduce((s, r) => s + tollFor(r), 0);
   const fuel = cart ? roads.reduce((s, r) => s + fuelFor(cart, r), 0) : 0;
   const danger = Math.max(...roads.map(r => C.roads[r].danger));
   const snow = C.seasons.names[st.season] === "winter" && roads.some(r => C.roads[r].kind === "pass");
   const way = roads.length === 1 ? `by ${C.roads[roads[0]].name}` : `via ${stops.slice(0, -1).map(townName).join(", ")}`;
   const bits = [way, clock((minutes * 60000) / st.speed), dangerWord(danger)];
-  if (fuel) bits.push(`fuel ${usdShort(fuel)}`);
+  if (fuel) bits.push(`running ${usdShort(fuel)}`);
   if (tolls) bits.push(`toll ${usdShort(tolls)}`);
   if (snow) bits.push("snow");
-  if (roads.some(r => st.crises?.some(k => k.route === C.roads[r].name))) bits.push("⚠ canal queue");
+  const wait=suezWait(roads[0],from,cart);
+  if (wait) bits.push("Suez wait +"+clock(wait*60000/st.speed));
+  else if (roads.some(r=>st.crises?.some(k=>!k.suez && k.route===C.roads[r].name))) bits.push("⚠ canal queue");
   return bits.join(" · ");
 }
 
 function travelOptions(cart, id) {
+  if (cart.loop) return [button("Manage circuit",()=>switchView("routes"))];
   if (cart.driver) return [button("Manage liner service",()=>switchView("company"))];
   if (!cart.town) return [el("p", { className: "muted", textContent: `${cart.name} is at sea, bound for ${townName(cart.trip.to)}.` })];
   if (cart.town === id) return [el("p", { className: "muted", textContent: `${cart.name} is docked here. Trade in the ship panel.` })];
-  const fastest = bestRoute(cart.town, id, r => roadMinutes(r));
+  const fastest = bestRoute(cart.town, id, r => roadMinutes(r,cart.town,cart));
   if (!fastest) return [el("p", { className: "muted", textContent: "No sea route leads there." })];
   // Safest: avoid danger first, time breaks ties.
-  const safest = bestRoute(cart.town, id, r => roadMinutes(r) + C.roads[r].danger * 10000);
-  const cheapest = bestRoute(cart.town, id, r => costFor(cart, r) + roadMinutes(r) * 0.01);
+  const safest = bestRoute(cart.town, id, r => roadMinutes(r,cart.town,cart) + C.roads[r].danger * 10000);
+  const cheapest = bestRoute(cart.town, id, r => costFor(cart, r) + roadMinutes(r,cart.town,cart) * 0.01);
   const options = [["Fastest", fastest]];
   if (safest.join() !== fastest.join()) options.push(["Safest", safest]);
   if (cheapest && cheapest.join() !== fastest.join() && cheapest.join() !== safest.join()) options.push(["Cheapest", cheapest]);
   else options[0][0] = "Go";
+  const lanes=lanesBetween(cart.town,id);
+  if (lanes.some(r=>suezWait(r,cart.town,cart)>0)) {
+    for (const r of lanes) if (!options.some(([,path])=>path[0]===r)) options.push(["Alternative",[r]]);
+    for (const option of options) {
+      const queued=suezWait(option[1][0],cart.town,cart)>0;
+      option[0]=(option===options[0] && options.length>1?"Fastest · ":"")+(queued?"Via Suez":"Bypass Suez");
+    }
+  }
   return [el("div", { className: "roads" }, ...options.map(([name, roads]) =>
     button(`${name} · ${routeSummary(cart.town, roads, cart)}`, () => act({ type: "send", cartId: cart.id, roads }), { className: "road" })))];
 }
@@ -741,10 +948,15 @@ function renderTown() {
       el("strong", { textContent: town.name }),
       button("×", () => openTownPanel(null), { className: "close", title: "Close" })),
     town.country ? el("p", { className: "muted port-meta", textContent: `${town.country} · ${{ hub: "major hub", large: "large port", medium: "port", small: "small harbour" }[town.tier] ?? "port"}` }) : "",
+    C.pack?.ports[id] ? el("div",{},harbour(id,town,C.pack.ports[id]),
+      el("strong",{},C.pack.ports[id].name),
+      el("div",{className:"muted"},"+"+C.pack.ports[id].premium+"% on imported "+C.pack.ports[id].input)) : "",
+    preview(cart,id),
+    intelligence({st,C,id,k:cart,act,el,button}),
     goodsLine("makes ", town.makes, "made"),
     goodsLine("wants ", town.needs, "wanted"),
     el("h2", { className: "sub" }, "prices · ", s ? heardSpan(s, live) : "unknown"),
-    prices,
+    s ? el("details",{},el("summary",{},"Compare "+Object.keys(s.buy).length+" goods"),prices) : prices,
     el("h2", { className: "sub", textContent: `sail · ${cart.name}` }),
     ...travelOptions(cart, id),
   );
@@ -770,7 +982,7 @@ function renderGood(panel) {
       button("×", () => openGoodPanel(null), { className: "close", title: "Close" })),
     el("p", { className: "goods-line" }, el("span", { className: "muted", textContent: "made in " }), el("span", { className: "made", textContent: makers.join(", ") || "nowhere" })),
     el("p", { className: "goods-line" }, el("span", { className: "muted", textContent: "wanted in " }), el("span", { className: "wanted", textContent: wanters.join(", ") || "nowhere" })),
-    el("div", {className:"row"},button("Price history",()=>pricesAt(st.company.carts.find(k=>k.id===selected).town ?? rows[0].id,g))),
+    el("div", {className:"row"},button("Price history",()=>pricesAt(st.company.carts.find(k=>k.id===selected).town ?? rows[0]?.id ?? C.start,g))),
     el("h2", { className: "sub", textContent: "what you've heard" }),
     rows.length
       ? el("table", {},
@@ -788,6 +1000,12 @@ function renderGood(panel) {
 
 function updateClocks() {
   const t = now();
+  for (const bar of document.querySelectorAll("progress[data-voyage]")) {
+    const trip=st.company.carts.find(k=>k.id===Number(bar.dataset.voyage))?.trip;
+    if (trip) bar.value=sailingProgress(trip,t);
+  }
+  const ship = st.company.carts.find(c=>c.id===selected);
+  document.getElementById("handle").textContent = ship.name+" · "+(ship.trip ? townName(ship.trip.to)+" "+clock(ship.trip.arriveAt-t) : townName(ship.town))+" · "+usdShort(st.company.coins);
   for (const span of document.querySelectorAll(".eta")) span.textContent = clock(Number(span.dataset.arrive) - t);
   for (const span of document.querySelectorAll(".ago")) span.textContent = ago(t - Number(span.dataset.at));
 }
@@ -810,11 +1028,10 @@ const portSpots = [];                  // where ports and their labels were draw
 // Where a ship is, in grid cells. At sea it moves along its lane at an even speed.
 function shipPosition(ship, t) {
   if (ship.town) return C.towns[ship.town].pos;
-  const { departAt, arriveAt } = ship.trip;
   const route = routeOf(ship.trip);
   if (!route) return null;
   const { pts, cum } = route;
-  const d = Math.min(1, Math.max(0, (t - departAt) / (arriveAt - departAt))) * cum[cum.length - 1];
+  const d = sailingProgress(ship.trip,t) * cum[cum.length - 1];
   let i = 1;
   while (i < cum.length - 1 && cum[i] < d) i++;
   const k = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
@@ -835,17 +1052,21 @@ const LOOKS = {
   bulk:    { length: 21, beam: 7 },
 };
 const BOX_COLORS = ["#e05a4a", "#f2c46d", "#60c0e0", "#6fd3b0", "#c060a0"];
-function drawShip(x, y, angle, look, hull, deck, moving) {
+function drawShip(x, y, angle, look, hull, deck, moving, ctx = canvas.getContext("2d")) {
   const { length: L, beam: B } = LOOKS[look] ?? LOOKS.feeder;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(1.4, 1.4);   // a touch bigger than life on the map, so the deck detail reads
-  if (moving) {   // a short wake trailing from the stern
+  if (moving) {
+    const wave = reduced.matches ? 0 : Math.sin(performance.now()/220)*1.6;
+    ctx.setLineDash([4,1]);
+    ctx.lineDashOffset = wave;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(-L / 2 - 1, -B / 4); ctx.lineTo(-L / 2 - 9, -B / 2 - 2);
-    ctx.moveTo(-L / 2 - 1, B / 4); ctx.lineTo(-L / 2 - 9, B / 2 + 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-L / 2 - 1, -B / 4); ctx.lineTo(-L / 2 - 10 - wave, -B / 2 - 2);
+    ctx.moveTo(-L / 2 - 1, B / 4); ctx.lineTo(-L / 2 - 10 - wave, B / 2 + 2); ctx.stroke();
+    ctx.setLineDash([]);
   }
   // Hull: square stern, pointed bow.
   ctx.beginPath();
@@ -886,7 +1107,7 @@ function drawShip(x, y, angle, look, hull, deck, moving) {
 }
 
 const mapWidth = () => innerWidth > 900 ? innerWidth - 404 : innerWidth;
-const mapHeight = () => innerWidth > 900 ? innerHeight - 60 : innerHeight * 0.45 - 12;
+const mapHeight = () => innerWidth > 900 ? innerHeight - 60 : Math.max(80,innerHeight - document.querySelector(".hud.right").offsetHeight - 48);
 const zoomLimits = () => {
   // Fill the map area without showing the world twice (it wraps east-west).
   const fit = Math.max(mapWidth() / base.width, mapHeight() / base.height);
@@ -948,7 +1169,58 @@ function boxText(text, x, y, gold) {
 
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
+let following = false, hoverPort = null;
+document.getElementById("follow").onclick = () => following = toggle("follow",!following);
+
+const layers=document.querySelector("#layers"),layerPick=document.querySelector("#layer"),commodity=document.querySelector("#layer-good");
+let layer="base",signals=new Map();
+function refreshLayers(){
+  if(!st||!C.pack?.rules.trade)return;
+  layers.hidden=false;
+  layer=layerPick.value;
+  const g=commodity.value,t=C.pack.rules.trade;
+  commodity.hidden=!["price","demand"].includes(layer);
+  document.querySelector("#layer-key").textContent=({
+    base:"",demand:"↑ Shortage · ↓ Surplus · last reports",
+    price:"Reported sale price per unit",industry:"Gold production · teal specialty",
+    traffic:"Ships docked or inbound · orange at "+t.busy,
+    flows:"Active voyages · teal yours · violet rivals",rivals:"Active competitor voyages",standing:"Imports sold · local rank"
+  })[layer];
+  signals=new Map();
+  const symbol=g=>t.symbols[C.pack.goods[g]?.group??Object.keys(C.pack.rules.baseGroups).find(group=>C.pack.rules.baseGroups[group].includes(g))]??"✦";
+  const traffic=new Map();
+  if(layer==="traffic")for(const ship of [...st.traders,...st.company.carts]){
+    const id=ship.town??ship.trip?.to;
+    traffic.set(id,(traffic.get(id)??0)+1);
+  }
+  for(const [id,town] of Object.entries(C.towns)){
+    const q=st.here[id]??st.company.known[id],ratio=q?.stock?.[g]/town.target;
+    const profile=C.pack.ports[id],units=st.company.progress?.imports?.[id],n=traffic.get(id);
+    const add=(text,color="#69daef")=>signals.set(id,{text,color});
+    if(layer==="price"&&q?.sell[g])add(usdShort(q.sell[g]));
+    if(layer==="demand"&&ratio<t.shortage)add("↑","#87edaa");
+    if(layer==="demand"&&ratio>t.surplus)add("↓","#ffac63");
+    if(layer==="industry"&&profile)add(symbol(profile.output)+" "+profile.output);
+    if(layer==="traffic"&&n)add(String(n),n>=t.busy?"#ffac63":"#69daef");
+    if(layer==="standing"&&units)add(units+" · "+t.levels.findLast(l=>l.units<=units).name);
+    if(layer==="base"&&atlas.mission?.good&&town.makes.includes(atlas.mission.good))add("↑ "+atlas.mission.good,"#87edaa");
+  }
+  if(layer==="industry")for(const r of Object.values(C.pack.recipes))signals.set(r.port,{text:symbol(r.output)+" "+r.output,color:"#ffd485"});
+}
+layerPick.onchange=commodity.onchange=refreshLayers;
+
 function draw() {
+  const sel = st?.company.carts.find(k => k.id === selected);
+  if (following && sel) {
+    const pos = shipPosition(sel,now());
+    if (pos) {
+      const dx = pos[0]*PX-mapWidth()/(2*cam.z)-cam.x;
+      const ease = reduced.matches ? 1 : .12;
+      cam.x += (dx-Math.round(dx/base.width)*base.width)*ease;
+      cam.y += (pos[1]*PX-mapHeight()/(2*cam.z)-cam.y)*ease;
+      clampCamera();
+    }
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#07111d";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -971,14 +1243,41 @@ function draw() {
     ctx.imageSmoothingEnabled = cam.z < 1;
   }
 
-  // The selected ship's lane ahead, including the rest of its route.
-  const sel = st?.company.carts.find(k => k.id === selected);
-  if (sel?.trip) {
-    ctx.strokeStyle = "rgba(255, 206, 117, 0.9)";
+  // Approximate solar time on the equirectangular map. Keep night navigable.
+  const midnight = (1 - (Date.now()%86400000)/86400000 + .5)%1;
+  for (const ox of offsets) {
+    const x = ox+midnight*W;
+    const shade = ctx.createLinearGradient(x-W/2,0,x+W/2,0);
+    for (let i=0;i<=8;i++) shade.addColorStop(i/8,
+      "rgba(2,12,39,"+Math.max(0,.27*Math.cos((i-4)*Math.PI/4))+")");
+    ctx.fillStyle = shade;
+    ctx.fillRect(ox,0,W,base.height);
+    const shift = midnight>.5 ? -W : W;
+    ctx.save();
+    ctx.translate(shift,0);
+    ctx.fillRect(ox-shift,0,W,base.height);
+    ctx.restore();
+  }
+
+  const target = hoverPort ?? openTown;
+  const ghost = sel?.town && target && target!==sel.town ? bestRoute(sel.town,target,r=>roadMinutes(r,sel.town,sel)) : null;
+  const path = sel?.trip ? [sel.trip.road,...(sel.plan ?? [])] : ghost;
+  if (sel?.loop && path && sel.trip) {
+    let next=sel.trip.to;
+    const d=sel.loop;
+    for (let i=d.index+1;i<d.stops.length;i++) {
+      const stop=d.stops[(i+1)%d.stops.length];
+      path.push(...(bestRoute(next,stop,r=>roadMinutes(r,next,sel))??[]));
+      next=stop;
+    }
+  }
+  if (path) {
+    ctx.strokeStyle = ghost ? "rgba(161,238,255,.82)" : SELECTED_COLOR;
     ctx.lineWidth = 2 / cam.z;
-    ctx.setLineDash([6 / cam.z, 4 / cam.z]);
-    let at = sel.trip.from;
-    for (const r of [sel.trip.road, ...(sel.plan ?? [])]) {
+    ctx.setLineDash([7 / cam.z, 5 / cam.z]);
+    ctx.lineDashOffset = reduced.matches ? 0 : -(performance.now()/65%12)/cam.z;
+    let at = sel.trip?.from ?? sel.town;
+    for (const r of path) {
       const { pts } = routeOf({ road: r, from: at }) ?? { pts: [] };
       for (const ox of offsets) {
         ctx.beginPath();
@@ -988,28 +1287,82 @@ function draw() {
       at = otherEnd(r, at);
     }
     ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
   }
 
+  if(st&&(layer==="flows"||layer==="rivals")){
+    ctx.save();ctx.lineWidth=1.6/cam.z;ctx.setLineDash([6/cam.z,5/cam.z]);
+    ctx.lineDashOffset=reduced.matches?0:-(performance.now()/75%11)/cam.z;
+    for(const ships of layer==="flows"?[st.traders,st.company.carts]:[st.traders]){
+      ctx.strokeStyle=ships===st.traders?"#c5adf3ad":"#69daef";
+      for(const ship of ships){
+        if(!ship.trip)continue;
+        const line=routeOf(ship.trip);
+        if(!line)continue;
+        for(const ox of offsets){
+          ctx.beginPath();
+          line.pts.forEach(([x,y],i)=>(i?ctx.lineTo:ctx.moveTo).call(ctx,ox+x*PX,y*PX));
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
   // Screen space from here on.
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
   const onScreen = (x, y) => x > -40 && y > -40 && x < innerWidth + 40 && y < innerHeight + 40;
   const screenPoints = ([x, y]) => offsets.map(ox => toScreen(ox + (((x * PX) % W) + W) % W, y * PX)).filter(p => onScreen(...p));
 
+  const closure=st?.crises?.find(e=>e.suez);
+  if (closure) for (const [x,y] of screenPoints(closure.suez)) {
+    ctx.save();
+    ctx.strokeStyle="#ff956d";
+    ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle="#642514";
+    ctx.fillRect(x-9,y-9,18,18);
+    ctx.beginPath(); ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);
+    ctx.moveTo(x-6,y+6);ctx.lineTo(x+6,y-6);ctx.stroke();
+    ctx.restore();
+    boxText("Suez closed",x,y+42,false);
+  }
+
+  const focusPort=atlas.destination;
   // Ports: a dot each (labels come last so ships never cover them).
+  const traffic = new Map();
+  for (const ship of [...(st?.traders ?? []),...(st?.company.carts ?? [])]) {
+    const port = ship.town ?? ship.trip?.to;
+    traffic.set(port,(traffic.get(port) ?? 0)+1);
+  }
+  const dim = id => ghost && id!==target && id!==sel.town;
   portSpots.length = 0;
   for (const [id, t] of Object.entries(C.towns))
     for (const [x, y] of screenPoints(t.pos)) {
       // Size shows how big the port is; hubs get a brass ring.
-      const r = PORT_DOT[t.tier] ?? 3.5;
+      const r = (PORT_DOT[t.tier] ?? 3.5)+(id===target ? 1.5 : 0);
+      ctx.globalAlpha = dim(id) && id!==focusPort ? .45 : 1;
+      if(id===focusPort){
+        ctx.strokeStyle="#f2c46d";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.stroke();
+      }
+      if (layer==="traffic" && traffic.get(id)>=C.pack.rules.trade.busy) {
+        ctx.strokeStyle = SELECTED_COLOR;
+        ctx.lineWidth = 1.5;
+        const pulse = reduced.matches ? 0 : 2*Math.sin(performance.now()/550);
+        ctx.beginPath(); ctx.arc(x,y,r+8+pulse,0,7); ctx.stroke();
+      }
       ctx.fillStyle = "#0d1b2a";
       ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, 7); ctx.fill();
-      ctx.fillStyle = id === openTown ? SELECTED_COLOR : "#f3f6fa";
+      const signal=signals.get(id);
+      ctx.fillStyle = id === target ? SELECTED_COLOR : signal?.color??"#f3f6fa";
+      if(signal){ctx.strokeStyle=signal.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke();}
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
       if (t.tier === "hub") {
         ctx.strokeStyle = "#f2c46d"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, 7); ctx.stroke();
       }
+      ctx.globalAlpha = 1;
       portSpots.push({ id, x, y, box: null });
     }
 
@@ -1018,12 +1371,17 @@ function draw() {
   traderSpots.length = 0;
   if (st) {
     const t = now(), inPort = {};
+    let queued=0;
     const place = (ship) => {
       if (!ship.town) return shipPosition(ship, t);   // null while its lane is loading
       const i = (inPort[ship.town] = (inPort[ship.town] ?? -1) + 1);
       return C.towns[ship.town].pos;   // offset on screen below, by index i
     };
     const ringOffset = (ship) => {
+      if (waiting(ship.trip,t)) {
+        const i=queued++;
+        return [((i%3)-1)*19,(i%2?1:-1)*(29+Math.floor(i/2)*15)];
+      }
       if (!ship.town) return [0, 0];
       const i = inPort[ship.town], a = -Math.PI / 2 + i * 0.9;
       return [Math.cos(a) * 16, Math.sin(a) * 16 - 4];
@@ -1032,15 +1390,15 @@ function draw() {
       const pos = place(cart), [dx, dy] = ringOffset(cart);
       if (!pos) continue;   // its lane shape is still loading
       const top = GOODS.filter(g => cart.cargo[g]).sort((a, b) => cart.cargo[b] - cart.cargo[a])[0];
-      const tint = cart.id === selected ? SELECTED_COLOR : top ? C.goods[top].color : EMPTY_COLOR;
+      const tint = cart.hull ?? (cart.id === selected ? SELECTED_COLOR : top ? C.goods[top].color : EMPTY_COLOR);
       const heading = pos[2] ?? lastHeading.get(`c${cart.id}`) ?? 0;
       if (pos[2] !== undefined) lastHeading.set(`c${cart.id}`, pos[2]);
       for (const [x, y] of screenPoints(pos)) {
         if (cart.id === selected) {   // a soft halo marks the selected ship
-          ctx.fillStyle = "rgba(242, 196, 109, 0.28)";
+          ctx.fillStyle = "rgba(105, 218, 239, 0.32)";
           ctx.beginPath(); ctx.arc(x + dx, y + dy, 19, 0, 7); ctx.fill();
         }
-        drawShip(x + dx, y + dy, heading, typeOf(cart)?.look ?? "feeder", tint, top ? C.goods[top].color : null, !cart.town);
+        drawShip(x + dx, y + dy, heading, typeOf(cart)?.look ?? "feeder", tint, top ? C.goods[top].color : null, !cart.town && !waiting(cart.trip,t));
         cartSpots.push({ id: cart.id, x: x + dx, y: y + dy });
       }
     }
@@ -1055,27 +1413,34 @@ function draw() {
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(x + dx, y + dy, 19, 0, 7); ctx.stroke();
         }
-        drawShip(x + dx, y + dy, heading, RIVAL_LOOKS[trader.id % RIVAL_LOOKS.length], TRADER_COLOR, "#8f86b0", !trader.town);
+        drawShip(x + dx, y + dy, heading, RIVAL_LOOKS[trader.id % RIVAL_LOOKS.length], TRADER_COLOR, "#8f86b0", !trader.town && !waiting(trader.trip,t));
         traderSpots.push({ id: trader.id, x: x + dx, y: y + dy });
       }
     }
   }
 
   // Labels, most important first; one that would overlap another is left out.
-  const order = C.orders[st?.company.guild?.completed ?? 0];
-  const goal = sel?.sealed || sel?.town === order?.from ? order?.to : order?.from;
+  const order = sel?.job ?? (st?.campaign ? st.campaign.tutorial : C.orders[st?.company.guild?.completed ?? 0]);
+  const goal = sel?.job ? (sel.job.loaded || sel.job.kind==="Charter" ? sel.job.to : sel.job.from) : sel?.sealed || sel?.town === order?.from ? order?.to : order?.from;
   const mine = new Set(st?.company.carts.flatMap(k => [k.town, k.trip?.to]).filter(Boolean));
   // Goal, open port and your ports first; then the biggest ports, so hubs keep their names when crowded.
   const TIER_RANK = { hub: 0, large: 1, medium: 2, small: 3 };
-  const rank = id => (id === goal ? 0 : id === openTown ? 1 : mine.has(id) ? 2 : 3 + (TIER_RANK[C.towns[id].tier] ?? 2) / 10);
+  const rank = id => (id === focusPort ? -1 : id === goal ? 0 : id === target ? 1 : mine.has(id) ? 2 : signals.has(id)?3:3.2 + (TIER_RANK[C.towns[id].tier] ?? 2) / 10);
   const placed = [];
   for (const spot of portSpots.slice().sort((a, b) => rank(a.id) - rank(b.id))) {
     ctx.font = "bold 13px Georgia, serif";
-    const name = (spot.id === goal ? "◆ " : "") + C.towns[spot.id].name;
+    const highlighted = spot.id === focusPort || spot.id === goal;
+    const mark=signals.get(spot.id);
+    if(!mark&&rank(spot.id)>3&&(["demand","price","industry","standing","traffic"].includes(layer)||cam.z<1.6&&C.towns[spot.id].tier!=="hub"))continue;
+    const name = (highlighted ? "◆ " : "") + C.towns[spot.id].name+(mark?" "+mark.text:"");
     const w = Math.ceil(ctx.measureText(name).width / 2) + 6;
     const box = [spot.x - w, spot.y + 8, spot.x + w, spot.y + 28];
-    if (rank(spot.id) >= 3 && placed.some(b => overlaps(b, box))) continue;
-    spot.box = boxText(name, spot.x, spot.y + 22, spot.id === goal);
+    const above = rank(spot.id)<3 && placed.some(b=>overlaps(b,box));
+    if(above){box[1]-=36;box[3]-=36;}
+    if (placed.some(b => overlaps(b, box))) continue;
+    ctx.globalAlpha = dim(spot.id) && !highlighted ? .55 : 1;
+    spot.box = boxText(name, spot.x, spot.y + (above?-14:22), highlighted);
+    ctx.globalAlpha = 1;
     placed.push(spot.box);
   }
   requestAnimationFrame(draw);
@@ -1093,6 +1458,7 @@ canvas.addEventListener("pointerdown", e => {
 canvas.addEventListener("pointermove", e => {
   if (!press) {
     const hit = hitAt(e.clientX, e.clientY);
+    hoverPort = hit?.town ?? null;
     canvas.style.cursor = hit ? "pointer" : "";
     showTip(hit, e.clientX, e.clientY);
     return;
@@ -1100,6 +1466,8 @@ canvas.addEventListener("pointermove", e => {
   showTip(null);
   const dx = e.clientX - press.x, dy = e.clientY - press.y;
   if (!press.dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+  if (!press.dragging) following = toggle("follow",false);
+  hoverPort = null;
   press.dragging = true;
   canvas.classList.add("dragging");
   cam.x = press.camX - dx / cam.z;
@@ -1113,7 +1481,7 @@ canvas.addEventListener("pointerup", e => {
   press = null;
   if (!wasClick) return;
   const hit = hitAt(e.clientX, e.clientY);
-  if (hit?.cart) { selected = hit.cart; render(); }
+  if (hit?.cart) { selected = hit.cart; showSheet(); render(); }
   else if (hit?.trader) openTraderPanel(hit.trader);
   else openTownPanel(hit?.town ?? null);   // clicking empty map closes the panel
 });
@@ -1126,6 +1494,8 @@ function showTip(hit, x, y) {
     const t = C.towns[hit.town];
     text = `${t.name} · ${t.country} · ${SIZE_WORD[t.tier] ?? "port"}` +
       (t.makes.length ? `\nmakes ${t.makes.join(", ")}` : "") + (t.needs.length ? `\nwants ${t.needs.join(", ")}` : "");
+    const signal=signals.get(hit.town);
+    if(signal)text+="\n"+signal.text;
   } else if (hit?.cart) {
     const k = st.company.carts.find(c => c.id === hit.cart);
     text = k ? `${k.name} · ${k.town ? `in ${townName(k.town)}` : `bound for ${townName(k.trip.to)}`} · ${load(k)}/${k.capacity} containers` : "";
@@ -1139,7 +1509,7 @@ function showTip(hit, x, y) {
   tip.style.left = `${x + 14}px`;
   tip.style.top = `${y + 14}px`;
 }
-canvas.addEventListener("pointerleave", () => showTip(null));
+canvas.addEventListener("pointerleave", () => { hoverPort = null; showTip(null); });
 
 // Your ships first, then other merchants, then ports (dot or label).
 function hitAt(clientX, clientY) {
@@ -1172,6 +1542,7 @@ const [, loaded] = (await request("/api/content")) ?? [];
 if (loaded) {
   C = loaded;
   GOODS = Object.keys(C.goods);
+  commodity.replaceChildren(...GOODS.slice().sort().map(g=>el("option",{value:g},C.goods[g].name)));
   buildRoutes();
   await loadTiles();
   LAND = decodeLand(C.map);
@@ -1180,7 +1551,7 @@ if (loaded) {
   resize();
   // Start on the home port, zoomed in enough to see the neighbours.
   centreOn(C.towns[C.start ?? Object.keys(C.towns)[0]]?.pos ?? [base.width / 2, base.height / 2], zoomLimits()[0] * 3);
-  document.getElementById("fit").onclick = fitWorld;
+  document.getElementById("fit").onclick = () => { following = toggle("follow",false); fitWorld(); };
   const style = document.getElementById("style");
   const showStyle = () => { style.textContent = satellite ? "Satellite" : "Pixel map"; style.setAttribute("aria-pressed", String(satellite)); };
   style.onclick = () => { satellite = !satellite; localStorage.setItem("caravan.map", satellite ? "satellite" : "pixel"); showStyle(); };

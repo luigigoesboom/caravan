@@ -236,3 +236,42 @@ test("ship types limit cargo, burn fuel by distance and sail at their own speed"
   assert.equal(c.carts[0].trip!.arriveAt - c.carts[0].trip!.departAt, sailing*2);
   assert.equal(c.coins,before-20);
 });
+
+test("load and sail validates both actions before settlement", () => {
+  const {w,c,run,offers} = setup();
+  const deal = offers().deals.find(d=>d.good==="salt")!;
+  const order:Action = {type:"loadSail",cartId:1,good:"salt",qty:deal.qty,
+    expectedTotal:deal.cost!,roads:["varn-oskel"]};
+  const before = JSON.stringify(w);
+  assert.throws(()=>run({...order,roads:["invalid"]}));
+  assert.throws(()=>run({...order,expectedTotal:1}));
+  assert.equal(JSON.stringify(w),before);
+  run(order);
+  assert.equal(c.carts[0].cargo.salt,deal.qty);
+  assert.equal(c.carts[0].trip?.to,"oskel");
+  tick(w,3*minute,1,quiet);
+  assert.equal(c.carts[0].distanceKm,40);
+});
+
+test("load and sail leaves the purchase untouched if fuel is unaffordable", () => {
+  const {w,c,run} = setup();
+  c.coins = 5000;
+  run({type:"buyCart",cartId:1,shipType:"tanker"});
+  const offer = marketOffers(w,c)[2].goods.wine[0].buy;
+  assert.equal(offer.qty,1);
+  c.coins = offer.total;
+  const before = JSON.stringify(w);
+  assert.throws(()=>run({type:"loadSail",cartId:2,good:"wine",qty:1,
+    expectedTotal:offer.total,roads:["varn-oskel"]}),/fuel and tolls/);
+  assert.equal(JSON.stringify(w),before);
+});
+
+test("livery accepts only six-digit colours", () => {
+  const {c,run} = setup();
+  const paint:Action = {type:"livery",cartId:1,hull:"#123456",flag:"#ABCDEF"};
+  assert.throws(()=>run({...paint,flag:"red"}));
+  assert.equal(c.carts[0].hull,undefined);
+  run(paint);
+  assert.equal(c.carts[0].hull,paint.hull);
+  assert.equal(c.flag,paint.flag);
+});

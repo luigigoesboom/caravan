@@ -1,0 +1,10 @@
+{
+  "delta": {"name":"Rotterdam Megaport","port":"rotterdam","era":"industrial","cost":12000000,"effect":"yard","value":4,"items":{"steel":150,"cement":300,"machinery":40,"electronics":30}},
+  "ice": {"name":"Pacific cold chain","port":"auckland","era":"industrial","cost":18000000,"effect":"preserve","value":60,"items":{"steel":100,"plastics":150,"machinery":60}},
+  "foundry": {"name":"Baltic shipyard","port":"gdansk","era":"conglomerate","cost":50000000,"effect":"yard","value":6,"items":{"steel":500,"engines":150,"glass":100}},
+  "grid": {"name":"North Sea wind farm","port":"copenhagen","era":"conglomerate","cost":90000000,"effect":"fuel","value":5,"items":{"turbines":180,"steel":450,"copper":320}},
+  "gateway": {"name":"Singapore automated port","port":"singapore","era":"global","cost":160000000,"effect":"freight","value":2,"items":{"robots":200,"chips":150,"cement":800}},
+  "lab": {"name":"Floating research city","port":"honolulu","era":"global","cost":250000000,"effect":"science","value":15,"items":{"electronics":250,"glass":600,"steel":900}},
+  "atlas": {"name":"Atlas ocean relay","port":"capetown","era":"empire","cost":400000000,"effect":"industry","value":75,"items":{"machinery":500,"copper":1000,"trucks":150}},
+  "horizon": {"name":"Horizon autonomous fleet","port":"yokohama","era":"empire","cost":650000000,"effect":"fuel","value":10,"items":{"robots":600,"batteries":850,"chips":700,"steel":1500}}
+}
