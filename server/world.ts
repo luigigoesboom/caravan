@@ -997,7 +997,11 @@ function execute(w: World, c: Company, a: Action, now: number, speed: number): v
       c.coins += total;
       cart.cargo[a.good] -= qty;
     }
-    log(c, now, `${shipName(cart)} ${a.type === "buy" ? "loaded" : "sold"} ${qty} ${a.good} in ${town.name} for ${usd(total)}.${margin}`);
+    // Buying the contract's good anywhere but its source is easy to do by mistake: say so.
+    const order = content.orders[c.guild?.completed ?? 0];
+    const offContract = a.type === "buy" && order?.good === a.good && town.id !== order.from
+      ? ` These don't count for the contract: only ${a.good} bought in ${content.towns[order.from].name} does.` : "";
+    log(c, now, `${shipName(cart)} ${a.type === "buy" ? "loaded" : "sold"} ${qty} ${a.good} in ${town.name} for ${usd(total)}.${margin}${offContract}`);
     guildTrade(c, cart, a.good, a.type === "buy", qty, now);
   } else if (a.type === "send") {
     const roads = a.roads;

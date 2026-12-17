@@ -261,7 +261,11 @@ function renderGuild(c, cart) {
     el("strong", {}, title),
     el("div", {}, `Buy ${qty} `, goodLink(good, "wanted"), " in ", place(from), " · Sell in ", place(to)),
     el("progress", { max: qty, value: sold }), ` ${sold}/${qty} sold`,
-    ...carts.map(k => el("div", { className: "made" }, `${k.name} · ${k.sealed} ${good} under contract for ${townName(to)}`)), next
+    ...carts.map(k => el("div", { className: "made" }, `${k.name} · ${k.sealed} ${good} under contract for ${townName(to)}`)),
+    // The contract's good bought somewhere else is easy to mistake for contract cargo.
+    ...c.carts.filter(k => k.cargo[good] > (k.sealed ?? 0)).map(k => el("div", { className: "muted" },
+      `${k.name} carries ${k.cargo[good] - (k.sealed ?? 0)} ${good} not bought in ${townName(from)}: they sell at market price but don't count here.`)),
+    next
   );
 }
 

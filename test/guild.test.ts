@@ -97,3 +97,13 @@ test("all eight orders are playable in sequence with one upgraded cart", () => {
     assert.equal(company.carts[0].sealed, undefined);
   }
 });
+
+test("buying the contract's good away from its source says it won't count", () => {
+  const { company, action } = setup();
+  company.guild = { completed: 1, sold: 0 };       // order 2: grain from Oskel; we are in Varn
+  const order = content.orders[1];
+  company.coins = 10_000;
+  action({ type: "buy", cartId: 1, good: order.good, qty: 1 });
+  assert.match(company.log[0].text, new RegExp(`only ${order.good} bought in ${content.towns[order.from].name}`));
+  assert.equal(company.carts[0].sealed ?? 0, 0);
+});
